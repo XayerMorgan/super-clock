@@ -1,0 +1,41 @@
+{
+  "name": "super-clock",
+  "version": "1.0.0",
+  "description": "SUPER CLOCK — Flagship Horological Clock, Timers, Stopwatch, World Clock, Night Sky & Desktop Overlay for Windows",
+  "author": "XayerMorgan",
+  "license": "MIT",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.superclock.app",
+    "productName": "Super Clock",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "app/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "SuperClock-Windows-Portable.exe"
+    }
+  }
+}

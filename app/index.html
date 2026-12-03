@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian" data-size="standard">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUPER CLOCK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Custom Photo Background Layer -->
+    <div class="photo-bg hidden" id="photoBg" aria-hidden="true">
+      <div class="photo-bg-img" id="photoBgImg"></div>
+      <div class="photo-bg-scrim" id="photoBgScrim"></div>
+    </div>
+
+    <!-- Subtle ambient background glow -->
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="ambient-orb orb-1"></div>
+      <div class="ambient-orb orb-2"></div>
+    </div>
+
+    <!-- Top Chrome / Frameless Drag Bar (auto-fades in mini/zen mode) -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-left drag-region">
+        <div class="brand-mark">
+          <span class="brand-dot"></span>
+          <span class="brand-title">SUPER CLOCK</span>
+        </div>
+        <div class="status-pills" id="statusPills">
+          <span class="status-pill hidden" id="pillOnTop" title="Always on Top active">PINNED</span>
+          <span class="status-pill hidden" id="pillAwake" title="Keep Awake active">AWAKE</span>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <nav class="mode-nav no-drag" aria-label="Modes">
+        <button class="mode-btn active" data-mode="clock" title="Clock (1)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>Clock</span>
+        </button>
+        <button class="mode-btn" data-mode="timers" title="Timers (2)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/><path d="M12 2v3"/></svg>
+          <span>Timers</span>
+          <span class="badge hidden" id="timerBadge">0</span>
+        </button>
+        <button class="mode-btn" data-mode="stopwatch" title="Stopwatch (3)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2h4"/><path d="M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg>
+          <span>Stopwatch</span>
+        </button>
+        <button class="mode-btn" data-mode="world" title="World Clock (4)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M2 12h20"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>
+          <span>World</span>
+        </button>
+        <button class="mode-btn" data-mode="sky" title="Night Sky (5)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span>Sky</span>
+        </button>
+      </nav>
+
+      <!-- Window & Overlay Controls -->
+      <div class="topbar-right no-drag">
+        <button class="icon-btn" id="btnPin" title="Always on Top (P)" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+        </button>
+        <button class="icon-btn" id="btnAwake" title="Keep Screen Awake (K)" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button class="icon-btn" id="btnSizeCycle" title="Cycle Size: Micro / Compact / Standard / Full (M)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/><path d="M3 9h18"/></svg>
+        </button>
+        <button class="icon-btn" id="btnSettings" title="Customize Appearance & Settings (S)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+
+        <!-- Native Window Controls (shown in Electron or fullscreen) -->
+        <div class="win-controls" id="winControls">
+          <button class="icon-btn win-btn" id="btnWinMin" title="Minimize">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg>
+          </button>
+          <button class="icon-btn win-btn" id="btnWinMax" title="Maximize / Fullscreen">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+          </button>
+          <button class="icon-btn win-btn close-btn" id="btnWinClose" title="Close">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MICRO PILL OVERLAY VIEW (shown when data-size="micro") -->
+    <div class="micro-pill drag-region" id="microPill">
+      <div class="micro-left">
+        <span class="micro-dot"></span>
+        <span class="micro-time" id="microTime">00:00:00</span>
+        <span class="micro-label hidden" id="microTimerLabel">TIMER</span>
+      </div>
+      <div class="micro-right no-drag">
+        <span class="micro-temp" id="microTemp">--°</span>
+        <button class="micro-btn" id="btnMicroExpand" title="Expand to Standard (M)">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT STAGE -->
+    <main class="stage" id="stage">
+      <!-- ==================== VIEW 1: CLOCK ==================== -->
+      <section class="view active" id="view-clock">
+        <div class="clock-layout">
+          <!-- Face selector strip -->
+          <div class="face-switcher" id="faceSwitcher">
+            <button class="chip active" data-face="chrono">Chronograph</button>
+            <button class="chip" data-face="flip">Kinetic Flip</button>
+            <button class="chip" data-face="orbital">Orbital Solar</button>
+            <button class="chip" data-face="editorial">Editorial</button>
+            <button class="chip" data-face="word">Word Matrix</button>
+          </div>
+
+          <!-- Center Horological Display -->
+          <div class="clock-canvas-wrap" id="clockStage">
+            <!-- Face 1: Swiss Chronograph SVG -->
+            <div class="clock-face active" id="face-chrono">
+              <svg class="chrono-svg" id="chronoSvg" viewBox="0 0 420 420" role="img" aria-label="Analog Chronograph Clock">
+                <defs>
+                  <radialGradient id="dialGrad" cx="50%" cy="38%" r="65%">
+                    <stop offset="0%" stop-color="var(--dial-center)" />
+                    <stop offset="100%" stop-color="var(--dial-edge)" />
+                  </radialGradient>
+                  <linearGradient id="bezelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="var(--bezel-light)" />
+                    <stop offset="50%" stop-color="var(--bezel-mid)" />
+                    <stop offset="100%" stop-color="var(--bezel-dark)" />
+                  </linearGradient>
+                  <filter id="accentGlow" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="3.5" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                  <filter id="handShadow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feDropShadow dx="0" dy="4" stdDeviation="3" flood-opacity="0.38" />
+                  </filter>
+                </defs>
+
+                <!-- Outer Bezel -->
+                <circle cx="210" cy="210" r="202" fill="url(#bezelGrad)" />
+                <circle cx="210" cy="210" r="194" fill="url(#dialGrad)" stroke="var(--dial-ring)" stroke-width="1.5" />
+                <circle cx="210" cy="210" r="184" fill="none" stroke="var(--dial-ring)" stroke-width="0.75" opacity="0.6" />
+
+                <!-- Ticks & Numerals injected by JS -->
+                <g id="chronoTicks"></g>
+                <g id="chronoNumerals"></g>
+
+                <!-- Subdial: Day Progress (bottom) -->
+                <g transform="translate(210, 294)">
+                  <circle cx="0" cy="0" r="34" fill="var(--subdial-bg)" stroke="var(--dial-ring)" stroke-width="1" />
+                  <circle cx="0" cy="0" r="27" fill="none" stroke="var(--dial-ring)" stroke-width="3" opacity="0.25" />
+                  <circle id="dayProgressArc" cx="0" cy="0" r="27" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="169.65" stroke-dashoffset="169.65" transform="rotate(-90)" />
+                  <text x="0" y="-2" text-anchor="middle" class="subdial-val" id="subdialPct">0%</text>
+                  <text x="0" y="12" text-anchor="middle" class="subdial-lbl">DAY</text>
+                </g>
+
+                <!-- Brand & Date Aperture -->
+                <text x="210" y="122" text-anchor="middle" class="dial-brand">SUPER CLOCK</text>
+                <text x="210" y="137" text-anchor="middle" class="dial-subbrand" id="dialCaliber">HI-BEAT 60FPS</text>
+
+                <g transform="translate(292, 210)">
+                  <rect x="-22" y="-13" width="44" height="26" rx="5" fill="var(--aperture-bg)" stroke="var(--dial-ring)" stroke-width="1" />
+                  <text x="0" y="5" text-anchor="middle" class="aperture-text" id="chronoDateNum">02</text>
+                </g>
+
+                <!-- Hands -->
+                <g id="handHour" filter="url(#handShadow)">
+                  <path d="M210 228 L204 210 L207 116 L210 106 L213 116 L216 210 Z" fill="var(--hand-primary)" />
+                  <rect x="208.5" y="124" width="3" height="62" rx="1.5" fill="var(--lume)" opacity="0.9" />
+                </g>
+                <g id="handMinute" filter="url(#handShadow)">
+                  <path d="M210 232 L205.5 210 L208 68 L210 56 L212 68 L214.5 210 Z" fill="var(--hand-primary)" />
+                  <rect x="208.7" y="76" width="2.6" height="104" rx="1.3" fill="var(--lume)" opacity="0.9" />
+                </g>
+                <g id="handSecond" filter="url(#accentGlow)">
+                  <line x1="210" y1="248" x2="210" y2="46" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" />
+                  <circle cx="210" cy="248" r="4.5" fill="var(--accent)" />
+                  <circle cx="210" cy="210" r="6.5" fill="var(--accent)" />
+                  <circle cx="210" cy="210" r="2.6" fill="var(--dial-center)" />
+                </g>
+              </svg>
+            </div>
+
+            <!-- Face 2: Kinetic 3D Split-Flap Flip Clock -->
+            <div class="clock-face" id="face-flip">
+              <div class="flip-stage">
+                <div class="flip-group">
+                  <div class="flip-card" data-unit="h1"><span class="flip-val">0</span></div>
+                  <div class="flip-card" data-unit="h2"><span class="flip-val">0</span></div>
+                </div>
+                <div class="flip-colon"><span></span><span></span></div>
+                <div class="flip-group">
+                  <div class="flip-card" data-unit="m1"><span class="flip-val">0</span></div>
+                  <div class="flip-card" data-unit="m2"><span class="flip-val">0</span></div>
+                </div>
+                <div class="flip-colon small"><span></span><span></span></div>
+                <div class="flip-group seconds-group">
+                  <div class="flip-card small" data-unit="s1"><span class="flip-val">0</span></div>
+                  <div class="flip-card small" data-unit="s2"><span class="flip-val">0</span></div>
+                </div>
+                <div class="flip-ampm" id="flipAmPm">PM</div>
+              </div>
+            </div>
+
+            <!-- Face 3: Orbital Solar Rings -->
+            <div class="clock-face" id="face-orbital">
+              <div class="orbital-wrap">
+                <svg class="orbital-svg" viewBox="0 0 420 420">
+                  <defs>
+                    <filter id="orbGlow" x="-30%" y="-30%" width="160%" height="160%">
+                      <feGaussianBlur stdDeviation="4" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  <!-- Track rings -->
+                  <circle cx="210" cy="210" r="182" fill="none" stroke="var(--dial-ring)" stroke-width="10" opacity="0.22" />
+                  <circle cx="210" cy="210" r="154" fill="none" stroke="var(--dial-ring)" stroke-width="10" opacity="0.22" />
+                  <circle cx="210" cy="210" r="126" fill="none" stroke="var(--dial-ring)" stroke-width="10" opacity="0.22" />
+
+                  <!-- Active arcs -->
+                  <circle id="orbSecArc" cx="210" cy="210" r="182" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="1143.54" stroke-dashoffset="1143.54" transform="rotate(-90 210 210)" filter="url(#orbGlow)" />
+                  <circle id="orbMinArc" cx="210" cy="210" r="154" fill="none" stroke="var(--accent-2)" stroke-width="10" stroke-linecap="round" stroke-dasharray="967.61" stroke-dashoffset="967.61" transform="rotate(-90 210 210)" />
+                  <circle id="orbHrArc" cx="210" cy="210" r="126" fill="none" stroke="var(--text-primary)" stroke-width="10" stroke-linecap="round" stroke-dasharray="791.68" stroke-dashoffset="791.68" transform="rotate(-90 210 210)" />
+                </svg>
+                <div class="orbital-center">
+                  <div class="orbital-time" id="orbitalTime">00:00</div>
+                  <div class="orbital-sec" id="orbitalSec">00</div>
+                  <div class="orbital-date" id="orbitalDate">WED · DEC 2</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Face 4: Editorial Big Architectural Digital -->
+            <div class="clock-face" id="face-editorial">
+              <div class="editorial-wrap">
+                <div class="editorial-meta">
+                  <span id="edDayName">WEDNESDAY</span>
+                  <span class="dot-sep">•</span>
+                  <span id="edFullDate">DECEMBER 2, 2026</span>
+                  <span class="dot-sep">•</span>
+                  <span id="edWeekNum">WEEK 49</span>
+                </div>
+                <div class="editorial-digits">
+                  <span id="edHours">09</span><span class="ed-colon">:</span><span id="edMinutes">28</span>
+                  <div class="ed-right-col">
+                    <span class="ed-ampm" id="edAmPm">PM</span>
+                    <span class="ed-seconds" id="edSeconds">07</span>
+                  </div>
+                </div>
+                <div class="editorial-bar-track">
+                  <div class="editorial-bar-fill" id="edSecBar"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Face 5: Word Matrix -->
+            <div class="clock-face" id="face-word">
+              <div class="word-matrix" id="wordMatrix" aria-label="Word Clock"></div>
+            </div>
+          </div>
+
+          <!-- Telemetry Dock: Live Date, Weather, Temperature, Sun Times -->
+          <div class="telemetry-dock" id="telemetryDock">
+            <div class="tele-card weather-card" id="weatherCard" title="Click to change city or toggle °F / °C">
+              <div class="weather-icon" id="weatherIcon">⛅</div>
+              <div class="weather-main">
+                <div class="weather-temp-row">
+                  <span class="weather-temp" id="weatherTemp">--°</span>
+                  <button class="unit-toggle" id="btnTempUnit" title="Switch °F / °C">°F</button>
+                </div>
+                <div class="weather-desc" id="weatherDesc">Locating weather…</div>
+              </div>
+              <div class="weather-extra">
+                <div class="weather-city" id="weatherCity">Local</div>
+                <div class="weather-details" id="weatherDetails">Feels --° · Wind --</div>
+              </div>
+              <button class="icon-btn subtle" id="btnChangeCity" title="Set Weather City">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </button>
+            </div>
+
+            <div class="tele-card date-card">
+              <div class="tele-label">TODAY</div>
+              <div class="tele-value" id="dockDate">Wed, Dec 2</div>
+              <div class="tele-sub" id="dockYearInfo">Day 336 · Week 49</div>
+            </div>
+
+            <div class="tele-card solar-card">
+              <div class="tele-label">SOLAR</div>
+              <div class="tele-value" id="dockSolar">--:-- / --:--</div>
+              <div class="tele-sub" id="dockSolarSub">Sunrise · Sunset</div>
+            </div>
+
+            <div class="tele-card lunar-card">
+              <div class="lunar-row">
+                <svg class="moon-svg" id="moonSvg" viewBox="0 0 36 36" width="34" height="34" aria-label="Moon Phase"></svg>
+                <div>
+                  <div class="tele-label">LUNAR CYCLE</div>
+                  <div class="tele-value sm" id="dockMoonName">--</div>
+                  <div class="tele-sub" id="dockMoonSub">--% lit · Full in --d</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tele-card season-card">
+              <div class="tele-label">SEASON</div>
+              <div class="tele-value sm" id="dockSeason">--</div>
+              <div class="season-bar"><div class="season-bar-fill" id="seasonBarFill"></div></div>
+              <div class="tele-sub" id="dockSeasonSub">Next solstice --</div>
+            </div>
+
+            <div class="tele-card allergy-card">
+              <div class="tele-label">ALLERGY &amp; AIR</div>
+              <div class="tele-value sm" id="dockAllergy">Checking…</div>
+              <div class="tele-sub" id="dockAllergySub">AQI -- · UV --</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: TIMERS ==================== -->
+      <section class="view" id="view-timers">
+        <div class="timers-layout">
+          <!-- Featured Active Timer Hero -->
+          <div class="timer-hero" id="timerHero">
+            <div class="timer-ring-wrap">
+              <svg class="timer-ring-svg" viewBox="0 0 280 280">
+                <circle cx="140" cy="140" r="124" fill="none" stroke="var(--dial-ring)" stroke-width="8" opacity="0.25" />
+                <circle id="heroTimerArc" cx="140" cy="140" r="124" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="779.11" stroke-dashoffset="0" transform="rotate(-90 140 140)" />
+              </svg>
+              <div class="timer-ring-inner">
+                <div class="timer-hero-name" id="heroTimerName">Focus Timer</div>
+                <div class="timer-hero-time" id="heroTimerTime">25:00</div>
+                <div class="timer-hero-actions">
+                  <button class="btn primary" id="btnHeroToggle">Start</button>
+                  <button class="btn ghost" id="btnHeroReset">Reset</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Quick Presets + Custom + Active List -->
+          <div class="timer-panel">
+            <div class="panel-section">
+              <div class="section-header">
+                <h3>Quick Presets</h3>
+                <span class="hint">Click to add & start</span>
+              </div>
+              <div class="preset-grid">
+                <button class="preset-btn" data-sec="60" data-name="1 Min">1m</button>
+                <button class="preset-btn" data-sec="180" data-name="3 Min">3m</button>
+                <button class="preset-btn" data-sec="300" data-name="5 Min">5m</button>
+                <button class="preset-btn" data-sec="600" data-name="10 Min">10m</button>
+                <button class="preset-btn" data-sec="900" data-name="15 Min">15m</button>
+                <button class="preset-btn" data-sec="1500" data-name="Pomodoro">25m</button>
+                <button class="preset-btn" data-sec="2700" data-name="Deep Work">45m</button>
+                <button class="preset-btn" data-sec="3600" data-name="1 Hour">1h</button>
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <div class="section-header">
+                <h3>Custom Timer</h3>
+              </div>
+              <form class="custom-timer-form" id="customTimerForm">
+                <input type="text" id="customTimerName" placeholder="Label (e.g. Tea, Sprint)" maxlength="24" />
+                <div class="hms-inputs">
+                  <input type="number" id="customH" min="0" max="99" value="0" aria-label="Hours" /><span>h</span>
+                  <input type="number" id="customM" min="0" max="59" value="5" aria-label="Minutes" /><span>m</span>
+                  <input type="number" id="customS" min="0" max="59" value="0" aria-label="Seconds" /><span>s</span>
+                </div>
+                <button type="submit" class="btn primary">+ Add</button>
+              </form>
+            </div>
+
+            <div class="panel-section flex-grow">
+              <div class="section-header">
+                <h3>Active Timers</h3>
+                <button class="text-btn" id="btnTestChime" title="Preview alarm sound">Test Chime</button>
+              </div>
+              <div class="timer-list" id="timerList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: STOPWATCH ==================== -->
+      <section class="view" id="view-stopwatch">
+        <div class="stopwatch-layout">
+          <div class="sw-hero">
+            <div class="sw-dial">
+              <div class="sw-time" id="swDisplay">00:00<span class="sw-ms">.00</span></div>
+              <div class="sw-controls">
+                <button class="btn primary lg" id="btnSwStart">Start</button>
+                <button class="btn secondary lg" id="btnSwLap" disabled>Lap</button>
+                <button class="btn ghost lg" id="btnSwReset">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sw-laps-panel">
+            <div class="section-header">
+              <h3>Laps & Splits</h3>
+              <button class="text-btn" id="btnSwCopy">Copy Laps</button>
+            </div>
+            <div class="lap-list" id="lapList">
+              <div class="empty-state">Press Start and tap Lap to record splits.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: WORLD CLOCK ==================== -->
+      <section class="view" id="view-world">
+        <div class="world-layout">
+          <div class="world-toolbar">
+            <div class="scrubber-box">
+              <div class="scrubber-head">
+                <span>Time Scrubber</span>
+                <span class="scrubber-offset" id="scrubberLabel">Live Now</span>
+                <button class="text-btn hidden" id="btnScrubberReset">Reset to Now</button>
+              </div>
+              <input type="range" id="worldScrubber" min="-720" max="720" step="15" value="0" />
+            </div>
+
+            <div class="world-add-box">
+              <select id="worldCitySelect" aria-label="Add World City"></select>
+              <button class="btn primary" id="btnAddCity">+ Add City</button>
+            </div>
+          </div>
+
+          <!-- Interactive World Map with Live Follow-the-Sun Solar Terminator -->
+          <div class="world-map-card" id="worldMapCard">
+            <svg class="world-map-svg" id="worldMapSvg" viewBox="0 0 720 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World Map with Live Solar Terminator">
+              <defs>
+                <radialGradient id="sunGlowGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fde047" stop-opacity="0.95" />
+                  <stop offset="35%" stop-color="#f59e0b" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="oceanGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="var(--dial-center)" stop-opacity="0.9" />
+                  <stop offset="100%" stop-color="var(--dial-edge)" stop-opacity="0.95" />
+                </linearGradient>
+                <clipPath id="mapClip">
+                  <rect x="0" y="0" width="720" height="320" rx="12" />
+                </clipPath>
+              </defs>
+
+              <g clip-path="url(#mapClip)">
+                <!-- Ocean backdrop -->
+                <rect x="0" y="0" width="720" height="320" fill="url(#oceanGrad)" />
+                <!-- Graticule Grid (injected by JS) -->
+                <g id="mapGrid" opacity="0.22"></g>
+                <!-- Stylized Continents (Equirectangular 720x320) -->
+                <g id="mapContinents" fill="var(--bezel-light)" fill-opacity="0.42" stroke="var(--dial-ring)" stroke-width="0.9">
+                  <!-- North America -->
+                  <path d="M56,42 L118,32 L176,34 L218,52 L226,76 L204,96 L192,118 L174,132 L152,134 L144,152 L162,162 L150,170 L132,158 L114,142 L96,122 L84,96 L64,74 Z" />
+                  <!-- Greenland -->
+                  <path d="M232,20 L276,18 L292,38 L272,62 L248,58 L234,38 Z" />
+                  <!-- South America -->
+                  <path d="M168,168 L198,166 L226,188 L244,208 L232,238 L212,268 L194,292 L182,294 L178,262 L172,226 L160,196 Z" />
+                  <!-- Europe -->
+                  <path d="M326,48 L364,36 L404,38 L428,52 L420,76 L396,86 L372,94 L350,96 L332,88 L322,70 Z" />
+                  <!-- Africa -->
+                  <path d="M326,108 L366,102 L404,112 L428,136 L444,162 L434,196 L418,232 L396,258 L376,256 L362,226 L354,190 L332,166 L316,138 Z" />
+                  <!-- Madagascar -->
+                  <path d="M446,210 L456,214 L452,236 L442,232 Z" />
+                  <!-- Asia -->
+                  <path d="M424,42 L494,32 L578,36 L648,54 L658,76 L628,94 L610,118 L584,142 L562,156 L538,144 L518,168 L502,152 L486,128 L462,136 L444,122 L432,102 L416,84 Z" />
+                  <!-- Japan -->
+                  <path d="M622,88 L634,94 L628,114 L616,108 Z" />
+                  <!-- SE Asia / Indonesia -->
+                  <path d="M556,166 L584,174 L614,180 L608,190 L574,184 L550,176 Z" />
+                  <!-- Australia -->
+                  <path d="M578,204 L626,198 L656,216 L654,248 L628,264 L594,258 L574,236 Z" />
+                  <!-- New Zealand -->
+                  <path d="M674,256 L686,262 L678,282 L668,276 Z" />
+                </g>
+
+                <!-- Follow-the-Sun Ecliptic Arc -->
+                <path id="sunArcPath" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.65" />
+                <!-- Real-Time Night Terminator Shadow -->
+                <path id="nightTerminator" fill="#030712" fill-opacity="0.58" />
+                <!-- Twilight Terminator Line -->
+                <path id="terminatorLine" fill="none" stroke="var(--accent)" stroke-width="1.2" opacity="0.5" />
+
+                <!-- Subsolar Point (Live Sun) -->
+                <g id="mapSunGroup">
+                  <circle id="mapSunGlow" cx="360" cy="160" r="34" fill="url(#sunGlowGrad)" />
+                  <circle id="mapSunCore" cx="360" cy="160" r="6.5" fill="#fde047" stroke="#f59e0b" stroke-width="2" />
+                </g>
+
+                <!-- City Pins (injected by JS) -->
+                <g id="mapCityPins"></g>
+              </g>
+            </svg>
+            <div class="world-map-legend">
+              <span>☀️ Subsolar: <strong id="subsolarCoords">--</strong></span>
+              <span>🌙 Night Terminator · Follow-the-Sun Arc</span>
+            </div>
+          </div>
+
+          <div class="world-grid" id="worldGrid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: NIGHT SKY PLANISPHERE ==================== -->
+      <section class="view" id="view-sky">
+        <div class="sky-layout">
+          <div class="sky-dome-card">
+            <canvas id="skyCanvas" class="sky-canvas" width="640" height="640" aria-label="Live Night Sky Star Map"></canvas>
+            <div class="sky-caption">
+              <span id="skyLocLabel">Location: --</span>
+              <span id="skyLstLabel">LST: --:--</span>
+            </div>
+          </div>
+
+          <div class="sky-panel">
+            <div class="panel-section">
+              <div class="section-header">
+                <h3>Sky Time Scrubber</h3>
+                <span class="scrubber-offset" id="skyScrubberLabel">Live Now</span>
+              </div>
+              <input type="range" id="skyScrubber" min="-720" max="720" step="15" value="0" />
+              <div class="sky-toggles">
+                <label class="toggle-row">
+                  <span>Constellation Lines</span>
+                  <input type="checkbox" id="chkConstLines" checked />
+                </label>
+                <label class="toggle-row">
+                  <span>Star &amp; Constellation Labels</span>
+                  <input type="checkbox" id="chkSkyLabels" checked />
+                </label>
+                <button class="text-btn hidden" id="btnSkyReset">Reset to Live Sky</button>
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <div class="section-header">
+                <h3>Stargazing Conditions</h3>
+              </div>
+              <div class="sky-metrics">
+                <div class="sky-metric">
+                  <span class="tele-label">VIEWING</span>
+                  <span class="tele-value sm" id="skyViewing">--</span>
+                </div>
+                <div class="sky-metric">
+                  <span class="tele-label">CLOUD COVER</span>
+                  <span class="tele-value sm" id="skyClouds">--%</span>
+                </div>
+                <div class="sky-metric">
+                  <span class="tele-label">MOON ALTITUDE</span>
+                  <span class="tele-value sm" id="skyMoonAlt">--°</span>
+                </div>
+                <div class="sky-metric">
+                  <span class="tele-label">SKY STATE</span>
+                  <span class="tele-value sm" id="skyState">--</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-section flex-grow">
+              <div class="section-header">
+                <h3>Visible Constellations</h3>
+                <span class="hint" id="skyConstCount">0 above horizon</span>
+              </div>
+              <div class="const-chips" id="skyConstList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- SETTINGS DRAWER -->
+    <aside class="drawer" id="settingsDrawer" aria-hidden="true">
+      <div class="drawer-header">
+        <h2>Appearance & Controls</h2>
+        <button class="icon-btn" id="btnCloseSettings" title="Close">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="setting-group">
+          <label class="setting-label">Theme Palette</label>
+          <div class="theme-grid" id="themeGrid">
+            <button class="theme-swatch active" data-theme="obsidian">
+              <span class="swatch-preview" style="background:linear-gradient(135deg,#0d1117,#f59e0b)"></span>
+              <span>Obsidian</span>
+            </button>
+            <button class="theme-swatch" data-theme="braun">
+              <span class="swatch-preview" style="background:linear-gradient(135deg,#eae7e1,#ff5200)"></span>
+              <span>Braun</span>
+            </button>
+            <button class="theme-swatch" data-theme="cyber">
+              <span class="swatch-preview" style="background:linear-gradient(135deg,#05060a,#00f0ff)"></span>
+              <span>Cyber HUD</span>
+            </button>
+            <button class="theme-swatch" data-theme="solaris">
+              <span class="swatch-preview" style="background:linear-gradient(135deg,#170f09,#ff8c1a)"></span>
+              <span>Solaris VFD</span>
+            </button>
+            <button class="theme-swatch" data-theme="arctic">
+              <span class="swatch-preview" style="background:linear-gradient(135deg,#0f1c2e,#38bdf8)"></span>
+              <span>Arctic</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">Window Size Mode</label>
+          <div class="segmented" id="sizeSegmented">
+            <button data-size="micro">Micro Pill</button>
+            <button data-size="compact">Compact</button>
+            <button class="active" data-size="standard">Standard</button>
+            <button data-size="zen">Zen Full</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-row">
+            <label class="setting-label" for="opacitySlider">Overlay Opacity</label>
+            <span class="setting-val" id="opacityVal">100%</span>
+          </div>
+          <input type="range" id="opacitySlider" min="35" max="100" value="100" />
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">Custom Photo Background</label>
+          <div class="photo-controls">
+            <input type="file" id="bgPhotoInput" accept="image/*" class="hidden" />
+            <button type="button" class="btn secondary" id="btnChoosePhoto">Choose Photo…</button>
+            <button type="button" class="btn ghost hidden" id="btnClearPhoto">Remove</button>
+          </div>
+          <div class="photo-sliders hidden" id="photoSliders">
+            <div class="setting-row">
+              <span class="hint">Backdrop Dim</span>
+              <span class="setting-val" id="photoDimVal">45%</span>
+            </div>
+            <input type="range" id="photoDimSlider" min="0" max="85" value="45" />
+            <div class="setting-row">
+              <span class="hint">Backdrop Blur</span>
+              <span class="setting-val" id="photoBlurVal">2px</span>
+            </div>
+            <input type="range" id="photoBlurSlider" min="0" max="24" value="2" />
+          </div>
+        </div>
+
+        <div class="setting-group toggle-list">
+          <label class="toggle-row">
+            <span>24-Hour Format</span>
+            <input type="checkbox" id="chk24h" />
+          </label>
+          <label class="toggle-row">
+            <span>Smooth Sweep Second Hand (60fps)</span>
+            <input type="checkbox" id="chkSweep" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Show Seconds</span>
+            <input type="checkbox" id="chkSeconds" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Hourly Soft Chime</span>
+            <input type="checkbox" id="chkHourlyChime" />
+          </label>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label" for="chimeSelect">Alarm Chime Sound</label>
+          <select id="chimeSelect">
+            <option value="zen">Zen Singing Bowl</option>
+            <option value="chime">Crystal Chime</option>
+            <option value="bell">Horological Bell</option>
+            <option value="pulse">Modern Pulse</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">Weather Location (Open-Meteo, Local & Private)</label>
+          <form class="city-search-form" id="citySearchForm">
+            <input type="text" id="citySearchInput" placeholder="Enter city (e.g. Chicago, Tokyo)…" />
+            <button type="submit" class="btn secondary">Set</button>
+          </form>
+        </div>
+
+        <div class="setting-group shortcuts-box">
+          <label class="setting-label">Keyboard Shortcuts</label>
+          <div class="shortcut-grid">
+            <span><kbd>1</kbd>-<kbd>5</kbd> Switch Mode</span>
+            <span><kbd>F</kbd> Cycle Face</span>
+            <span><kbd>T</kbd> Cycle Theme</span>
+            <span><kbd>M</kbd> Cycle Size</span>
+            <span><kbd>P</kbd> Pin On Top</span>
+            <span><kbd>K</kbd> Keep Awake</span>
+            <span><kbd>Space</kbd> Start/Pause</span>
+            <span><kbd>S</kbd> Settings</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Toast Notification -->
+    <div class="toast hidden" id="toast"></div>
+
+    <!-- Alarm Overlay Modal -->
+    <div class="alarm-banner hidden" id="alarmBanner">
+      <div class="alarm-content">
+        <span class="alarm-pulse">🔔</span>
+        <div>
+          <div class="alarm-title" id="alarmTitle">Timer Complete!</div>
+          <div class="alarm-sub">Click Dismiss or press Escape</div>
+        </div>
+        <button class="btn primary" id="btnDismissAlarm">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

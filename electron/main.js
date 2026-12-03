@@ -1,0 +1,105 @@
+const path = require('path');
+const { app, BrowserWindow, ipcMain, powerSaveBlocker } = require('electron');
+
+let mainWindow = null;
+let powerBlockerId = null;
+
+const SIZE_PRESETS = {
+  micro: { width: 320, height: 64, minWidth: 260, minHeight: 54 },
+  compact: { width: 390, height: 480, minWidth: 320, minHeight: 380 },
+  standard: { width: 1040, height: 720, minWidth: 520, minHeight: 420 }
+};
+
+function createWindow() {
+  mainWindow = new BrowserWindow({
+    width: 1040,
+    height: 720,
+    minWidth: 260,
+    minHeight: 54,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    hasShadow: true,
+    resizable: true,
+    title: 'SUPER CLOCK',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+
+  mainWindow.loadFile(path.join(__dirname, '..', 'app', 'index.html'));
+
+  mainWindow.on('closed', () => {
+    mainWindow = null;
+    if (powerBlockerId !== null && powerSaveBlocker.isStarted(powerBlockerId)) {
+      powerSaveBlocker.stop(powerBlockerId);
+      powerBlockerId = null;
+    }
+  });
+}
+
+// IPC Handlers for Native Windows Controls
+ipcMain.on('sc:always-on-top', (_evt, enabled) => {
+  if (!mainWindow) return;
+  mainWindow.setAlwaysOnTop(Boolean(enabled), enabled ? 'screen-saver' : 'normal');
+});
+
+ipcMain.on('sc:keep-awake', (_evt, enabled) => {
+  if (enabled) {
+    if (powerBlockerId === null || !powerSaveBlocker.isStarted(powerBlockerId)) {
+      powerBlockerId = powerSaveBlocker.start('prevent-display-sleep');
+    }
+  } else if (powerBlockerId !== null && powerSaveBlocker.isStarted(powerBlockerId)) {
+    powerSaveBlocker.stop(powerBlockerId);
+    powerBlockerId = null;
+  }
+});
+
+ipcMain.on('sc:opacity', (_evt, value) => {
+  if (!mainWindow) return;
+  const clamped = Math.max(0.35, Math.min(1, Number(value) || 1));
+  mainWindow.setOpacity(clamped);
+});
+
+ipcMain.on('sc:size-mode', (_evt, mode) => {
+  if (!mainWindow) return;
+  if (mode === 'zen') {
+    mainWindow.setFullScreen(true);
+    return;
+  }
+  if (mainWindow.isFullScreen()) {
+    mainWindow.setFullScreen(false);
+  }
+  if (mainWindow.isMaximized()) {
+    mainWindow.unmaximize();
+  }
+  const preset = SIZE_PRESETS[mode] || SIZE_PRESETS.standard;
+  mainWindow.setMinimumSize(preset.minWidth, preset.minHeight);
+  mainWindow.setSize(preset.width, preset.height, true);
+});
+
+ipcMain.on('sc:minimize', () => mainWindow?.minimize());
+ipcMain.on('sc:toggle-maximize', () => {
+  if (!mainWindow) return;
+  if (mainWindow.isFullScreen()) {
+    mainWindow.setFullScreen(false);
+  } else if (mainWindow.isMaximized()) {
+    mainWindow.unmaximize();
+  } else {
+    mainWindow.maximize();
+  }
+});
+ipcMain.on('sc:close', () => mainWindow?.close());
+
+app.whenReady().then(() => {
+  createWindow();
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+  });
+});
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit();
+});
