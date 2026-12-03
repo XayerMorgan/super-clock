@@ -25,6 +25,7 @@
     tempUnit: 'F',
     onTop: false,
     keepAwake: false,
+    dockCollapsed: false,
     bgPhoto: null,
     bgDim: 45,
     bgBlur: 2,
@@ -174,6 +175,9 @@
     wordMatrix: $('wordMatrix'),
 
     // Telemetry / Weather
+    btnDockToggle: $('btnDockToggle'),
+    dockSummary: $('dockSummary'),
+    dockToggleText: $('dockToggleText'),
     weatherIcon: $('weatherIcon'),
     weatherTemp: $('weatherTemp'),
     btnTempUnit: $('btnTempUnit'),
@@ -593,6 +597,25 @@
     if (weatherData.sunrise && weatherData.sunset) {
       els.dockSolar.textContent = `${weatherData.sunrise} / ${weatherData.sunset}`;
     }
+    updateDockSummary();
+  }
+
+  function updateDockSummary() {
+    if (!els.dockSummary) return;
+    const parts = [];
+    if (weatherData) {
+      const isF = state.tempUnit === 'F';
+      const temp = Math.round(isF ? cToF(weatherData.tempC) : weatherData.tempC);
+      const [, icon] = WMO_CODES[weatherData.code] || ['Clear', '🌤️'];
+      parts.push(`${icon} ${temp}°${state.tempUnit}`);
+    }
+    const dateTxt = els.dockDate?.textContent;
+    if (dateTxt) parts.push(dateTxt);
+    const moonTxt = els.dockMoonName?.textContent;
+    if (moonTxt && moonTxt !== '--') parts.push(`🌙 ${moonTxt}`);
+    const seasonTxt = els.dockSeason?.textContent;
+    if (seasonTxt && seasonTxt !== '--') parts.push(seasonTxt.split(' (')[0]);
+    els.dockSummary.textContent = parts.join('  ·  ') || 'Info';
   }
 
   async function fetchWeather() {
@@ -755,6 +778,7 @@
     els.dockSeason.textContent = `${icon} ${seasonName} (${pct}%)`;
     els.seasonBarFill.style.width = `${pct}%`;
     els.dockSeasonSub.textContent = `${nextLabel} in ${daysLeft}d`;
+    updateDockSummary();
   }
 
   async function searchAndSetCity(query) {
@@ -1893,6 +1917,17 @@
     reader.readAsDataURL(file);
   }
 
+  function applyDockCollapsed(collapsed) {
+    state.dockCollapsed = Boolean(collapsed);
+    els.html.setAttribute('data-dock-collapsed', String(state.dockCollapsed));
+    if (els.btnDockToggle) {
+      els.btnDockToggle.setAttribute('aria-expanded', String(!state.dockCollapsed));
+      els.dockToggleText.textContent = state.dockCollapsed ? 'Show Info' : 'Hide Info';
+    }
+    updateDockSummary();
+    saveState();
+  }
+
   function applyTheme(theme) {
     state.theme = theme;
     els.html.setAttribute('data-theme', theme);
@@ -1923,6 +1958,11 @@
 
     // Face switcher
     els.faceChips.forEach((c) => c.addEventListener('click', () => applyFace(c.dataset.face)));
+
+    // Collapsible Telemetry Info Dock
+    els.btnDockToggle?.addEventListener('click', () => {
+      applyDockCollapsed(!state.dockCollapsed);
+    });
 
     // Topbar toggles
     els.btnPin.addEventListener('click', () => {
@@ -2215,6 +2255,9 @@
         showToast(`Theme: ${next.toUpperCase()}`);
       } else if (k === 'm') {
         els.btnSizeCycle.click();
+      } else if (k === 'i') {
+        applyDockCollapsed(!state.dockCollapsed);
+        showToast(state.dockCollapsed ? 'Info Cards Collapsed' : 'Info Cards Expanded');
       } else if (k === 'p') {
         els.btnPin.click();
       } else if (k === 'k') {
@@ -2252,6 +2295,7 @@
 
     applyTheme(state.theme);
     applyPhotoBackground();
+    applyDockCollapsed(state.dockCollapsed);
     applyFace(state.face);
     applyMode(state.mode);
     applySize(state.size);

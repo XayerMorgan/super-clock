@@ -66,6 +66,7 @@ Welcome to **SUPER CLOCK**, a precision horological clock, multi-timer, stopwatc
 - **`F`**: Cycle Clock Face
 - **`T`**: Cycle Theme Palette
 - **`M`**: Cycle Window Size Mode (`Micro` → `Compact` → `Standard` → `Zen`)
+- **`I`**: Collapse / Expand the bottom Telemetry Info Cards to maximize clock size
 - **`P`**: Toggle Always on Top
 - **`K`**: Toggle Keep Screen Awake
 - **`S`**: Open / Close Settings Drawer

@@ -21,6 +21,7 @@ function createWindow() {
     backgroundColor: '#00000000',
     hasShadow: true,
     resizable: true,
+    icon: path.join(__dirname, '..', 'app', 'icon.png'),
     title: 'SUPER CLOCK',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),

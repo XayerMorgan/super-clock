@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SUPER CLOCK</title>
+  <link rel="icon" type="image/png" href="icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -273,8 +274,18 @@
             </div>
           </div>
 
-          <!-- Telemetry Dock: Live Date, Weather, Temperature, Sun Times -->
-          <div class="telemetry-dock" id="telemetryDock">
+          <!-- Collapsible Telemetry Dock Wrapper -->
+          <div class="telemetry-wrap" id="telemetryWrap">
+            <button class="dock-toggle-bar" id="btnDockToggle" title="Collapse / Expand Info Cards (I)" aria-expanded="true">
+              <span class="dock-summary" id="dockSummary">⛅ --° · --</span>
+              <span class="dock-toggle-action">
+                <span id="dockToggleText">Hide Info</span>
+                <svg class="dock-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
+              </span>
+            </button>
+
+            <!-- Telemetry Dock: Live Date, Weather, Temperature, Sun Times, Lunar, Season, Allergy -->
+            <div class="telemetry-dock" id="telemetryDock">
             <div class="tele-card weather-card" id="weatherCard" title="Click to change city or toggle °F / °C">
               <div class="weather-icon" id="weatherIcon">⛅</div>
               <div class="weather-main">
@@ -327,6 +338,7 @@
               <div class="tele-label">ALLERGY &amp; AIR</div>
               <div class="tele-value sm" id="dockAllergy">Checking…</div>
               <div class="tele-sub" id="dockAllergySub">AQI -- · UV --</div>
+            </div>
             </div>
           </div>
         </div>
@@ -705,9 +717,9 @@
             <span><kbd>F</kbd> Cycle Face</span>
             <span><kbd>T</kbd> Cycle Theme</span>
             <span><kbd>M</kbd> Cycle Size</span>
+            <span><kbd>I</kbd> Toggle Info</span>
             <span><kbd>P</kbd> Pin On Top</span>
             <span><kbd>K</kbd> Keep Awake</span>
-            <span><kbd>Space</kbd> Start/Pause</span>
             <span><kbd>S</kbd> Settings</span>
           </div>
         </div>
