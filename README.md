@@ -5,12 +5,13 @@
 <h1 align="center">SUPER CLOCK</h1>
 
 <p align="center">
-  <strong>A flagship horological clock, multi-timer, stopwatch, live Follow-the-Sun world map, and real-time location-based night sky planisphere for Windows &amp; Web.</strong><br/>
+  <strong>A flagship horological clock, multi-timer, stopwatch, live Follow-the-Sun world map, and real-time location-based night sky planisphere for Windows, macOS &amp; Web.</strong><br/>
   <em>Local-first · Privacy-preserving · Zero API keys · Zero accounts · MIT Licensed</em>
 </p>
 
 <p align="center">
   <a href="https://github.com/XayerMorgan/super-clock/releases"><img src="https://img.shields.io/badge/Download-Windows%20Portable%20.EXE-f59e0b?style=for-the-badge&logo=windows" alt="Download Windows Portable EXE" /></a>
+  <a href="https://github.com/XayerMorgan/super-clock/releases"><img src="https://img.shields.io/badge/Download-macOS%20Universal%20.DMG-38bdf8?style=for-the-badge&logo=apple" alt="Download macOS Universal DMG" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-38bdf8?style=for-the-badge" alt="MIT License" /></a>
   <a href="HELP.md"><img src="https://img.shields.io/badge/Docs-User%20Guide-22c55e?style=for-the-badge" alt="User Guide" /></a>
   <a href="FAQ.md"><img src="https://img.shields.io/badge/Docs-FAQ-a78bfa?style=for-the-badge" alt="FAQ" /></a>
@@ -115,7 +116,14 @@ Most desktop clocks are ugly, barebones, ad-ridden, or locked behind cloud accou
    > *Note:* Because this is an open-source, unsigned executable, Windows SmartScreen may prompt on first run. Click **More info → Run anyway** (or build it yourself below).
 4. *(Optional)* **Launch with Windows:** Press `Win + R`, type `shell:startup`, press Enter, and drop a shortcut to `SuperClock-Windows-Portable.exe` into that folder.
 
-### Option 2: Instant HTML / Browser Mode (Zero Install)
+### Option 2: macOS Universal App (`.dmg` / `.zip` — Apple Silicon & Intel)
+1. Go to the **[Releases](https://github.com/XayerMorgan/super-clock/releases)** page.
+2. Download **`SuperClock-macOS-universal.dmg`** (or **`SuperClock-macOS-universal.zip`**).
+3. Open the `.dmg` and drag **Super Clock.app** into your **Applications** folder.
+   > *Note:* Because this is an open-source, unsigned/ad-hoc-signed app, macOS Gatekeeper may warn on first launch. Right-click (Control-click) **Super Clock.app** in Applications → **Open** → **Open** (or run `xattr -cr "/Applications/Super Clock.app"` in Terminal, or build it yourself below).
+4. *(Optional)* **Launch at Login:** Open **System Settings → General → Login Items** and add **Super Clock.app**.
+
+### Option 3: Instant HTML / Browser Mode (Zero Install)
 SUPER CLOCK is built **HTML-first** with zero frontend build dependencies:
 ```bash
 git clone https://github.com/XayerMorgan/super-clock.git
@@ -129,7 +137,7 @@ Then either:
   ```
   and open `http://localhost:8765`.
 
-### Option 3: Developer Setup & Build Windows `.exe` from Source
+### Option 4: Developer Setup & Build from Source (Windows & macOS)
 **Prerequisites:** [Node.js 18+](https://nodejs.org/) and Git.
 
 ```bash
@@ -140,15 +148,21 @@ cd super-clock
 # 2. Install Electron & electron-builder
 npm install
 
-# 3. Run the desktop app in development mode
+# 3. Run the desktop app in development mode (Windows or macOS)
 npm start
 
-# 4. Build a standalone portable Windows .exe
+# 4a. Build a standalone portable Windows .exe (run on Windows)
 npm run build:win
+
+# 4b. Build a standalone Universal macOS .app / .dmg / .zip (run on macOS)
+npm run build:mac
 ```
-Your compiled portable executable will be created at:
+Compiled executables are created in `dist/`:
 ```text
-dist/SuperClock-Windows-Portable.exe
+dist/SuperClock-Windows-Portable.exe      # Windows standalone portable .exe
+dist/SuperClock-macOS-universal.dmg       # macOS Universal disk image (arm64 + x64)
+dist/SuperClock-macOS-universal.zip       # macOS Universal archive
+dist/mac-universal/Super Clock.app        # Unpacked macOS standalone app bundle
 ```
 
 ---
@@ -181,16 +195,17 @@ super-clock/
 │   ├── app.js              # Horology, timers, chimes, Open-Meteo, World Map & Night Sky engine
 │   └── icon.png            # 256×256 Chronograph app & favicon icon
 ├── electron/
-│   ├── main.js             # Native Windows Electron shell (Always-on-Top, Keep Awake, Opacity, Sizes)
+│   ├── main.js             # Cross-platform Electron shell (Windows & macOS: Always-on-Top, Keep Awake, Opacity, Sizes)
 │   └── preload.js          # Secure IPC contextBridge
 ├── build/
 │   ├── icon.ico            # Multi-resolution Windows .exe icon (16–256px)
+│   ├── icon.icns           # Multi-resolution macOS .app icon bundle
 │   └── icon.png            # High-res icon source
 ├── docs/                   # README screenshots
 ├── HELP.md                 # Full user manual
 ├── FAQ.md                  # Frequently Asked Questions
 ├── LICENSE                 # MIT License
-└── package.json            # Electron & portable .exe build config
+└── package.json            # Electron & Windows/macOS build config
 ```
 
 ---

@@ -41,10 +41,14 @@ function createWindow() {
   });
 }
 
-// IPC Handlers for Native Windows Controls
+// IPC Handlers for Native Desktop Controls
 ipcMain.on('sc:always-on-top', (_evt, enabled) => {
   if (!mainWindow) return;
-  mainWindow.setAlwaysOnTop(Boolean(enabled), enabled ? 'screen-saver' : 'normal');
+  const onTop = Boolean(enabled);
+  mainWindow.setAlwaysOnTop(onTop, onTop ? 'screen-saver' : 'normal');
+  if (process.platform === 'darwin') {
+    mainWindow.setVisibleOnAllWorkspaces(onTop, { visibleOnFullScreen: true });
+  }
 });
 
 ipcMain.on('sc:keep-awake', (_evt, enabled) => {
@@ -95,6 +99,9 @@ ipcMain.on('sc:toggle-maximize', () => {
 ipcMain.on('sc:close', () => mainWindow?.close());
 
 app.whenReady().then(() => {
+  if (process.platform === 'darwin' && app.dock) {
+    app.dock.setIcon(path.join(__dirname, '..', 'app', 'icon.png'));
+  }
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

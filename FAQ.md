@@ -12,6 +12,12 @@ Download **`SuperClock-Windows-Portable.exe`** from the [GitHub Releases](https:
 ### Why does Windows SmartScreen show a warning on first launch?
 SUPER CLOCK is a free, open-source MIT project and does not use a paid EV code-signing certificate. On first run, Windows Defender SmartScreen may display *"Windows protected your PC"*. Click **More info → Run anyway**, or inspect the full source code in this repository and build the `.exe` yourself with `npm run build:win`.
 
+### How do I install and run SUPER CLOCK on macOS?
+Download **`SuperClock-macOS-universal.dmg`** (or **`SuperClock-macOS-universal.zip`**) from the [GitHub Releases](https://github.com/XayerMorgan/super-clock/releases) page, open it, and drag **Super Clock.app** into **Applications**. It is a Universal build that runs natively on both Apple Silicon (`arm64`) and Intel (`x64`) Macs. You can also build it from source on macOS with `npm run build:mac`.
+
+### Why does macOS Gatekeeper warn on first launch?
+Because SUPER CLOCK is an open-source project without a paid Apple Developer ID notarization certificate, macOS may say the app is from an unidentified developer on first launch. Right-click (Control-click) **Super Clock.app** in **Applications** → click **Open** → click **Open**, or run `xattr -cr "/Applications/Super Clock.app"` in Terminal.
+
 ### Can I run SUPER CLOCK without downloading the `.exe`?
 Yes! SUPER CLOCK is built **HTML-first**. Clone or download this repo and open [`app/index.html`](app/index.html) directly in Chrome, Edge, Firefox, or Safari—or run a local server (`python -m http.server 8765 -d app`).
 

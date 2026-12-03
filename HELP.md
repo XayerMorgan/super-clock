@@ -1,15 +1,21 @@
 # SUPER CLOCK — User Guide & Help
 
-Welcome to **SUPER CLOCK**, a precision horological clock, multi-timer, stopwatch, world-map solar tracker, and real-time night sky planisphere built for Windows and the web.
+Welcome to **SUPER CLOCK**, a precision horological clock, multi-timer, stopwatch, world-map solar tracker, and real-time night sky planisphere built for Windows, macOS, and the web.
 
 ---
 
 ## 1. Quick Start
 
 ### Windows Desktop App (`.exe`)
-- Double-click **`SuperClock-Windows-Portable.exe`** (available from the GitHub **Releases** tab or `dist/` after building). No installation required.
+- Double-click **`SuperClock-Windows-Portable.exe`** (available from the GitHub **Releases** tab or `dist/` after building with `npm run build:win`). No installation required.
 - Drag the top-left **SUPER CLOCK** title area (or the entire bar in **Micro Pill** mode) to move the window anywhere on your desktop.
 - Resize any corner or edge freely, or press **`M`** to snap between the four built-in size modes.
+
+### macOS Desktop App (`.dmg` / `.app`)
+- Download **`SuperClock-macOS-universal.dmg`** (or `.zip`) from GitHub **Releases** (or build locally on macOS with `npm run build:mac`).
+- Drag **Super Clock.app** into your **Applications** folder.
+- **First Launch (Gatekeeper):** Because the app is open-source and not notarized with a paid Apple Developer ID, right-click (Control-click) **Super Clock.app** → **Open** → **Open** on first run (or run `xattr -cr "/Applications/Super Clock.app"` in Terminal).
+- Drag the top-left **SUPER CLOCK** title area (or the entire bar in **Micro Pill** mode) to move the window, and press **`P`** to pin it above all other apps and across macOS Spaces.
 
 ### Browser / HTML Mode
 - Open [`app/index.html`](app/index.html) directly in any modern browser, or serve `app/` locally (e.g., `python -m http.server 8765 -d app`).
@@ -53,8 +59,8 @@ Welcome to **SUPER CLOCK**, a precision horological clock, multi-timer, stopwatc
 
 | Control | Shortcut | Behavior |
 | --- | --- | --- |
-| **Always on Top** (Pin icon) | **`P`** | Locks Super Clock above all other Windows applications (`screen-saver` z-order in the `.exe`). |
-| **Keep Awake** (Sun icon) | **`K`** | Prevents Windows display sleep/screensaver (`powerSaveBlocker` in `.exe`, Screen Wake Lock API in browser). |
+| **Always on Top** (Pin icon) | **`P`** | Locks Super Clock above all other applications (`screen-saver` z-order in the desktop app, plus all macOS Spaces). |
+| **Keep Awake** (Sun icon) | **`K`** | Prevents display sleep/screensaver (`powerSaveBlocker` in the desktop app, Screen Wake Lock API in browser). |
 | **Size Modes** (Layout icon) | **`M`** | Cycles between **Micro Pill** (`320×64` floating HUD bar), **Compact** (`390×480` widget), **Standard** (`1040×720`), and **Zen Fullscreen**. |
 | **Overlay Opacity** | Settings slider | Smoothly fades window transparency from `100%` down to `35%`. |
 
