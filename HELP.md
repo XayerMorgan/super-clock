@@ -70,8 +70,9 @@ Welcome to **SUPER CLOCK**, a precision horological clock, multi-timer, stopwatc
 - **`P`**: Toggle Always on Top
 - **`K`**: Toggle Keep Screen Awake
 - **`S`**: Open / Close Settings Drawer
+- **`H`** / **`?`** / **`F1`**: Open / Close built-in searchable Help Center
 - **`Space`**: Start / Pause active Timer or Stopwatch
-- **`Esc`**: Dismiss active Alarm, close Settings Drawer, or exit Zen Fullscreen
+- **`Esc`**: Dismiss active Alarm, close Help/Settings, or exit Zen Fullscreen
 
 ---
 

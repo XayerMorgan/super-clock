@@ -118,6 +118,7 @@
     btnPin: $('btnPin'),
     btnAwake: $('btnAwake'),
     btnSizeCycle: $('btnSizeCycle'),
+    btnHelp: $('btnHelp'),
     btnSettings: $('btnSettings'),
     pillOnTop: $('pillOnTop'),
     pillAwake: $('pillAwake'),
@@ -280,6 +281,15 @@
     chimeSelect: $('chimeSelect'),
     citySearchForm: $('citySearchForm'),
     citySearchInput: $('citySearchInput'),
+
+    // Help Center Modal
+    helpModal: $('helpModal'),
+    btnCloseHelp: $('btnCloseHelp'),
+    helpSearchInput: $('helpSearchInput'),
+    helpTabs: document.querySelectorAll('#helpTabs .chip'),
+    helpBody: $('helpBody'),
+    helpSections: document.querySelectorAll('.help-section'),
+    btnResetPrefs: $('btnResetPrefs'),
 
     // Toast & Alarm
     toast: $('toast'),
@@ -1844,6 +1854,27 @@
     els.btnSettings.setAttribute('aria-expanded', String(open));
   }
 
+  function setHelpOpen(open) {
+    els.helpModal.classList.toggle('hidden', !open);
+    els.helpModal.setAttribute('aria-hidden', String(!open));
+    els.btnHelp?.classList.toggle('active', open);
+    if (open) {
+      setDrawerOpen(false);
+      els.helpSearchInput.value = '';
+      filterHelp('');
+      setTimeout(() => els.helpSearchInput.focus(), 60);
+    }
+  }
+
+  function filterHelp(query) {
+    const q = query.trim().toLowerCase();
+    els.helpBody.classList.toggle('searching', Boolean(q));
+    els.helpBody.querySelectorAll('.help-card, .help-shortcut-table').forEach((card) => {
+      const match = !q || card.textContent.toLowerCase().includes(q);
+      card.classList.toggle('hidden', !match);
+    });
+  }
+
   function applySize(size) {
     state.size = size;
     els.html.setAttribute('data-size', size);
@@ -1982,6 +2013,25 @@
     });
 
     els.btnMicroExpand.addEventListener('click', () => applySize('standard'));
+
+    els.btnHelp?.addEventListener('click', () => {
+      setHelpOpen(els.helpModal.classList.contains('hidden'));
+    });
+    els.btnCloseHelp?.addEventListener('click', () => setHelpOpen(false));
+    els.helpModal?.addEventListener('click', (e) => {
+      if (e.target === els.helpModal) setHelpOpen(false);
+    });
+    els.helpTabs.forEach((tab) => tab.addEventListener('click', () => {
+      els.helpSearchInput.value = '';
+      filterHelp('');
+      els.helpTabs.forEach((t) => t.classList.toggle('active', t === tab));
+      els.helpSections.forEach((sec) => sec.classList.toggle('active', sec.dataset.helpSection === tab.dataset.helpTab));
+    }));
+    els.helpSearchInput?.addEventListener('input', (e) => filterHelp(e.target.value));
+    els.btnResetPrefs?.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      window.location.reload();
+    });
 
     els.btnSettings.addEventListener('click', () => {
       setDrawerOpen(!els.drawer.classList.contains('open'));
@@ -2236,8 +2286,14 @@
       const k = e.key.toLowerCase();
       if (k === 'escape') {
         if (!els.alarmBanner.classList.contains('hidden')) dismissAlarm();
+        else if (!els.helpModal.classList.contains('hidden')) setHelpOpen(false);
         else if (els.drawer.classList.contains('open')) setDrawerOpen(false);
         else if (state.size === 'zen') applySize('standard');
+        return;
+      }
+      if (k === 'f1' || k === '?' || k === 'h') {
+        e.preventDefault();
+        setHelpOpen(els.helpModal.classList.contains('hidden'));
         return;
       }
       if (k === '1') applyMode('clock');

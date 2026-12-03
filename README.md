@@ -1,82 +1,209 @@
-# SUPER CLOCK
+<p align="center">
+  <img src="app/icon.png" alt="SUPER CLOCK Icon" width="110" />
+</p>
 
-> **A flagship horological clock, multi-timer, world solar map, and real-time night sky planisphere for Windows & Web.**  
-> *Local-first. Privacy-preserving. Zero API keys. MIT Licensed.*
+<h1 align="center">SUPER CLOCK</h1>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
+<p align="center">
+  <strong>A flagship horological clock, multi-timer, stopwatch, live Follow-the-Sun world map, and real-time location-based night sky planisphere for Windows &amp; Web.</strong><br/>
+  <em>Local-first · Privacy-preserving · Zero API keys · Zero accounts · MIT Licensed</em>
+</p>
 
-![SUPER CLOCK Chronograph](docs/screenshot-clock.png)
-
----
-
-## Features
-
-- **5 Precision Clock Faces** (`F` to cycle): **Chronograph** (60fps Hi-Beat sweep or 1Hz quartz, date aperture & Day-Progress subdial), **Kinetic Flip** (3D split-flap cards), **Orbital Solar** (concentric glowing arcs), **Editorial** (architectural big type), and **Word Matrix**.
-- **5 Handcrafted Themes** (`T` to cycle): **Obsidian**, **Braun** (Dieter Rams inspired), **Cyber HUD**, **Solaris VFD**, and **Arctic**.
-- **Custom Photo Backgrounds**: Pick any local photo or **drag-and-drop** an image onto the window, with live **Backdrop Dim** and **Backdrop Blur** sliders (stored 100% locally).
-- **Live Telemetry Dock**:
-  - **Weather & Temperature** (°F/°C toggle, feels-like, wind speed, sunrise/sunset)
-  - **Lunar Cycle** (100% local astronomy with geometric SVG moon phase disc & next Full Moon countdown)
-  - **Seasons** (hemisphere-aware progress bar & countdown to next Solstice/Equinox)
-  - **Allergy, Air Quality & UV** (Pollen risk level across 6 pollen types, US AQI, and UV index via Open-Meteo)
-- **Multi-Timers & Millisecond Stopwatch**: Run multiple named timers simultaneously with 4 locally synthesized Web Audio chimes (*Zen Singing Bowl, Crystal Chime, Horological Bell, Modern Pulse*), plus a lap/split stopwatch with fastest/slowest highlights.
-- **World Clock with Live Follow-the-Sun Map** (`4`):
-  - Real astronomical **Day/Night Terminator** curve, glowing subsolar Sun, and Follow-the-Sun arc
-  - Interactive **Time Scrubber** (`-12h` to `+12h`) to preview day/night across the globe
-  - **Zero-overlap city pins** with automatic bounding-box collision avoidance & hairline leader lines
-- **Location-Based Night Sky Planisphere** (`5`):
-  - Real **Local Sidereal Time (LST)** sky dome for your weather location's exact coordinates
-  - 65 bright stars & 14 major constellations with spectral colors, live Sun/Moon position, cloud cover viewing rating, and interactive Sky Time Scrubber
-- **Native Windows Desktop Overlay**:
-  - **Always on Top** (`P`) — true Win32 topmost window
-  - **Keep Awake** (`K`) — prevents display sleep (`powerSaveBlocker`)
-  - **4 Size Modes** (`M`) — **Micro Pill** (`320×64`), **Compact**, **Standard**, and **Zen Fullscreen**
-  - **Opacity Slider** (`35%`–`100%`) and frameless drag bar
+<p align="center">
+  <a href="https://github.com/XayerMorgan/super-clock/releases"><img src="https://img.shields.io/badge/Download-Windows%20Portable%20.EXE-f59e0b?style=for-the-badge&logo=windows" alt="Download Windows Portable EXE" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-38bdf8?style=for-the-badge" alt="MIT License" /></a>
+  <a href="HELP.md"><img src="https://img.shields.io/badge/Docs-User%20Guide-22c55e?style=for-the-badge" alt="User Guide" /></a>
+  <a href="FAQ.md"><img src="https://img.shields.io/badge/Docs-FAQ-a78bfa?style=for-the-badge" alt="FAQ" /></a>
+</p>
 
 ---
 
-## Screenshots
-
-| World Map & Follow-the-Sun Arc | Location-Based Night Sky Planisphere |
-| :---: | :---: |
-| ![World Map](docs/screenshot-world.png) | ![Night Sky](docs/screenshot-sky.png) |
+![SUPER CLOCK — Obsidian Chronograph & Live Telemetry Dock](docs/screenshot-clock.png)
 
 ---
 
-## Getting Started
+## Why SUPER CLOCK?
 
-### Option 1: Download Windows Portable `.exe`
-Download **`SuperClock-Windows-Portable.exe`** from the [Releases](../../releases) page and double-click to run — no installation required.
+Most desktop clocks are ugly, barebones, ad-ridden, or locked behind cloud accounts. **SUPER CLOCK** was built from the ground up to feel like a luxury horological instrument fused with a futuristic desktop HUD:
 
-### Option 2: Run Directly in HTML (Zero Build Step)
-Open [`app/index.html`](app/index.html) in any modern browser, or start a local server:
+- **Zero clutter when you want focus:** Press **`I`** (or click **Hide Info**) to collapse all 6 telemetry cards into a sleek single-line summary pill and maximize the clock dial.
+- **Float it anywhere:** Pin it **Always on Top** (`P`), prevent display sleep with **Keep Awake** (`K`), fade opacity (`35%`–`100%`), or shrink it to a **Micro Pill** (`320×64`) floating HUD that automatically shows active countdown timers.
+- **100% local & private:** Everything runs locally in your browser or portable Windows `.exe`. Custom photo backgrounds never leave your device. Live weather, cloud cover, AQI, UV, and pollen come straight from [Open-Meteo](https://open-meteo.com/) with zero API keys.
+
+---
+
+## Visual Gallery
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshot-clock-collapsed.png" alt="Collapsed Info Dock — Maximized Chronograph Dial" /><br/>
+      <strong>Maximized Dial (Collapsed Info Dock — <code>I</code>)</strong><br/>
+      <sub>Collapses all 6 info cards into a slim bottom summary pill</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshot-braun-flip.png" alt="Braun Theme — Kinetic Flip Clock" /><br/>
+      <strong>Braun Theme &amp; Kinetic Flip Face (<code>T</code> / <code>F</code>)</strong><br/>
+      <sub>5 luxury themes + 5 precision clock faces</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshot-world.png" alt="World Map with Live Follow-the-Sun Solar Terminator" /><br/>
+      <strong>World Map &amp; Follow-the-Sun Arc (<code>4</code>)</strong><br/>
+      <sub>Real-time curved night terminator, zero-overlap pins &amp; ±12h Time Scrubber</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshot-sky.png" alt="Location-Based Night Sky Planisphere" /><br/>
+      <strong>Night Sky Planisphere (<code>5</code>)</strong><br/>
+      <sub>Live Local Sidereal Time star dome, 14 constellations, Moon/Sun &amp; cloud cover</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <img src="docs/screenshot-timers.png" alt="Multi-Timer View with Synthesized Chimes" width="75%" /><br/>
+      <strong>Multi-Timers &amp; Synthesized Web Audio Chimes (<code>2</code>)</strong><br/>
+      <sub>Run multiple named timers simultaneously with 4 local chimes &amp; Micro Pill integration</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Feature Highlights
+
+### 5 Precision Clock Faces (`F` to cycle)
+1. **Chronograph** — Swiss-inspired SVG dial with 60fps Hi-Beat sweep (or 1Hz quartz toggle), luminous indices, date aperture, and a live **Day-Progress** subdial.
+2. **Kinetic Flip** — Mechanical split-flap flip cards with animated digit flips.
+3. **Orbital Solar** — Concentric glowing hour, minute, and second arcs.
+4. **Editorial** — Architectural big-type display with ISO week number and seconds progress bar.
+5. **Word Matrix** — Illuminated 11×10 typographic word clock.
+
+### 5 Handcrafted Themes (`T` to cycle) + Custom Photo Backgrounds
+- Themes: **Obsidian**, **Braun**, **Cyber HUD**, **Solaris VFD**, and **Arctic**.
+- **Custom Photo Background:** Open Settings (`S`) → **Choose Photo…** or simply **drag and drop any image** straight onto the window. Includes **Backdrop Dim** (`0%`–`85%`) and **Backdrop Blur** (`0px`–`24px`) sliders.
+
+### Collapsible 6-Card Telemetry Dock (`I` to toggle)
+- **Weather & Temperature:** Live °F/°C toggle, feels-like, wind speed, condition icon, and custom city search.
+- **Today:** Date, Day-of-Year, and ISO Week number.
+- **Solar:** Local Sunrise & Sunset times.
+- **Lunar Cycle:** 100% local astronomical phase calculation with a geometric **SVG Moon Phase Disc**, illumination %, and countdown to the next Full Moon.
+- **Season:** Hemisphere-aware (Northern/Southern) season progress bar and countdown to the next Solstice or Equinox.
+- **Allergy & Air Quality:** Live pollen risk (**Grass, Ragweed, Birch, Alder, Mugwort, Olive**) with Low/Moderate/High badge, **US AQI**, and **UV Index**.
+
+### World Clock, Night Sky, Timers & Stopwatch
+- **World Clock (`4`):** 40+ global cities, live 24h daylight strips, real-time **Follow-the-Sun Solar Terminator Map** with 16-slot anti-overlap pin placement + leader lines, and a `±12h` **Time Scrubber**.
+- **Night Sky Planisphere (`5`):** Real-time overhead star dome for your weather location's exact `lat/lon` and **Local Sidereal Time (LST)**, 65 bright stars, 14 constellations, live Moon/Sun altitude, Open-Meteo cloud cover viewing score, and Sky Time Scrubber.
+- **Multi-Timers (`2`):** Simultaneous named timers, quick presets (`1m`–`1h`, Pomodoro), custom `H:M:S`, and 4 locally synthesized Web Audio chimes (*Zen Singing Bowl, Crystal Chime, Horological Bell, Modern Pulse*).
+- **Stopwatch (`3`):** Millisecond precision (`performance.now()`) with laps/splits, fastest/slowest lap highlighting, and one-click copy.
+- **In-App Searchable Help Center (`?` / `H` / `F1`):** Built-in tabbed guide with instant search and one-click preference reset.
+
+### Native Windows Overlay Controls
+- **Always on Top (`P`):** True Win32 topmost window (`screen-saver` level).
+- **Keep Awake (`K`):** Prevents Windows display sleep (`powerSaveBlocker`).
+- **4 Size Modes (`M`):** **Micro Pill** (`320×64`), **Compact** (`390×480`), **Standard** (`1040×720`), and **Zen Fullscreen**.
+- **Opacity Slider:** `35%`–`100%` native window transparency + frameless drag.
+
+---
+
+## Installation & Setup
+
+### Option 1: Windows Portable `.exe` (Recommended — 10 Seconds)
+1. Go to the **[Releases](https://github.com/XayerMorgan/super-clock/releases)** page.
+2. Download **`SuperClock-Windows-Portable.exe`**.
+3. Double-click to run! No installer or admin permissions needed.
+   > *Note:* Because this is an open-source, unsigned executable, Windows SmartScreen may prompt on first run. Click **More info → Run anyway** (or build it yourself below).
+4. *(Optional)* **Launch with Windows:** Press `Win + R`, type `shell:startup`, press Enter, and drop a shortcut to `SuperClock-Windows-Portable.exe` into that folder.
+
+### Option 2: Instant HTML / Browser Mode (Zero Install)
+SUPER CLOCK is built **HTML-first** with zero frontend build dependencies:
 ```bash
-python -m http.server 8765 -d app
+git clone https://github.com/XayerMorgan/super-clock.git
+cd super-clock
 ```
-Then open `http://localhost:8765`.
+Then either:
+- Open `app/index.html` directly in your browser, **or**
+- Serve it locally:
+  ```bash
+  python -m http.server 8765 -d app
+  ```
+  and open `http://localhost:8765`.
 
-### Option 3: Run & Build Windows `.exe` from Source
-Requires [Node.js](https://nodejs.org/).
+### Option 3: Developer Setup & Build Windows `.exe` from Source
+**Prerequisites:** [Node.js 18+](https://nodejs.org/) and Git.
+
 ```bash
+# 1. Clone the repository
+git clone https://github.com/XayerMorgan/super-clock.git
+cd super-clock
+
+# 2. Install Electron & electron-builder
 npm install
-npm start            # Launch the Electron desktop app
-npm run build:win    # Build dist/SuperClock-Windows-Portable.exe
+
+# 3. Run the desktop app in development mode
+npm start
+
+# 4. Build a standalone portable Windows .exe
+npm run build:win
+```
+Your compiled portable executable will be created at:
+```text
+dist/SuperClock-Windows-Portable.exe
 ```
 
 ---
 
-## Documentation & Help
+## Keyboard Shortcuts
 
-See **[HELP.md](HELP.md)** for the full user guide, keyboard shortcuts, overlay controls, and troubleshooting.
+| Key | Action |
+| --- | --- |
+| `1` – `5` | Switch Mode (**Clock**, **Timers**, **Stopwatch**, **World**, **Sky**) |
+| `F` | Cycle Clock Face |
+| `T` | Cycle Theme Palette |
+| `I` | Collapse / Expand Info Cards (Maximize Clock) |
+| `M` | Cycle Window Size (**Micro Pill** / **Compact** / **Standard** / **Zen**) |
+| `P` | Toggle **Always on Top** |
+| `K` | Toggle **Keep Screen Awake** |
+| `S` | Open / Close **Settings** Drawer |
+| `H` / `?` / `F1` | Open / Close built-in **Help Center** |
+| `Space` | Start / Pause active Timer or Stopwatch |
+| `Esc` | Dismiss Alarm, close Help/Settings, or exit Zen Fullscreen |
 
 ---
 
-## Privacy
+## Project Structure
 
-SUPER CLOCK runs **100% locally**. No telemetry, no analytics, no accounts, and no API keys. Optional weather, cloud cover, and pollen/AQI lookups query [Open-Meteo](https://open-meteo.com/) directly from your device.
+```text
+super-clock/
+├── app/
+│   ├── index.html          # Standalone HTML-first application shell & Help Center
+│   ├── styles.css          # 5 luxury themes, responsive layout, 3D flip & overlay styles
+│   ├── app.js              # Horology, timers, chimes, Open-Meteo, World Map & Night Sky engine
+│   └── icon.png            # 256×256 Chronograph app & favicon icon
+├── electron/
+│   ├── main.js             # Native Windows Electron shell (Always-on-Top, Keep Awake, Opacity, Sizes)
+│   └── preload.js          # Secure IPC contextBridge
+├── build/
+│   ├── icon.ico            # Multi-resolution Windows .exe icon (16–256px)
+│   └── icon.png            # High-res icon source
+├── docs/                   # README screenshots
+├── HELP.md                 # Full user manual
+├── FAQ.md                  # Frequently Asked Questions
+├── LICENSE                 # MIT License
+└── package.json            # Electron & portable .exe build config
+```
 
 ---
 
-## License
+## Documentation & Support
 
-Released under the **[MIT License](LICENSE)** © 2026 XayerMorgan.
+- **[User Guide (HELP.md)](HELP.md)** — Detailed walkthrough of every mode, overlay tip, and customization.
+- **[Frequently Asked Questions (FAQ.md)](FAQ.md)** — Answers on SmartScreen, offline mode, privacy, astronomy accuracy, and troubleshooting.
+- **In-App Help:** Press **`?`**, **`H`**, or **`F1`** anytime inside SUPER CLOCK.
+
+---
+
+## Privacy & License
+
+- **Privacy:** 100% local execution. No analytics, no tracking, no user accounts, and no API keys. Optional weather, cloud cover, AQI, UV, and pollen lookups query [Open-Meteo](https://open-meteo.com/) directly from your machine.
+- **License:** Released under the **[MIT License](LICENSE)** © 2026 [XayerMorgan](https://github.com/XayerMorgan).
