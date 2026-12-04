@@ -1988,17 +1988,46 @@ kbd {
 }
 
 /* Micro Pill Mode */
+html[data-size="micro"] body {
+  padding: 6px;
+}
+
 html[data-size="micro"] .topbar,
 html[data-size="micro"] .stage,
-html[data-size="micro"] .drawer {
+html[data-size="micro"] .drawer,
+html[data-size="micro"] .win-resize-grip {
   display: none !important;
 }
 
 html[data-size="micro"] .app-shell {
   border-radius: var(--radius-pill);
   border-color: var(--border-strong);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
   align-items: center;
   justify-content: center;
+}
+
+/* Frameless Corner Resize Grip (Windows Electron) */
+.win-resize-grip {
+  display: none;
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 16px;
+  height: 16px;
+  z-index: 50;
+  cursor: nwse-resize;
+  opacity: 0.45;
+  background: linear-gradient(135deg, transparent 50%, var(--text-muted) 50%, var(--text-muted) 62%, transparent 62%, transparent 74%, var(--text-muted) 74%, var(--text-muted) 86%, transparent 86%);
+  border-bottom-right-radius: 6px;
+}
+
+body.is-electron .win-resize-grip {
+  display: block;
+}
+
+html[data-size="zen"] .win-resize-grip {
+  display: none !important;
 }
 
 html[data-size="micro"] .micro-pill {

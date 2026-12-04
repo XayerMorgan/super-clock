@@ -2043,6 +2043,28 @@
     els.btnWinMax.addEventListener('click', () => window.superClockNative?.toggleMaximize());
     els.btnWinClose.addEventListener('click', () => window.superClockNative?.close());
 
+    // Frameless bottom-right resize grip for Windows (thickFrame: false)
+    const resizeGrip = $('winResizeGrip');
+    if (resizeGrip && isElectron && window.superClockNative?.resizeTo) {
+      let resizing = false;
+      let startX = 0, startY = 0, startW = 0, startH = 0;
+      resizeGrip.addEventListener('pointerdown', (e) => {
+        resizing = true;
+        startX = e.screenX;
+        startY = e.screenY;
+        startW = window.outerWidth;
+        startH = window.outerHeight;
+        resizeGrip.setPointerCapture(e.pointerId);
+      });
+      resizeGrip.addEventListener('pointermove', (e) => {
+        if (!resizing) return;
+        window.superClockNative.resizeTo(startW + (e.screenX - startX), startH + (e.screenY - startY));
+      });
+      const stopResize = () => { resizing = false; };
+      resizeGrip.addEventListener('pointerup', stopResize);
+      resizeGrip.addEventListener('pointercancel', stopResize);
+    }
+
     // Settings controls
     els.themeSwatches.forEach((s) => s.addEventListener('click', () => applyTheme(s.dataset.theme)));
     els.sizeBtns.forEach((b) => b.addEventListener('click', () => applySize(b.dataset.size)));

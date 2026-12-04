@@ -5,21 +5,27 @@ let mainWindow = null;
 let powerBlockerId = null;
 
 const SIZE_PRESETS = {
-  micro: { width: 320, height: 64, minWidth: 260, minHeight: 54 },
+  micro: { width: 336, height: 76, minWidth: 260, minHeight: 58 },
   compact: { width: 390, height: 480, minWidth: 320, minHeight: 380 },
   standard: { width: 1040, height: 720, minWidth: 520, minHeight: 420 }
 };
 
 function createWindow() {
+  const isWin = process.platform === 'win32';
+
   mainWindow = new BrowserWindow({
     width: 1040,
     height: 720,
     minWidth: 260,
-    minHeight: 54,
+    minHeight: 58,
     frame: false,
     transparent: true,
     backgroundColor: '#00000000',
-    hasShadow: true,
+    // On Windows, thickFrame/hasShadow/roundedCorners on a transparent frameless window
+    // cause DWM to paint a white/blue native caption strip behind rounded corners.
+    thickFrame: !isWin,
+    hasShadow: !isWin,
+    roundedCorners: !isWin,
     resizable: true,
     icon: path.join(__dirname, '..', 'app', 'icon.png'),
     title: 'SUPER CLOCK',
@@ -82,7 +88,14 @@ ipcMain.on('sc:size-mode', (_evt, mode) => {
   }
   const preset = SIZE_PRESETS[mode] || SIZE_PRESETS.standard;
   mainWindow.setMinimumSize(preset.minWidth, preset.minHeight);
-  mainWindow.setSize(preset.width, preset.height, true);
+  mainWindow.setSize(preset.width, preset.height, false);
+});
+
+ipcMain.on('sc:resize-to', (_evt, { width, height }) => {
+  if (!mainWindow || mainWindow.isFullScreen() || mainWindow.isMaximized()) return;
+  const w = Math.max(320, Math.round(Number(width) || 390));
+  const h = Math.max(320, Math.round(Number(height) || 480));
+  mainWindow.setSize(w, h, false);
 });
 
 ipcMain.on('sc:minimize', () => mainWindow?.minimize());
