@@ -1,8 +1,10 @@
 const path = require('path');
-const { app, BrowserWindow, ipcMain, powerSaveBlocker } = require('electron');
+const { app, BrowserWindow, ipcMain, powerSaveBlocker, screen } = require('electron');
 
 let mainWindow = null;
 let powerBlockerId = null;
+let winZenActive = false;
+let preZenBounds = null;
 
 const SIZE_PRESETS = {
   micro: { width: 336, height: 76, minWidth: 260, minHeight: 58 },
@@ -20,13 +22,14 @@ function createWindow() {
     minHeight: 58,
     frame: false,
     transparent: true,
-    backgroundColor: '#00000000',
-    // On Windows, thickFrame/hasShadow/roundedCorners on a transparent frameless window
-    // cause DWM to paint a white/blue native caption strip behind rounded corners.
+    // On Windows, transparent + resizable/maximizable/thickFrame causes Win32 to paint
+    // a classic white caption bar ("SUPER CLOCK") behind rounded corners.
+    // Disabling native Win32 frame flags and resizing via setBounds() eliminates it 100%.
+    resizable: !isWin,
+    maximizable: !isWin,
     thickFrame: !isWin,
     hasShadow: !isWin,
     roundedCorners: !isWin,
-    resizable: true,
     icon: path.join(__dirname, '..', 'app', 'icon.png'),
     title: 'SUPER CLOCK',
     webPreferences: {
@@ -35,6 +38,12 @@ function createWindow() {
       nodeIntegration: false
     }
   });
+
+  // Helper to resize cleanly on Windows without triggering Win32 WS_CAPTION repaint
+  mainWindow.applyCleanSize = (width, height) => {
+    const [x, y] = mainWindow.getPosition();
+    mainWindow.setBounds({ x, y, width: Math.round(width), height: Math.round(height) }, false);
+  };
 
   mainWindow.loadFile(path.join(__dirname, '..', 'app', 'index.html'));
 
@@ -76,11 +85,21 @@ ipcMain.on('sc:opacity', (_evt, value) => {
 
 ipcMain.on('sc:size-mode', (_evt, mode) => {
   if (!mainWindow) return;
+  const isWin = process.platform === 'win32';
   if (mode === 'zen') {
-    mainWindow.setFullScreen(true);
+    if (isWin) {
+      if (!winZenActive) preZenBounds = mainWindow.getBounds();
+      winZenActive = true;
+      const disp = screen.getDisplayMatching(mainWindow.getBounds());
+      mainWindow.setBounds(disp.bounds, false);
+    } else {
+      mainWindow.setFullScreen(true);
+    }
     return;
   }
-  if (mainWindow.isFullScreen()) {
+  if (isWin && winZenActive) {
+    winZenActive = false;
+  } else if (mainWindow.isFullScreen()) {
     mainWindow.setFullScreen(false);
   }
   if (mainWindow.isMaximized()) {
@@ -88,19 +107,38 @@ ipcMain.on('sc:size-mode', (_evt, mode) => {
   }
   const preset = SIZE_PRESETS[mode] || SIZE_PRESETS.standard;
   mainWindow.setMinimumSize(preset.minWidth, preset.minHeight);
-  mainWindow.setSize(preset.width, preset.height, false);
+  if (isWin && preZenBounds) {
+    mainWindow.setBounds({ x: preZenBounds.x, y: preZenBounds.y, width: preset.width, height: preset.height }, false);
+    preZenBounds = null;
+  } else {
+    mainWindow.applyCleanSize(preset.width, preset.height);
+  }
 });
 
 ipcMain.on('sc:resize-to', (_evt, { width, height }) => {
-  if (!mainWindow || mainWindow.isFullScreen() || mainWindow.isMaximized()) return;
+  if (!mainWindow || mainWindow.isFullScreen() || mainWindow.isMaximized() || winZenActive) return;
   const w = Math.max(320, Math.round(Number(width) || 390));
   const h = Math.max(320, Math.round(Number(height) || 480));
-  mainWindow.setSize(w, h, false);
+  mainWindow.applyCleanSize(w, h);
 });
 
 ipcMain.on('sc:minimize', () => mainWindow?.minimize());
 ipcMain.on('sc:toggle-maximize', () => {
   if (!mainWindow) return;
+  if (process.platform === 'win32') {
+    if (winZenActive) {
+      winZenActive = false;
+      const b = preZenBounds || { x: 120, y: 80, width: 1040, height: 720 };
+      preZenBounds = null;
+      mainWindow.setBounds(b, false);
+    } else {
+      preZenBounds = mainWindow.getBounds();
+      winZenActive = true;
+      const disp = screen.getDisplayMatching(mainWindow.getBounds());
+      mainWindow.setBounds(disp.workArea, false);
+    }
+    return;
+  }
   if (mainWindow.isFullScreen()) {
     mainWindow.setFullScreen(false);
   } else if (mainWindow.isMaximized()) {
