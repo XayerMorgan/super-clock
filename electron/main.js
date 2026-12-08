@@ -5,6 +5,7 @@ let mainWindow = null;
 let powerBlockerId = null;
 let winZenActive = false;
 let preZenBounds = null;
+let pendingSizeMode = null;
 
 const SIZE_PRESETS = {
   micro: { width: 336, height: 76, minWidth: 260, minHeight: 58 },
@@ -83,10 +84,24 @@ ipcMain.on('sc:opacity', (_evt, value) => {
   mainWindow.setOpacity(clamped);
 });
 
+function applySizePreset(mode) {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  const isWin = process.platform === 'win32';
+  const preset = SIZE_PRESETS[mode] || SIZE_PRESETS.standard;
+  mainWindow.setMinimumSize(preset.minWidth, preset.minHeight);
+  if (isWin && preZenBounds) {
+    mainWindow.setBounds({ x: preZenBounds.x, y: preZenBounds.y, width: preset.width, height: preset.height }, false);
+    preZenBounds = null;
+  } else {
+    mainWindow.applyCleanSize(preset.width, preset.height);
+  }
+}
+
 ipcMain.on('sc:size-mode', (_evt, mode) => {
   if (!mainWindow) return;
   const isWin = process.platform === 'win32';
   if (mode === 'zen') {
+    pendingSizeMode = null;
     if (isWin) {
       if (!winZenActive) preZenBounds = mainWindow.getBounds();
       winZenActive = true;
@@ -97,22 +112,44 @@ ipcMain.on('sc:size-mode', (_evt, mode) => {
     }
     return;
   }
+
   if (isWin && winZenActive) {
     winZenActive = false;
   } else if (mainWindow.isFullScreen()) {
+    // On macOS, exiting fullscreen is animated/async; wait for leave-full-screen
+    // before resizing so macOS doesn't ignore or overwrite the new bounds.
+    pendingSizeMode = mode;
+    mainWindow.once('leave-full-screen', () => {
+      if (pendingSizeMode && pendingSizeMode !== 'zen') {
+        const nextMode = pendingSizeMode;
+        pendingSizeMode = null;
+        if (mainWindow && !mainWindow.isDestroyed() && mainWindow.isMaximized()) {
+          mainWindow.once('unmaximize', () => applySizePreset(nextMode));
+          mainWindow.unmaximize();
+        } else {
+          applySizePreset(nextMode);
+        }
+      }
+    });
     mainWindow.setFullScreen(false);
+    return;
   }
+
   if (mainWindow.isMaximized()) {
+    pendingSizeMode = mode;
+    mainWindow.once('unmaximize', () => {
+      if (pendingSizeMode && pendingSizeMode !== 'zen') {
+        const nextMode = pendingSizeMode;
+        pendingSizeMode = null;
+        applySizePreset(nextMode);
+      }
+    });
     mainWindow.unmaximize();
+    return;
   }
-  const preset = SIZE_PRESETS[mode] || SIZE_PRESETS.standard;
-  mainWindow.setMinimumSize(preset.minWidth, preset.minHeight);
-  if (isWin && preZenBounds) {
-    mainWindow.setBounds({ x: preZenBounds.x, y: preZenBounds.y, width: preset.width, height: preset.height }, false);
-    preZenBounds = null;
-  } else {
-    mainWindow.applyCleanSize(preset.width, preset.height);
-  }
+
+  pendingSizeMode = null;
+  applySizePreset(mode);
 });
 
 ipcMain.on('sc:resize-to', (_evt, { width, height }) => {

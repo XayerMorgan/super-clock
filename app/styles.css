@@ -1990,6 +1990,9 @@ kbd {
 /* Micro Pill Mode */
 html[data-size="micro"] body {
   padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 html[data-size="micro"] .topbar,
@@ -2000,6 +2003,8 @@ html[data-size="micro"] .win-resize-grip {
 }
 
 html[data-size="micro"] .app-shell {
+  width: min(100%, 340px);
+  height: min(100%, 64px);
   border-radius: var(--radius-pill);
   border-color: var(--border-strong);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);

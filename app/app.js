@@ -561,6 +561,8 @@
 
   // ==================== WEATHER ENGINE (Open-Meteo, Privacy-First) ====================
   let weatherData = null;
+  let weatherReqId = 0;
+  let airReqId = 0;
 
   const WMO_CODES = {
     0: ['Clear Sky', '☀️'],
@@ -589,7 +591,15 @@
   function cToF(c) { return (c * 9 / 5) + 32; }
 
   function renderWeather() {
-    if (!weatherData) return;
+    els.btnTempUnit.textContent = `°${state.tempUnit}`;
+    els.weatherCity.textContent = state.weatherLocation.name;
+
+    if (!weatherData) {
+      els.microTemp.textContent = `--°${state.tempUnit}`;
+      updateDockSummary();
+      return;
+    }
+
     const isF = state.tempUnit === 'F';
     const temp = Math.round(isF ? cToF(weatherData.tempC) : weatherData.tempC);
     const feels = Math.round(isF ? cToF(weatherData.feelsC) : weatherData.feelsC);
@@ -598,9 +608,7 @@
 
     els.weatherIcon.textContent = icon;
     els.weatherTemp.textContent = `${temp}°`;
-    els.btnTempUnit.textContent = `°${state.tempUnit}`;
     els.weatherDesc.textContent = desc;
-    els.weatherCity.textContent = state.weatherLocation.name;
     els.weatherDetails.textContent = `Feels ${feels}° · Wind ${wind}`;
     els.microTemp.textContent = `${icon} ${temp}°${state.tempUnit}`;
 
@@ -618,6 +626,8 @@
       const temp = Math.round(isF ? cToF(weatherData.tempC) : weatherData.tempC);
       const [, icon] = WMO_CODES[weatherData.code] || ['Clear', '🌤️'];
       parts.push(`${icon} ${temp}°${state.tempUnit}`);
+    } else {
+      parts.push(`⛅ --°${state.tempUnit}`);
     }
     const dateTxt = els.dockDate?.textContent;
     if (dateTxt) parts.push(dateTxt);
@@ -629,12 +639,15 @@
   }
 
   async function fetchWeather() {
+    const reqId = ++weatherReqId;
     const { lat, lon } = state.weatherLocation;
+    renderWeather();
     try {
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,cloud_cover&daily=sunrise,sunset&timezone=auto&forecast_days=1`;
       const res = await fetch(url);
       if (!res.ok) throw new Error('Weather fetch failed');
       const data = await res.json();
+      if (reqId !== weatherReqId) return;
       const cur = data.current;
       const fmtSun = (iso) => iso ? iso.split('T')[1].slice(0, 5) : '--:--';
       weatherData = {
@@ -649,19 +662,22 @@
       renderWeather();
       if (state.mode === 'sky') renderNightSky();
     } catch {
+      if (reqId !== weatherReqId) return;
       els.weatherDesc.textContent = 'Offline / Retry later';
     }
-    fetchAirAndAllergy();
+    if (reqId === weatherReqId) fetchAirAndAllergy();
   }
 
   // ==================== ALLERGY / POLLEN, AQI & UV ENGINE ====================
   async function fetchAirAndAllergy() {
+    const reqId = ++airReqId;
     const { lat, lon } = state.weatherLocation;
     try {
       const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi,uv_index,alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen`;
       const res = await fetch(url);
       if (!res.ok) throw new Error('AQI fetch failed');
       const data = await res.json();
+      if (reqId !== airReqId) return;
       const cur = data.current || {};
 
       const pollens = [
@@ -822,13 +838,16 @@
     }
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
+        if (!state.weatherLocation.auto) return;
         state.weatherLocation.lat = pos.coords.latitude;
         state.weatherLocation.lon = pos.coords.longitude;
         state.weatherLocation.name = 'Local';
         saveState();
         fetchWeather();
       },
-      () => fetchWeather(),
+      () => {
+        if (state.weatherLocation.auto) fetchWeather();
+      },
       { timeout: 3500 }
     );
   }
@@ -2373,6 +2392,7 @@
 
     applyTheme(state.theme);
     applyPhotoBackground();
+    renderWeather();
     applyDockCollapsed(state.dockCollapsed);
     applyFace(state.face);
     applyMode(state.mode);
