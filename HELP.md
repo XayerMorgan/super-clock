@@ -47,6 +47,7 @@ Welcome to **SUPER CLOCK**, a precision horological clock, multi-timer, stopwatc
 
 ## 4. Appearance, Themes & Custom Photo Background (`S` for Settings)
 
+- **6 Synthesized Local Chimes (Cross-Platform macOS & Windows):** Choose **Winchester Grandfather Clock**, **Westminster (Big Ben) Grandfather**, **Zen Singing Bowl**, **Crystal Chime**, **Horological Bell**, or **Modern Pulse** in Settings (`S`). Enable **Hourly Chime**, **Quarter-Hour Chimes (`:15`, `:30`, `:45`)**, **Grandfather Hour Strikes (1–12 Bongs)**, **Quiet Hours (10 PM – 7 AM)**, and adjust **Chime Volume** with live **Test Quarter** and **Test Hour + Bong** buttons.
 - **5 Built-in Themes (`T` to cycle):** `Obsidian`, `Braun`, `Cyber HUD`, `Solaris VFD`, and `Arctic`.
 - **Custom Photo Background (100% Local):**
   - Open **Settings** (`S` or gear icon) → **Choose Photo…**, or **drag and drop any image file** (`.jpg`, `.png`, `.webp`, `.avif`) directly onto the Super Clock window.

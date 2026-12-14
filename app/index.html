@@ -690,19 +690,54 @@
             <input type="checkbox" id="chkSeconds" checked />
           </label>
           <label class="toggle-row">
-            <span>Hourly Soft Chime</span>
+            <span>Hourly Chime</span>
             <input type="checkbox" id="chkHourlyChime" />
+          </label>
+          <label class="toggle-row">
+            <span>Quarter-Hour Chimes (:15, :30, :45)</span>
+            <input type="checkbox" id="chkQuarterChime" />
+          </label>
+          <label class="toggle-row">
+            <span>Grandfather Hour Strikes (1–12 Bongs)</span>
+            <input type="checkbox" id="chkHourStrikes" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Quiet Hours (Mute 10 PM – 7 AM)</span>
+            <input type="checkbox" id="chkQuietHours" />
+          </label>
+        </div>
+
+        <div class="setting-group toggle-list desktop-only" id="desktopStartupGroup">
+          <label class="setting-label">Desktop &amp; Startup</label>
+          <label class="toggle-row" title="Launch SUPER CLOCK automatically when you sign in">
+            <span>Run on Startup</span>
+            <input type="checkbox" id="chkRunAtLogin" />
+          </label>
+          <label class="toggle-row" title="Show tray icon and minimize/close to System Tray instead of quitting">
+            <span>Keep in System Tray</span>
+            <input type="checkbox" id="chkSystemTray" />
           </label>
         </div>
 
         <div class="setting-group">
-          <label class="setting-label" for="chimeSelect">Alarm Chime Sound</label>
+          <label class="setting-label" for="chimeSelect">Alarm &amp; Grandfather Chime Sound</label>
           <select id="chimeSelect">
+            <option value="winchester">Winchester Grandfather Clock</option>
+            <option value="westminster">Westminster (Big Ben) Grandfather</option>
             <option value="zen">Zen Singing Bowl</option>
             <option value="chime">Crystal Chime</option>
             <option value="bell">Horological Bell</option>
             <option value="pulse">Modern Pulse</option>
           </select>
+          <div class="setting-row" style="margin-top:6px">
+            <span class="hint">Chime Volume</span>
+            <span class="setting-val" id="chimeVolVal">80%</span>
+          </div>
+          <input type="range" id="chimeVolSlider" min="10" max="100" value="80" />
+          <div class="photo-controls" style="margin-top:4px">
+            <button type="button" class="btn secondary" id="btnPreviewQuarter">Test Quarter</button>
+            <button type="button" class="btn secondary" id="btnPreviewHour">Test Hour + Bong</button>
+          </div>
         </div>
 
         <div class="setting-group">
@@ -769,8 +804,8 @@
               <p>Open <strong>Settings</strong> (<kbd>S</kbd>) → <strong>Choose Photo…</strong>, or simply <strong>drag and drop any image</strong> onto the window. Use <strong>Backdrop Dim</strong> and <strong>Backdrop Blur</strong> sliders to keep hands and digits razor-sharp.</p>
             </div>
             <div class="help-card">
-              <h3>Multi-Timers &amp; Synthesized Chimes</h3>
-              <p>Open <strong>Timers</strong> (<kbd>2</kbd>) to run multiple named timers simultaneously. Pick quick presets (<kbd>1m</kbd>–<kbd>1h</kbd>, Pomodoro) or custom H:M:S. Choose from 4 local Web Audio chimes in Settings.</p>
+              <h3>Grandfather Clock Chimes &amp; Multi-Timers</h3>
+              <p>Open <strong>Settings</strong> (<kbd>S</kbd>) to choose <strong>Winchester</strong> or <strong>Westminster (Big Ben) Grandfather Clock</strong> chimes with quarter-hour melodies (<kbd>:15</kbd>, <kbd>:30</kbd>, <kbd>:45</kbd>), full 1–12 deep hour bongs, volume control, and Quiet Hours (10 PM – 7 AM). Open <strong>Timers</strong> (<kbd>2</kbd>) to run multiple simultaneous timers.</p>
             </div>
           </div>
 

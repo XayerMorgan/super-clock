@@ -21,10 +21,16 @@
     sweep: true,
     showSeconds: true,
     hourlyChime: false,
-    chimeType: 'zen',
+    quarterChime: false,
+    hourStrikes: true,
+    quietHours: false,
+    chimeVolume: 80,
+    chimeType: 'winchester',
     tempUnit: 'F',
     onTop: false,
     keepAwake: false,
+    runAtLogin: false,
+    systemTray: false,
     dockCollapsed: false,
     bgPhoto: null,
     bgDim: 45,
@@ -278,7 +284,16 @@
     chkSweep: $('chkSweep'),
     chkSeconds: $('chkSeconds'),
     chkHourlyChime: $('chkHourlyChime'),
+    chkQuarterChime: $('chkQuarterChime'),
+    chkHourStrikes: $('chkHourStrikes'),
+    chkQuietHours: $('chkQuietHours'),
+    chkRunAtLogin: $('chkRunAtLogin'),
+    chkSystemTray: $('chkSystemTray'),
     chimeSelect: $('chimeSelect'),
+    chimeVolSlider: $('chimeVolSlider'),
+    chimeVolVal: $('chimeVolVal'),
+    btnPreviewQuarter: $('btnPreviewQuarter'),
+    btnPreviewHour: $('btnPreviewHour'),
     citySearchForm: $('citySearchForm'),
     citySearchInput: $('citySearchInput'),
 
@@ -322,7 +337,7 @@
     return Math.floor((d - start) / 86400000);
   }
 
-  // ==================== WEB AUDIO SYNTHESIZED CHIMES ====================
+  // ==================== WEB AUDIO SYNTHESIZED CHIMES & GRANDFATHER CLOCK ====================
   let audioCtx = null;
   let alarmInterval = null;
 
@@ -337,10 +352,121 @@
     return audioCtx;
   }
 
+  function getMasterChimeGain() {
+    return Math.max(0.1, Math.min(1, (state.chimeVolume ?? 80) / 100));
+  }
+
+  // Authentic longcase / tubular-bell grandfather clock note synthesis (100% cross-platform Web Audio)
+  function playTubularBell(ctx, freq, startTime, duration = 2.4, vol = 0.22) {
+    const master = getMasterChimeGain() * vol;
+    // Realistic tubular bell partial ratios: fundamental, octave, metallic upper partials
+    const partials = [
+      { ratio: 1.0, amp: 1.0, decay: duration },
+      { ratio: 2.0, amp: 0.45, decay: duration * 0.72 },
+      { ratio: 2.756, amp: 0.24, decay: duration * 0.42 },
+      { ratio: 3.98, amp: 0.12, decay: duration * 0.26 },
+      { ratio: 5.404, amp: 0.06, decay: duration * 0.15 }
+    ];
+
+    partials.forEach(({ ratio, amp, decay }) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = ratio === 1.0 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(freq * ratio, startTime);
+      gain.gain.setValueAtTime(0.0001, startTime);
+      // Soft felt/leather hammer strike attack
+      gain.gain.linearRampToValueAtTime(master * amp, startTime + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + decay);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + decay + 0.05);
+    });
+  }
+
+  // Deep resonant Grandfather Clock Cathedral Hour Bong (E3 / E2 sub-resonance)
+  function playGrandfatherBong(ctx, startTime, vol = 0.34) {
+    const master = getMasterChimeGain() * vol;
+    const partials = [
+      { freq: 82.41, amp: 0.55, decay: 3.6 },   // Deep wooden-case E2 sub-hum
+      { freq: 164.81, amp: 1.0, decay: 3.3 },   // Fundamental E3 gong
+      { freq: 246.94, amp: 0.32, decay: 2.1 },  // Fifth harmonic warmth
+      { freq: 329.63, amp: 0.38, decay: 1.9 },  // Octave E4 ring
+      { freq: 454.0, amp: 0.16, decay: 0.85 },  // Metallic bell shimmer
+      { freq: 659.25, amp: 0.09, decay: 0.45 }  // Strike transient overtone
+    ];
+
+    partials.forEach(({ freq, amp, decay }) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, startTime);
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.linearRampToValueAtTime(master * amp, startTime + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + decay);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + decay + 0.06);
+    });
+  }
+
+  // Classic English Cathedral / Grandfather Clock Quarter Melodies
+  const GRANDFATHER_MELODIES = {
+    // Winchester / Whittington style cascading cathedral chimes (E major scale)
+    winchester: [
+      [659.25, 587.33, 493.88, 440.00, 392.00, 329.63],                     // Q1 (:15)
+      [659.25, 554.37, 493.88, 415.30, 493.88, 554.37, 659.25, 493.88],     // Q2 (:30)
+      [659.25, 587.33, 493.88, 415.30, 329.63, 415.30, 493.88, 329.63],     // Q3 (:45)
+      [659.25, 554.37, 493.88, 415.30, 329.63, 415.30, 493.88, 329.63]      // Q4 (:00)
+    ],
+    // Traditional Westminster Quarters (Big Ben — G#4, F#4, E4, B3)
+    westminster: [
+      [415.30, 369.99, 329.63, 246.94],                                     // Phrase 1
+      [329.63, 415.30, 369.99, 246.94],                                     // Phrase 2
+      [329.63, 369.99, 415.30, 329.63],                                     // Phrase 3
+      [415.30, 329.63, 369.99, 246.94]                                      // Phrase 4
+    ]
+  };
+
+  function playGrandfatherChime(style = 'winchester', quarter = 1, strikeHours = 0) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const phrases = GRANDFATHER_MELODIES[style] || GRANDFATHER_MELODIES.winchester;
+    const numPhrases = Math.max(1, Math.min(4, quarter));
+    const step = style === 'westminster' ? 0.56 : 0.42;
+    const phraseGap = style === 'westminster' ? 0.45 : 0.35;
+
+    let t = ctx.currentTime + 0.04;
+    for (let p = 0; p < numPhrases; p++) {
+      const notes = phrases[p];
+      notes.forEach((freq, idx) => {
+        const isLast = idx === notes.length - 1;
+        playTubularBell(ctx, freq, t, isLast ? 2.8 : 1.9, 0.22);
+        t += isLast ? step * 1.35 : step;
+      });
+      t += phraseGap;
+    }
+
+    if (strikeHours > 0) {
+      t += 0.45;
+      const count = Math.max(1, Math.min(12, strikeHours));
+      for (let i = 0; i < count; i++) {
+        playGrandfatherBong(ctx, t, 0.34);
+        t += 1.65;
+      }
+    }
+  }
+
   function playChime(type = state.chimeType) {
     const ctx = ensureAudio();
     if (!ctx) return;
     const now = ctx.currentTime;
+    const vol = getMasterChimeGain();
+
+    if (type === 'winchester' || type === 'westminster') {
+      // Short rich 1-quarter grandfather chime + 1 deep hour bong for timer alarms & previews
+      playGrandfatherChime(type, 1, 1);
+      return;
+    }
 
     if (type === 'zen') {
       // Singing bowl harmonic overtones
@@ -350,7 +476,7 @@
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, now);
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.18 / (i + 1), now + 0.06);
+        gain.gain.exponentialRampToValueAtTime((0.18 * vol) / (i + 1), now + 0.06);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.6 - i * 0.35);
         osc.connect(gain).connect(ctx.destination);
         osc.start(now);
@@ -365,7 +491,7 @@
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(freq, t);
         gain.gain.setValueAtTime(0.001, t);
-        gain.gain.exponentialRampToValueAtTime(0.2, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.2 * vol, t + 0.02);
         gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
         osc.connect(gain).connect(ctx.destination);
         osc.start(t);
@@ -379,7 +505,7 @@
         const gain = ctx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, t);
-        gain.gain.setValueAtTime(0.24, t);
+        gain.gain.setValueAtTime(0.24 * vol, t);
         gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
         osc.connect(gain).connect(ctx.destination);
         osc.start(t);
@@ -394,7 +520,7 @@
         osc.type = 'sine';
         osc.frequency.setValueAtTime(880, t);
         gain.gain.setValueAtTime(0.001, t);
-        gain.gain.exponentialRampToValueAtTime(0.2, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.2 * vol, t + 0.015);
         gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
         osc.connect(gain).connect(ctx.destination);
         osc.start(t);
@@ -403,12 +529,35 @@
     }
   }
 
+  function isQuietHour(hr24) {
+    return state.quietHours && (hr24 >= 22 || hr24 < 7);
+  }
+
+  function triggerScheduledClockChime(hr24, min) {
+    if (isQuietHour(hr24)) return;
+    const isGrandfather = state.chimeType === 'winchester' || state.chimeType === 'westminster';
+    const gfStyle = isGrandfather ? state.chimeType : 'winchester';
+
+    if (min === 0 && state.hourlyChime) {
+      if (isGrandfather) {
+        const strikes = state.hourStrikes ? (hr24 % 12 || 12) : 0;
+        playGrandfatherChime(gfStyle, 4, strikes);
+      } else {
+        playChime(state.chimeType);
+      }
+    } else if (state.quarterChime && (min === 15 || min === 30 || min === 45)) {
+      const q = min / 15; // 1, 2, or 3
+      playGrandfatherChime(gfStyle, q, 0);
+    }
+  }
+
   function triggerAlarmBanner(label) {
     els.alarmTitle.textContent = `${label} — Complete!`;
     els.alarmBanner.classList.remove('hidden');
     playChime();
     clearInterval(alarmInterval);
-    alarmInterval = setInterval(() => playChime(), 3200);
+    const isLong = state.chimeType === 'winchester' || state.chimeType === 'westminster';
+    alarmInterval = setInterval(() => playChime(), isLong ? 6200 : 3200);
   }
 
   function dismissAlarm() {
@@ -1786,6 +1935,7 @@
 
     // Per-minute updates
     if (min !== lastMinute) {
+      const prevMin = lastMinute;
       lastMinute = min;
       const dayName = now.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase();
       const shortDay = now.toLocaleDateString('en-US', { weekday: 'short' });
@@ -1807,8 +1957,9 @@
       if (state.mode === 'world') renderWorldClock();
       if (state.mode === 'sky') renderNightSky();
 
-      if (state.hourlyChime && min === 0) {
-        playChime('zen');
+      // Only trigger scheduled chimes on real minute transitions (not initial app load)
+      if (prevMin !== -1) {
+        triggerScheduledClockChime(hr24, min);
       }
     }
 
@@ -1849,6 +2000,24 @@
 
     if (isElectron) {
       window.superClockNative.setAlwaysOnTop(enabled);
+    }
+    saveState();
+  }
+
+  function applyRunAtLogin(enabled, notifyNative = true) {
+    state.runAtLogin = Boolean(enabled);
+    if (els.chkRunAtLogin) els.chkRunAtLogin.checked = state.runAtLogin;
+    if (isElectron && notifyNative && window.superClockNative?.setRunAtLogin) {
+      window.superClockNative.setRunAtLogin(state.runAtLogin);
+    }
+    saveState();
+  }
+
+  function applySystemTray(enabled, notifyNative = true) {
+    state.systemTray = Boolean(enabled);
+    if (els.chkSystemTray) els.chkSystemTray.checked = state.systemTray;
+    if (isElectron && notifyNative && window.superClockNative?.setSystemTray) {
+      window.superClockNative.setSystemTray(state.systemTray);
     }
     saveState();
   }
@@ -2148,7 +2317,55 @@
     els.chkHourlyChime.addEventListener('change', (e) => {
       state.hourlyChime = e.target.checked;
       saveState();
+      if (state.hourlyChime) ensureAudio();
     });
+    els.chkQuarterChime?.addEventListener('change', (e) => {
+      state.quarterChime = e.target.checked;
+      saveState();
+      if (state.quarterChime) ensureAudio();
+    });
+    els.chkHourStrikes?.addEventListener('change', (e) => {
+      state.hourStrikes = e.target.checked;
+      saveState();
+    });
+    els.chkQuietHours?.addEventListener('change', (e) => {
+      state.quietHours = e.target.checked;
+      saveState();
+    });
+    els.chimeVolSlider?.addEventListener('input', (e) => {
+      state.chimeVolume = Number(e.target.value);
+      els.chimeVolVal.textContent = `${state.chimeVolume}%`;
+      saveState();
+    });
+    els.btnPreviewQuarter?.addEventListener('click', () => {
+      const style = (state.chimeType === 'winchester' || state.chimeType === 'westminster') ? state.chimeType : 'winchester';
+      playGrandfatherChime(style, 1, 0);
+      showToast(`Previewing ${style === 'westminster' ? 'Westminster' : 'Winchester'} Quarter Chime`);
+    });
+    els.btnPreviewHour?.addEventListener('click', () => {
+      const style = (state.chimeType === 'winchester' || state.chimeType === 'westminster') ? state.chimeType : 'winchester';
+      playGrandfatherChime(style, 2, 3);
+      showToast(`Previewing ${style === 'westminster' ? 'Westminster' : 'Winchester'} Hour + 3 Bongs`);
+    });
+    els.chkRunAtLogin?.addEventListener('change', (e) => {
+      applyRunAtLogin(e.target.checked);
+      showToast(e.target.checked ? 'Run on Startup enabled' : 'Run on Startup disabled');
+    });
+    els.chkSystemTray?.addEventListener('change', (e) => {
+      applySystemTray(e.target.checked);
+      showToast(e.target.checked ? 'System Tray enabled — close/minimize hides to tray' : 'System Tray disabled');
+    });
+
+    if (isElectron && window.superClockNative?.onNativeSync) {
+      window.superClockNative.onNativeSync((payload) => {
+        if (!payload || typeof payload !== 'object') return;
+        if (payload.size) applySize(payload.size);
+        if (typeof payload.onTop === 'boolean') applyOnTop(payload.onTop);
+        if (typeof payload.keepAwake === 'boolean') applyKeepAwake(payload.keepAwake);
+        if (typeof payload.runAtLogin === 'boolean') applyRunAtLogin(payload.runAtLogin, false);
+        if (typeof payload.systemTray === 'boolean') applySystemTray(payload.systemTray, false);
+      });
+    }
     els.chimeSelect.addEventListener('change', (e) => {
       state.chimeType = e.target.value;
       saveState();
@@ -2387,6 +2604,13 @@
     els.chkSweep.checked = state.sweep;
     els.chkSeconds.checked = state.showSeconds;
     els.chkHourlyChime.checked = state.hourlyChime;
+    if (els.chkQuarterChime) els.chkQuarterChime.checked = Boolean(state.quarterChime);
+    if (els.chkHourStrikes) els.chkHourStrikes.checked = state.hourStrikes !== false;
+    if (els.chkQuietHours) els.chkQuietHours.checked = Boolean(state.quietHours);
+    if (els.chimeVolSlider) {
+      els.chimeVolSlider.value = state.chimeVolume ?? 80;
+      els.chimeVolVal.textContent = `${state.chimeVolume ?? 80}%`;
+    }
     els.chimeSelect.value = state.chimeType;
     els.dialCaliber.textContent = state.sweep ? 'HI-BEAT 60FPS' : 'QUARTZ 1HZ';
 
@@ -2400,6 +2624,18 @@
     applyOpacity(state.opacity);
     applyOnTop(state.onTop);
     applyKeepAwake(state.keepAwake);
+    if (isElectron) {
+      applySystemTray(state.systemTray);
+      if (window.superClockNative?.getDesktopPrefs) {
+        window.superClockNative.getDesktopPrefs().then((prefs) => {
+          if (prefs && typeof prefs.runAtLogin === 'boolean') {
+            applyRunAtLogin(prefs.runAtLogin, false);
+          }
+        }).catch(() => {});
+      } else {
+        applyRunAtLogin(state.runAtLogin, false);
+      }
+    }
 
     bindEvents();
     tryInitialGeolocation();
