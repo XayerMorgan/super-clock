@@ -337,196 +337,82 @@
     return Math.floor((d - start) / 86400000);
   }
 
-  // ==================== WEB AUDIO SYNTHESIZED CHIMES & GRANDFATHER CLOCK ====================
-  let audioCtx = null;
+  // ==================== HIGH-QUALITY ELEVENLABS STUDIO AUDIO ENGINE ====================
+  const SOUND_FILES = {
+    winchester: 'sounds/winchester-chime.mp3',
+    westminster: 'sounds/westminster-chime.mp3',
+    bong: 'sounds/grandfather-bong.mp3',
+    zen: 'sounds/zen-bowl.mp3',
+    chime: 'sounds/crystal-chime.mp3',
+    bell: 'sounds/horological-bell.mp3',
+    pulse: 'sounds/modern-pulse.mp3'
+  };
+
   let alarmInterval = null;
+  let activeAudios = [];
+  let scheduledTimeouts = [];
 
   function ensureAudio() {
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) audioCtx = new AC();
-    }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
-    return audioCtx;
+    // Kept for compatibility with UI click handlers
+    return true;
   }
 
   function getMasterChimeGain() {
     return Math.max(0.1, Math.min(1, (state.chimeVolume ?? 80) / 100));
   }
 
-  // Authentic longcase / tubular-bell grandfather clock note synthesis (100% cross-platform Web Audio)
-  function playTubularBell(ctx, freq, startTime, duration = 2.4, vol = 0.22) {
-    const master = getMasterChimeGain() * vol;
-    // Realistic tubular bell partial ratios: fundamental, octave, metallic upper partials
-    const partials = [
-      { ratio: 1.0, amp: 1.0, decay: duration },
-      { ratio: 2.0, amp: 0.45, decay: duration * 0.72 },
-      { ratio: 2.756, amp: 0.24, decay: duration * 0.42 },
-      { ratio: 3.98, amp: 0.12, decay: duration * 0.26 },
-      { ratio: 5.404, amp: 0.06, decay: duration * 0.15 }
-    ];
-
-    partials.forEach(({ ratio, amp, decay }) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = ratio === 1.0 ? 'sine' : 'triangle';
-      osc.frequency.setValueAtTime(freq * ratio, startTime);
-      gain.gain.setValueAtTime(0.0001, startTime);
-      // Soft felt/leather hammer strike attack
-      gain.gain.linearRampToValueAtTime(master * amp, startTime + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + decay);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(startTime);
-      osc.stop(startTime + decay + 0.05);
+  function stopActiveChimes() {
+    scheduledTimeouts.forEach((id) => clearTimeout(id));
+    scheduledTimeouts = [];
+    activeAudios.forEach((a) => {
+      try {
+        a.pause();
+        a.currentTime = 0;
+      } catch { /* ignore */ }
     });
+    activeAudios = [];
   }
 
-  // Deep resonant Grandfather Clock Cathedral Hour Bong (E3 / E2 sub-resonance)
-  function playGrandfatherBong(ctx, startTime, vol = 0.34) {
-    const master = getMasterChimeGain() * vol;
-    const partials = [
-      { freq: 82.41, amp: 0.55, decay: 3.6 },   // Deep wooden-case E2 sub-hum
-      { freq: 164.81, amp: 1.0, decay: 3.3 },   // Fundamental E3 gong
-      { freq: 246.94, amp: 0.32, decay: 2.1 },  // Fifth harmonic warmth
-      { freq: 329.63, amp: 0.38, decay: 1.9 },  // Octave E4 ring
-      { freq: 454.0, amp: 0.16, decay: 0.85 },  // Metallic bell shimmer
-      { freq: 659.25, amp: 0.09, decay: 0.45 }  // Strike transient overtone
-    ];
-
-    partials.forEach(({ freq, amp, decay }) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, startTime);
-      gain.gain.setValueAtTime(0.0001, startTime);
-      gain.gain.linearRampToValueAtTime(master * amp, startTime + 0.018);
-      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + decay);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(startTime);
-      osc.stop(startTime + decay + 0.06);
+  function playSoundFile(key, volScale = 1.0) {
+    const src = SOUND_FILES[key];
+    if (!src) return null;
+    const audio = new Audio(src);
+    audio.volume = Math.max(0, Math.min(1, getMasterChimeGain() * volScale));
+    activeAudios.push(audio);
+    audio.addEventListener('ended', () => {
+      activeAudios = activeAudios.filter((x) => x !== audio);
     });
+    audio.play().catch(() => {});
+    return audio;
   }
-
-  // Classic English Cathedral / Grandfather Clock Quarter Melodies
-  const GRANDFATHER_MELODIES = {
-    // Winchester / Whittington style cascading cathedral chimes (E major scale)
-    winchester: [
-      [659.25, 587.33, 493.88, 440.00, 392.00, 329.63],                     // Q1 (:15)
-      [659.25, 554.37, 493.88, 415.30, 493.88, 554.37, 659.25, 493.88],     // Q2 (:30)
-      [659.25, 587.33, 493.88, 415.30, 329.63, 415.30, 493.88, 329.63],     // Q3 (:45)
-      [659.25, 554.37, 493.88, 415.30, 329.63, 415.30, 493.88, 329.63]      // Q4 (:00)
-    ],
-    // Traditional Westminster Quarters (Big Ben — G#4, F#4, E4, B3)
-    westminster: [
-      [415.30, 369.99, 329.63, 246.94],                                     // Phrase 1
-      [329.63, 415.30, 369.99, 246.94],                                     // Phrase 2
-      [329.63, 369.99, 415.30, 329.63],                                     // Phrase 3
-      [415.30, 329.63, 369.99, 246.94]                                      // Phrase 4
-    ]
-  };
 
   function playGrandfatherChime(style = 'winchester', quarter = 1, strikeHours = 0) {
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    const phrases = GRANDFATHER_MELODIES[style] || GRANDFATHER_MELODIES.winchester;
-    const numPhrases = Math.max(1, Math.min(4, quarter));
-    const step = style === 'westminster' ? 0.56 : 0.42;
-    const phraseGap = style === 'westminster' ? 0.45 : 0.35;
+    stopActiveChimes();
+    const chimeKey = style === 'westminster' ? 'westminster' : 'winchester';
+    // Play studio-recorded grandfather clock quarter melody
+    playSoundFile(chimeKey, 1.0);
 
-    let t = ctx.currentTime + 0.04;
-    for (let p = 0; p < numPhrases; p++) {
-      const notes = phrases[p];
-      notes.forEach((freq, idx) => {
-        const isLast = idx === notes.length - 1;
-        playTubularBell(ctx, freq, t, isLast ? 2.8 : 1.9, 0.22);
-        t += isLast ? step * 1.35 : step;
-      });
-      t += phraseGap;
-    }
-
+    // If top-of-the-hour or previewing hour strikes, toll the deep cathedral gong 1..12 times
     if (strikeHours > 0) {
-      t += 0.45;
       const count = Math.max(1, Math.min(12, strikeHours));
+      const chimeLeadMs = 4600; // Let the brass tubular bells ring before the deep hour bong begins
+      const bongSpacingMs = 2150;
       for (let i = 0; i < count; i++) {
-        playGrandfatherBong(ctx, t, 0.34);
-        t += 1.65;
+        const tid = setTimeout(() => {
+          playSoundFile('bong', 1.0);
+        }, chimeLeadMs + i * bongSpacingMs);
+        scheduledTimeouts.push(tid);
       }
     }
   }
 
   function playChime(type = state.chimeType) {
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const vol = getMasterChimeGain();
-
     if (type === 'winchester' || type === 'westminster') {
-      // Short rich 1-quarter grandfather chime + 1 deep hour bong for timer alarms & previews
       playGrandfatherChime(type, 1, 1);
       return;
     }
-
-    if (type === 'zen') {
-      // Singing bowl harmonic overtones
-      [220, 440, 659.25, 880].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime((0.18 * vol) / (i + 1), now + 0.06);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.6 - i * 0.35);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 2.7);
-      });
-    } else if (type === 'chime') {
-      // Crystal arpeggio
-      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-        const t = now + idx * 0.14;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, t);
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.exponentialRampToValueAtTime(0.2 * vol, t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(t);
-        osc.stop(t + 1.15);
-      });
-    } else if (type === 'bell') {
-      // Horological chime bell
-      [587.33, 880, 1174.66].forEach((freq, idx) => {
-        const t = now + idx * 0.25;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, t);
-        gain.gain.setValueAtTime(0.24 * vol, t);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(t);
-        osc.stop(t + 1.45);
-      });
-    } else {
-      // Modern double pulse
-      [0, 0.18, 0.36].forEach((offset) => {
-        const t = now + offset;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, t);
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.exponentialRampToValueAtTime(0.2 * vol, t + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.16);
-      });
-    }
+    stopActiveChimes();
+    playSoundFile(SOUND_FILES[type] ? type : 'zen', 1.0);
   }
 
   function isQuietHour(hr24) {
@@ -546,8 +432,7 @@
         playChime(state.chimeType);
       }
     } else if (state.quarterChime && (min === 15 || min === 30 || min === 45)) {
-      const q = min / 15; // 1, 2, or 3
-      playGrandfatherChime(gfStyle, q, 0);
+      playGrandfatherChime(gfStyle, min / 15, 0);
     }
   }
 
@@ -557,13 +442,14 @@
     playChime();
     clearInterval(alarmInterval);
     const isLong = state.chimeType === 'winchester' || state.chimeType === 'westminster';
-    alarmInterval = setInterval(() => playChime(), isLong ? 6200 : 3200);
+    alarmInterval = setInterval(() => playChime(), isLong ? 8500 : 4200);
   }
 
   function dismissAlarm() {
     els.alarmBanner.classList.add('hidden');
     clearInterval(alarmInterval);
     alarmInterval = null;
+    stopActiveChimes();
     timers.forEach((t) => { if (t.done) t.done = false; });
     renderTimerList();
   }
