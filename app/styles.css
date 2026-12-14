@@ -222,6 +222,8 @@ button, input, select {
 }
 
 .hidden { display: none !important; }
+.desktop-only { display: none !important; }
+body.is-electron .desktop-only { display: flex !important; }
 
 /* Electron frameless drag helpers */
 .drag-region { -webkit-app-region: drag; }
