@@ -25,7 +25,7 @@
     hourStrikes: true,
     quietHours: false,
     chimeVolume: 80,
-    chimeType: 'winchester',
+    chimeType: 'westminster-soft',
     tempUnit: 'F',
     onTop: false,
     keepAwake: false,
@@ -339,6 +339,9 @@
 
   // ==================== HIGH-QUALITY ELEVENLABS STUDIO AUDIO ENGINE ====================
   const SOUND_FILES = {
+    'westminster-soft': 'sounds/westminster-soft.mp3',
+    'winchester-soft': 'sounds/winchester-soft.mp3',
+    'bong-soft': 'sounds/grandfather-bong-soft.mp3',
     winchester: 'sounds/winchester-chime.mp3',
     westminster: 'sounds/westminster-chime.mp3',
     bong: 'sounds/grandfather-bong.mp3',
@@ -347,6 +350,8 @@
     bell: 'sounds/horological-bell.mp3',
     pulse: 'sounds/modern-pulse.mp3'
   };
+
+  const GRANDFATHER_STYLES = new Set(['westminster-soft', 'winchester-soft', 'winchester', 'westminster']);
 
   let alarmInterval = null;
   let activeAudios = [];
@@ -386,20 +391,22 @@
     return audio;
   }
 
-  function playGrandfatherChime(style = 'winchester', quarter = 1, strikeHours = 0) {
+  function playGrandfatherChime(style = 'westminster-soft', quarter = 1, strikeHours = 0) {
     stopActiveChimes();
-    const chimeKey = style === 'westminster' ? 'westminster' : 'winchester';
+    const isSoft = style === 'westminster-soft' || style === 'winchester-soft';
+    const chimeKey = SOUND_FILES[style] ? style : 'westminster-soft';
+    const bongKey = isSoft ? 'bong-soft' : 'bong';
     // Play studio-recorded grandfather clock quarter melody
-    playSoundFile(chimeKey, 1.0);
+    playSoundFile(chimeKey, isSoft ? 0.92 : 1.0);
 
-    // If top-of-the-hour or previewing hour strikes, toll the deep cathedral gong 1..12 times
+    // If top-of-the-hour or previewing hour strikes, toll the cathedral gong 1..12 times
     if (strikeHours > 0) {
       const count = Math.max(1, Math.min(12, strikeHours));
-      const chimeLeadMs = 4600; // Let the brass tubular bells ring before the deep hour bong begins
+      const chimeLeadMs = 4600;
       const bongSpacingMs = 2150;
       for (let i = 0; i < count; i++) {
         const tid = setTimeout(() => {
-          playSoundFile('bong', 1.0);
+          playSoundFile(bongKey, isSoft ? 0.9 : 1.0);
         }, chimeLeadMs + i * bongSpacingMs);
         scheduledTimeouts.push(tid);
       }
@@ -407,7 +414,7 @@
   }
 
   function playChime(type = state.chimeType) {
-    if (type === 'winchester' || type === 'westminster') {
+    if (GRANDFATHER_STYLES.has(type)) {
       playGrandfatherChime(type, 1, 1);
       return;
     }
@@ -421,8 +428,8 @@
 
   function triggerScheduledClockChime(hr24, min) {
     if (isQuietHour(hr24)) return;
-    const isGrandfather = state.chimeType === 'winchester' || state.chimeType === 'westminster';
-    const gfStyle = isGrandfather ? state.chimeType : 'winchester';
+    const isGrandfather = GRANDFATHER_STYLES.has(state.chimeType);
+    const gfStyle = isGrandfather ? state.chimeType : 'westminster-soft';
 
     if (min === 0 && state.hourlyChime) {
       if (isGrandfather) {
@@ -441,7 +448,7 @@
     els.alarmBanner.classList.remove('hidden');
     playChime();
     clearInterval(alarmInterval);
-    const isLong = state.chimeType === 'winchester' || state.chimeType === 'westminster';
+    const isLong = GRANDFATHER_STYLES.has(state.chimeType);
     alarmInterval = setInterval(() => playChime(), isLong ? 8500 : 4200);
   }
 
@@ -2224,14 +2231,14 @@
       saveState();
     });
     els.btnPreviewQuarter?.addEventListener('click', () => {
-      const style = (state.chimeType === 'winchester' || state.chimeType === 'westminster') ? state.chimeType : 'winchester';
+      const style = GRANDFATHER_STYLES.has(state.chimeType) ? state.chimeType : 'westminster-soft';
       playGrandfatherChime(style, 1, 0);
-      showToast(`Previewing ${style === 'westminster' ? 'Westminster' : 'Winchester'} Quarter Chime`);
+      showToast('Previewing Grandfather Quarter Chime');
     });
     els.btnPreviewHour?.addEventListener('click', () => {
-      const style = (state.chimeType === 'winchester' || state.chimeType === 'westminster') ? state.chimeType : 'winchester';
+      const style = GRANDFATHER_STYLES.has(state.chimeType) ? state.chimeType : 'westminster-soft';
       playGrandfatherChime(style, 2, 3);
-      showToast(`Previewing ${style === 'westminster' ? 'Westminster' : 'Winchester'} Hour + 3 Bongs`);
+      showToast('Previewing Grandfather Hour + 3 Bongs');
     });
     els.chkRunAtLogin?.addEventListener('change', (e) => {
       applyRunAtLogin(e.target.checked);
