@@ -1,20 +1,26 @@
 <p align="center">
-  <img src="app/icon.png" alt="SUPER CLOCK Icon" width="110" />
+  <img src="app/icon.png" alt="SUPER CLOCK Icon" width="116" />
 </p>
 
 <h1 align="center">SUPER CLOCK</h1>
 
 <p align="center">
   <strong>A flagship horological clock, multi-timer, stopwatch, live Follow-the-Sun world map, and real-time location-based night sky planisphere for Windows, macOS &amp; Web.</strong><br/>
-  <em>Local-first · Privacy-preserving · Zero API keys · Zero accounts · MIT Licensed</em>
+  <em>Local-first · Privacy-preserving · Cross-platform (Windows &amp; macOS Universal) · Zero API keys · Zero accounts · MIT Licensed</em>
 </p>
 
 <p align="center">
-  <a href="https://github.com/XayerMorgan/super-clock/releases"><img src="https://img.shields.io/badge/Download-Windows%20Portable%20.EXE-f59e0b?style=for-the-badge&logo=windows" alt="Download Windows Portable EXE" /></a>
-  <a href="https://github.com/XayerMorgan/super-clock/releases"><img src="https://img.shields.io/badge/Download-macOS%20Universal%20.DMG-38bdf8?style=for-the-badge&logo=apple" alt="Download macOS Universal DMG" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-38bdf8?style=for-the-badge" alt="MIT License" /></a>
-  <a href="HELP.md"><img src="https://img.shields.io/badge/Docs-User%20Guide-22c55e?style=for-the-badge" alt="User Guide" /></a>
-  <a href="FAQ.md"><img src="https://img.shields.io/badge/Docs-FAQ-a78bfa?style=for-the-badge" alt="FAQ" /></a>
+  <a href="https://github.com/XayerMorgan/super-clock/releases"><img src="https://img.shields.io/badge/Windows-Portable%20.EXE-f59e0b?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows Portable EXE" /></a>
+  <a href="https://github.com/XayerMorgan/super-clock/releases"><img src="https://img.shields.io/badge/macOS-Universal%20.DMG-38bdf8?style=for-the-badge&logo=apple&logoColor=white" alt="Download macOS Universal DMG" /></a>
+  <a href="app/index.html"><img src="https://img.shields.io/badge/Web-HTML--First-10b981?style=for-the-badge&logo=html5&logoColor=white" alt="HTML-First Web Mode" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-64748b?style=for-the-badge" alt="MIT License" /></a>
+</p>
+
+<p align="center">
+  <a href="HELP.md"><img src="https://img.shields.io/badge/Docs-User%20Guide-22c55e?style=flat-square" alt="User Guide" /></a>
+  <a href="FAQ.md"><img src="https://img.shields.io/badge/Docs-FAQ-a78bfa?style=flat-square" alt="FAQ" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Docs-Changelog-f59e0b?style=flat-square" alt="Changelog" /></a>
+  <a href="https://github.com/XayerMorgan/super-clock/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/XayerMorgan/super-clock/build.yml?style=flat-square&label=Win%20%2B%20macOS%20Build" alt="Windows and macOS Build" /></a>
 </p>
 
 ---
@@ -25,11 +31,30 @@
 
 ## Why SUPER CLOCK?
 
-Most desktop clocks are ugly, barebones, ad-ridden, or locked behind cloud accounts. **SUPER CLOCK** was built from the ground up to feel like a luxury horological instrument fused with a futuristic desktop HUD:
+Most desktop clocks are cluttered, dated, ad-ridden, or locked behind cloud accounts—and rarely feel native on **both** Windows and macOS. **SUPER CLOCK** was engineered from the ground up to combine luxury horological craft, live astronomical telemetry, and true cross-platform desktop polish:
 
+- **Built for Both Mac & PC:** One unified codebase engineered with native OS craftsmanship for **Windows 10/11** (`SuperClock-Windows-Portable.exe`) and **macOS Apple Silicon + Intel Universal** (`SuperClock-macOS-universal.dmg`), plus zero-install **HTML-first** browser execution.
 - **Zero clutter when you want focus:** Press **`I`** (or click **Hide Info**) to collapse all 6 telemetry cards into a sleek single-line summary pill and maximize the clock dial.
-- **Float it anywhere:** Pin it **Always on Top** (`P`), prevent display sleep with **Keep Awake** (`K`), fade opacity (`35%`–`100%`), shrink it to a crisp capsule-clipped **Micro Pill** floating HUD that automatically shows active countdown timers + live weather, or keep it tucked in the **System Tray** with **Run on Startup**.
-- **100% local & private:** Everything runs locally in your browser or portable Windows `.exe`. Custom photo backgrounds never leave your device. Live weather, cloud cover, AQI, UV, and pollen come straight from [Open-Meteo](https://open-meteo.com/) with zero API keys.
+- **Float it anywhere:** Pin it **Always on Top** (`P`) across Windows apps or all **macOS Spaces & full-screen workspaces**, prevent display sleep with **Keep Awake** (`K`), fade opacity (`35%`–`100%`), shrink it to a crisp capsule-clipped **Micro Pill** (`336×76`) floating HUD that automatically shows active countdown timers + live weather, or keep it tucked in the **System Tray / Menu Bar** with **Run on Startup**.
+- **Studio-Grade Offline Grandfather Clock Chimes:** 8 bundled local MP3 chimes—including Warm Parlor Westminster, Soft Cathedral Winchester, bold Big Ben / Winchester variants, Zen Singing Bowl, Crystal Chime, Horological Bell, and Modern Pulse—with quarter-hour melodies (`:15`, `:30`, `:45`), 1–12 hour bongs, volume control, and Quiet Hours.
+- **100% local & private:** Everything runs locally on your machine. Custom photo backgrounds never leave your device. Live weather, cloud cover, AQI, UV, and pollen come straight from [Open-Meteo](https://open-meteo.com/) with **zero API keys** and **zero tracking**.
+
+---
+
+## Cross-Platform Architecture (Windows · macOS · Web)
+
+SUPER CLOCK is engineered as a **multi-system desktop instrument** with platform-specific native behavior under the hood:
+
+| Capability | Windows (`x64` Portable `.exe`) | macOS (`arm64` + `x64` Universal `.dmg` / `.zip`) | Web (HTML-First) |
+| --- | --- | --- | --- |
+| **Packaging** | Single portable `.exe` (no installer, no admin) | Universal `.app` / `.dmg` / `.zip` (Apple Silicon & Intel) | Open `app/index.html` or local HTTP server |
+| **Always on Top (`P`)** | Topmost `screen-saver` z-order above apps & games | `screen-saver` z-order + `setVisibleOnAllWorkspaces` (all Spaces & full-screen) | — |
+| **Micro Pill HUD (`M`)** | Frameless transparent `336×76` with Win32 `setShape()` capsule clipping (zero white titlebar artifact) | Native frameless transparent rounded capsule with async `leave-full-screen` bounds handoff | Responsive compact view |
+| **Keep Screen Awake (`K`)** | Native `powerSaveBlocker('prevent-display-sleep')` | Native `powerSaveBlocker('prevent-display-sleep')` | Screen Wake Lock API |
+| **Run on Startup** | Persists real portable `.exe` path (`PORTABLE_EXECUTABLE_FILE`) | Native macOS Login Items (`app.setLoginItemSettings`) | — |
+| **System Tray / Menu Bar** | Taskbar tray icon with left-click toggle & right-click quick menu | Menu Bar icon + Dock icon with quick mode/pin/quit controls | — |
+| **Grandfather Clock Chimes** | 8 offline MP3 chimes, auto-play enabled without prior click | 8 offline MP3 chimes, auto-play enabled without prior click | 8 offline MP3 chimes (after first click) |
+| **Clock, Timers, World & Night Sky** | 100% local offline engine + Open-Meteo telemetry | 100% local offline engine + Open-Meteo telemetry | 100% local offline engine + Open-Meteo telemetry |
 
 ---
 
@@ -40,7 +65,7 @@ Most desktop clocks are ugly, barebones, ad-ridden, or locked behind cloud accou
     <td align="center" width="50%">
       <img src="docs/screenshot-clock-collapsed.png" alt="Collapsed Info Dock — Maximized Chronograph Dial" /><br/>
       <strong>Maximized Dial (Collapsed Info Dock — <code>I</code>)</strong><br/>
-      <sub>Collapses all 6 info cards into a slim bottom summary pill</sub>
+      <sub>Collapses all 6 telemetry cards into a slim bottom summary pill</sub>
     </td>
     <td align="center" width="50%">
       <img src="docs/screenshot-braun-flip.png" alt="Braun Theme — Kinetic Flip Clock" /><br/>
@@ -52,7 +77,7 @@ Most desktop clocks are ugly, barebones, ad-ridden, or locked behind cloud accou
     <td align="center" width="50%">
       <img src="docs/screenshot-world.png" alt="World Map with Live Follow-the-Sun Solar Terminator" /><br/>
       <strong>World Map &amp; Follow-the-Sun Arc (<code>4</code>)</strong><br/>
-      <sub>Real-time curved night terminator, zero-overlap pins &amp; ±12h Time Scrubber</sub>
+      <sub>Real-time curved night terminator, zero-overlap leader-line pins &amp; ±12h Time Scrubber</sub>
     </td>
     <td align="center" width="50%">
       <img src="docs/screenshot-sky.png" alt="Location-Based Night Sky Planisphere" /><br/>
@@ -73,9 +98,14 @@ Most desktop clocks are ugly, barebones, ad-ridden, or locked behind cloud accou
     </td>
   </tr>
   <tr>
-    <td align="center" colspan="2">
+    <td align="center" width="50%">
+      <img src="docs/screenshot-help.png" alt="In-App Searchable Help Center for Windows and macOS" /><br/>
+      <strong>In-App Searchable Help Center (<code>?</code> / <code>H</code> / <code>F1</code>)</strong><br/>
+      <sub>Built-in tabbed guide covering Windows &amp; macOS overlay controls, astronomy &amp; shortcuts</sub>
+    </td>
+    <td align="center" width="50%">
       <br/>
-      <img src="docs/screenshot-micro-pill.png" alt="Micro Pill Floating Desktop HUD" width="336" /><br/>
+      <img src="docs/screenshot-micro-pill.png" alt="Micro Pill Floating Desktop HUD" width="336" /><br/><br/>
       <strong>Micro Pill Floating HUD (<code>M</code>)</strong><br/>
       <sub>True capsule-clipped transparent pill with live timer countdown, synced weather &amp; one-click expand</sub>
     </td>
@@ -105,38 +135,33 @@ Most desktop clocks are ugly, barebones, ad-ridden, or locked behind cloud accou
 - **Season:** Hemisphere-aware (Northern/Southern) season progress bar and countdown to the next Solstice or Equinox.
 - **Allergy & Air Quality:** Live pollen risk (**Grass, Ragweed, Birch, Alder, Mugwort, Olive**) with Low/Moderate/High badge, **US AQI**, and **UV Index**.
 
-### World Clock, Night Sky, Timers & Stopwatch
+### World Clock, Night Sky, Timers, Chimes & Stopwatch
 - **World Clock (`4`):** 40+ global cities, live 24h daylight strips, real-time **Follow-the-Sun Solar Terminator Map** with 16-slot anti-overlap pin placement + leader lines, and a `±12h` **Time Scrubber**.
 - **Night Sky Planisphere (`5`):** Real-time overhead star dome for your weather location's exact `lat/lon` and **Local Sidereal Time (LST)**, 65 bright stars, 14 constellations, live Moon/Sun altitude, Open-Meteo cloud cover viewing score, and Sky Time Scrubber.
-- **Multi-Timers &amp; Grandfather Clock Chimes (`2` &amp; `S`):** Simultaneous named timers, quick presets (`1m`–`1h`, Pomodoro), custom `H:M:S`, plus **8 bundled offline studio-grade MP3 chimes** (*Warm Parlor Westminster Soft, Soft Cathedral Winchester Mellow, Winchester Grandfather Bold, Westminster Big Ben Bold, Zen Singing Bowl, Crystal Chime, Horological Bell, Modern Pulse*), quarter-hour melodies (`:15`, `:30`, `:45`), 1–12 hour bongs, volume control, and Quiet Hours (10 PM – 7 AM).
+- **Multi-Timers & Grandfather Clock Chimes (`2` & `S`):** Simultaneous named timers, quick presets (`1m`–`1h`, Pomodoro), custom `H:M:S`, plus **8 bundled offline studio-grade MP3 chimes** (*Warm Parlor Westminster Soft, Soft Cathedral Winchester Mellow, Winchester Grandfather Bold, Westminster Big Ben Bold, Zen Singing Bowl, Crystal Chime, Horological Bell, Modern Pulse*), quarter-hour melodies (`:15`, `:30`, `:45`), 1–12 hour bongs, volume control, and Quiet Hours (10 PM – 7 AM).
 - **Stopwatch (`3`):** Millisecond precision (`performance.now()`) with laps/splits, fastest/slowest lap highlighting, and one-click copy.
 - **In-App Searchable Help Center (`?` / `H` / `F1`):** Built-in tabbed guide with instant search and one-click preference reset.
-
-### Native Desktop Overlay, Startup & System Tray
-- **Always on Top (`P`):** True topmost overlay (`screen-saver` z-order on Windows & all macOS Spaces).
-- **Keep Awake (`K`):** Prevents display sleep (`powerSaveBlocker`).
-- **4 Size Modes (`M`):** **Micro Pill** (Win32 capsule-clipped transparent floating HUD with zero background square), **Compact** (`390×480`), **Standard** (`1040×720`), and **Zen Fullscreen**.
-- **Run on Startup:** Built-in toggle in **Settings (`S`) → Desktop & Startup** (persists the real path even for the Windows portable `.exe`).
-- **Keep in System Tray:** Built-in toggle for a system tray icon with left-click show/hide, right-click quick controls (Size Modes, Always on Top, Keep Awake, Run on Startup, Quit), hide-to-tray on close/minimize, and single-instance focus.
-- **Opacity Slider:** `35%`–`100%` native window transparency + frameless drag.
 
 ---
 
 ## Installation & Setup
 
-### Option 1: Windows Portable `.exe` (Recommended — 10 Seconds)
+### Option 1: Windows Portable `.exe` (10 Seconds)
 1. Go to the **[Releases](https://github.com/XayerMorgan/super-clock/releases)** page.
 2. Download **`SuperClock-Windows-Portable.exe`**.
-3. Double-click to run! No installer or admin permissions needed.
-   > *Note:* Because this is an open-source, unsigned executable, Windows SmartScreen may prompt on first run. Click **More info → Run anyway** (or build it yourself below).
-4. *(Optional)* **Launch with Windows & System Tray:** Open **Settings (`S`) → Desktop & Startup** and toggle **Run on Startup** and/or **Keep in System Tray**.
+3. Double-click to run — no installer or admin permissions needed.
+   > *Note:* Because this is an open-source, unsigned executable, Windows SmartScreen may prompt on first run. Click **More info → Run anyway** (or build from source below).
+4. *(Optional)* Open **Settings (`S`) → Desktop & Startup** to enable **Run on Startup** and **Keep in System Tray**.
 
 ### Option 2: macOS Universal App (`.dmg` / `.zip` — Apple Silicon & Intel)
-1. Go to the **[Releases](https://github.com/XayerMorgan/super-clock/releases)** page.
+1. Go to the **[Releases](https://github.com/XayerMorgan/super-clock/releases)** page (or download the latest macOS artifact from **[GitHub Actions](https://github.com/XayerMorgan/super-clock/actions/workflows/build.yml)**).
 2. Download **`SuperClock-macOS-universal.dmg`** (or **`SuperClock-macOS-universal.zip`**).
 3. Open the `.dmg` and drag **Super Clock.app** into your **Applications** folder.
-   > *Note:* Because this is an open-source, unsigned/ad-hoc-signed app, macOS Gatekeeper may warn on first launch. Right-click (Control-click) **Super Clock.app** in Applications → **Open** → **Open** (or run `xattr -cr "/Applications/Super Clock.app"` in Terminal, or build it yourself below).
-4. *(Optional)* **Launch at Login & Menu Bar Tray:** Open **Settings (`S`) → Desktop & Startup** and toggle **Run on Startup** and/or **Keep in System Tray**.
+   > *Note (macOS Gatekeeper):* Because this is an open-source app without a paid Apple Developer ID notarization certificate, macOS may warn on first launch. Right-click (Control-click) **Super Clock.app** in **Applications** → **Open** → **Open**, or run:
+   > ```bash
+   > xattr -cr "/Applications/Super Clock.app"
+   > ```
+4. *(Optional)* Open **Settings (`S`) → Desktop & Startup** to enable **Run on Startup** (macOS Login Items) and **Keep in System Tray** (macOS Menu Bar).
 
 ### Option 3: Instant HTML / Browser Mode (Zero Install)
 SUPER CLOCK is built **HTML-first** with zero frontend build dependencies:
@@ -145,7 +170,7 @@ git clone https://github.com/XayerMorgan/super-clock.git
 cd super-clock
 ```
 Then either:
-- Open `app/index.html` directly in your browser, **or**
+- Open `app/index.html` directly in Chrome, Safari, Edge, or Firefox, **or**
 - Serve it locally:
   ```bash
   python -m http.server 8765 -d app
@@ -166,19 +191,22 @@ npm install
 # 3. Run the desktop app in development mode (Windows or macOS)
 npm start
 
-# 4a. Build a standalone portable Windows .exe (run on Windows)
+# 4a. Build standalone portable Windows .exe (run on Windows)
 npm run build:win
 
-# 4b. Build a standalone Universal macOS .app / .dmg / .zip (run on macOS)
+# 4b. Build standalone Universal macOS .app / .dmg / .zip (run on macOS)
 npm run build:mac
 ```
+
 Compiled executables are created in `dist/`:
 ```text
-dist/SuperClock-Windows-Portable.exe      # Windows standalone portable .exe
+dist/SuperClock-Windows-Portable.exe      # Windows standalone portable .exe (x64)
 dist/SuperClock-macOS-universal.dmg       # macOS Universal disk image (arm64 + x64)
-dist/SuperClock-macOS-universal.zip       # macOS Universal archive
+dist/SuperClock-macOS-universal.zip       # macOS Universal archive (arm64 + x64)
 dist/mac-universal/Super Clock.app        # Unpacked macOS standalone app bundle
 ```
+
+> **Automated Cross-Platform CI:** Pushing a version tag (e.g., `git tag v1.1.0 && git push origin v1.1.0`) or triggering the **Build Windows & macOS** workflow in GitHub Actions automatically compiles both Windows Portable `.exe` and macOS Universal `.dmg` / `.zip` binaries on native `windows-latest` and `macos-latest` runners.
 
 ---
 
@@ -191,7 +219,7 @@ dist/mac-universal/Super Clock.app        # Unpacked macOS standalone app bundle
 | `T` | Cycle Theme Palette |
 | `I` | Collapse / Expand Info Cards (Maximize Clock) |
 | `M` | Cycle Window Size (**Micro Pill** / **Compact** / **Standard** / **Zen**) |
-| `P` | Toggle **Always on Top** |
+| `P` | Toggle **Always on Top** (Windows topmost / macOS all Spaces) |
 | `K` | Toggle **Keep Screen Awake** |
 | `S` | Open / Close **Settings** Drawer |
 | `H` / `?` / `F1` | Open / Close built-in **Help Center** |
@@ -204,32 +232,37 @@ dist/mac-universal/Super Clock.app        # Unpacked macOS standalone app bundle
 
 ```text
 super-clock/
+├── .github/
+│   └── workflows/
+│       └── build.yml       # Automated Windows Portable + macOS Universal CI/Release pipeline
 ├── app/
 │   ├── index.html          # Standalone HTML-first application shell & Help Center
 │   ├── styles.css          # 5 luxury themes, responsive layout, 3D flip & overlay styles
 │   ├── app.js              # Horology, timers, chimes, Open-Meteo, World Map & Night Sky engine
-│   ├── sounds/             # Bundled offline MP3 Grandfather Clock & alarm chimes
+│   ├── sounds/             # 8 bundled offline MP3 Grandfather Clock & alarm chimes
 │   └── icon.png            # 256×256 Chronograph app & favicon icon
 ├── electron/
-│   ├── main.js             # Cross-platform Electron shell (Always-on-Top, Keep Awake, Micro Pill clipping, Startup & System Tray)
+│   ├── main.js             # Cross-platform Electron shell (Win32 shape clipping, macOS Spaces, Startup & Tray)
 │   └── preload.js          # Secure IPC contextBridge
 ├── build/
 │   ├── icon.ico            # Multi-resolution Windows .exe icon (16–256px)
 │   ├── icon.icns           # Multi-resolution macOS .app icon bundle
 │   └── icon.png            # High-res icon source
-├── docs/                   # README screenshots
-├── HELP.md                 # Full user manual
+├── docs/                   # High-resolution README screenshots
+├── HELP.md                 # Complete Windows, macOS & Web User Manual
 ├── FAQ.md                  # Frequently Asked Questions
+├── CHANGELOG.md            # Release history & engineering highlights
 ├── LICENSE                 # MIT License
-└── package.json            # Electron & Windows/macOS build config
+└── package.json            # Electron & Windows/macOS Universal build configuration
 ```
 
 ---
 
 ## Documentation & Support
 
-- **[User Guide (HELP.md)](HELP.md)** — Detailed walkthrough of every mode, overlay tip, and customization.
-- **[Frequently Asked Questions (FAQ.md)](FAQ.md)** — Answers on SmartScreen, offline mode, privacy, astronomy accuracy, and troubleshooting.
+- **[User Guide (HELP.md)](HELP.md)** — Complete walkthrough of Windows & macOS installation, every mode, Grandfather Clock chimes, overlay tips, and troubleshooting.
+- **[Frequently Asked Questions (FAQ.md)](FAQ.md)** — Answers on Windows SmartScreen, macOS Gatekeeper, offline mode, privacy, astronomy accuracy, and troubleshooting.
+- **[Changelog (CHANGELOG.md)](CHANGELOG.md)** — Full version history and cross-platform milestones.
 - **In-App Help:** Press **`?`**, **`H`**, or **`F1`** anytime inside SUPER CLOCK.
 
 ---

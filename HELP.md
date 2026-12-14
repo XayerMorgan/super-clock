@@ -1,25 +1,38 @@
-# SUPER CLOCK — User Guide & Help
+# SUPER CLOCK — Complete User Guide & Help Manual
 
-Welcome to **SUPER CLOCK**, a precision horological clock, multi-timer, stopwatch, world-map solar tracker, and real-time night sky planisphere built for Windows, macOS, and the web.
+Welcome to **SUPER CLOCK**, a precision horological clock, multi-timer, stopwatch, live Follow-the-Sun world solar map, and real-time location-based night sky planisphere engineered for **Windows**, **macOS (Apple Silicon & Intel Universal)**, and the **Web**.
+
+> **Quick In-App Access:** Press **`?`**, **`H`**, or **`F1`** anytime inside SUPER CLOCK to open the built-in searchable Help Center.
 
 ---
 
-## 1. Quick Start
+## 1. Quick Start & Platform Setup
 
-### Windows Desktop App (`.exe`)
-- Double-click **`SuperClock-Windows-Portable.exe`** (available from the GitHub **Releases** tab or `dist/` after building with `npm run build:win`). No installation required.
-- Drag the top-left **SUPER CLOCK** title area (or the entire bar in **Micro Pill** mode) to move the window anywhere on your desktop.
-- Resize any corner or edge freely, or press **`M`** to snap between the four built-in size modes.
+### Windows Desktop App (`SuperClock-Windows-Portable.exe`)
+1. Download **`SuperClock-Windows-Portable.exe`** from [GitHub Releases](https://github.com/XayerMorgan/super-clock/releases) (or build locally with `npm run build:win`).
+2. Double-click to launch — it is a single standalone executable with zero installer or admin permissions required.
+   - *First Launch (SmartScreen):* Because SUPER CLOCK is an unsigned open-source app, Windows SmartScreen may prompt once. Click **More info → Run anyway**.
+3. **Moving & Resizing:** Drag the top-left **SUPER CLOCK** title area (or anywhere on the bar in **Micro Pill** mode) to move the window. Drag the bottom-right resize grip to resize freely, or press **`M`** to snap between the 4 built-in size modes.
+4. **Startup & Tray:** Open **Settings (`S`) → Desktop & Startup** to enable **Run on Startup** (automatically stores the real portable `.exe` path) and **Keep in System Tray**.
 
-### macOS Desktop App (`.dmg` / `.app`)
-- Download **`SuperClock-macOS-universal.dmg`** (or `.zip`) from GitHub **Releases** (or build locally on macOS with `npm run build:mac`).
-- Drag **Super Clock.app** into your **Applications** folder.
-- **First Launch (Gatekeeper):** Because the app is open-source and not notarized with a paid Apple Developer ID, right-click (Control-click) **Super Clock.app** → **Open** → **Open** on first run (or run `xattr -cr "/Applications/Super Clock.app"` in Terminal).
-- Drag the top-left **SUPER CLOCK** title area (or the entire bar in **Micro Pill** mode) to move the window, and press **`P`** to pin it above all other apps and across macOS Spaces.
+### macOS Desktop App (`SuperClock-macOS-universal.dmg` / `.zip`)
+1. Download **`SuperClock-macOS-universal.dmg`** (or `.zip`) from [GitHub Releases](https://github.com/XayerMorgan/super-clock/releases) (or build locally on macOS with `npm run build:mac`). It is a **Universal Binary** running natively on both **Apple Silicon (`arm64`)** and **Intel (`x64`)** Macs.
+2. Open the `.dmg` and drag **Super Clock.app** into your **Applications** folder.
+3. **First Launch (Gatekeeper):** Because SUPER CLOCK is open-source and not notarized with a paid Apple Developer ID, macOS may warn on first launch. Either:
+   - Right-click (Control-click) **Super Clock.app** in **Applications** → click **Open** → click **Open**, **or**
+   - Run in Terminal:
+     ```bash
+     xattr -cr "/Applications/Super Clock.app"
+     ```
+4. **macOS Spaces & Overlay:** Press **`P`** to pin SUPER CLOCK above all other apps and across **all macOS Spaces and full-screen workspaces** (`setVisibleOnAllWorkspaces`).
+5. **Startup & Menu Bar:** Open **Settings (`S`) → Desktop & Startup** to enable **Run on Startup** (macOS Login Items) and **Keep in System Tray** (places SUPER CLOCK in your macOS Menu Bar alongside its Dock icon).
 
-### Browser / HTML Mode
-- Open [`app/index.html`](app/index.html) directly in any modern browser, or serve `app/` locally (e.g., `python -m http.server 8765 -d app`).
-- All settings, timers, cities, and custom background photos are stored locally in your browser/app `localStorage`.
+### Browser / HTML-First Mode
+- Open [`app/index.html`](app/index.html) directly in Chrome, Safari, Edge, or Firefox, or serve `app/` locally:
+  ```bash
+  python -m http.server 8765 -d app
+  ```
+- All preferences, timers, cities, and custom background photos are stored locally in `localStorage`.
 
 ---
 
@@ -27,10 +40,10 @@ Welcome to **SUPER CLOCK**, a precision horological clock, multi-timer, stopwatc
 
 | Key | Mode | What It Does |
 | --- | --- | --- |
-| **`1`** | **Clock** | Displays your chosen clock face plus the 6-card telemetry dock (Weather, Today, Solar Sunrise/Sunset, Lunar Cycle, Season, and Allergy/AQI/UV). |
+| **`1`** | **Clock** | Displays your chosen clock face plus the collapsible 6-card telemetry dock (Weather, Today, Solar Sunrise/Sunset, Lunar Cycle, Season, and Allergy/AQI/UV). |
 | **`2`** | **Timers** | Run multiple named countdown timers simultaneously. Pick a quick preset (`1m`–`1h`, Pomodoro) or create a custom `H:M:S` timer. Active timers automatically appear in the **Micro Pill** overlay. |
-| **`3`** | **Stopwatch** | High-precision millisecond stopwatch with Lap/Split recording, automatic fastest (green) and slowest (red) lap highlighting, and one-click **Copy Laps**. |
-| **`4`** | **World** | Live World Map with an astronomical **Follow-the-Sun** arc, curved **Day/Night Terminator** shadow, non-overlapping city pins with leader lines, and an interactive **Time Scrubber** (`-12h` to `+12h`). |
+| **`3`** | **Stopwatch** | High-precision millisecond stopwatch (`performance.now()`) with Lap/Split recording, automatic fastest (green) and slowest (red) lap highlighting, and one-click **Copy Laps**. |
+| **`4`** | **World** | Live World Map with an astronomical **Follow-the-Sun** arc, curved **Day/Night Terminator** shadow, 16-slot anti-overlap city pins with hairline leader lines, and an interactive **Time Scrubber** (`-12h` to `+12h`). |
 | **`5`** | **Sky** | Real-time **Night Sky Planisphere** calculated for your weather location's exact latitude & longitude and **Local Sidereal Time (LST)**. Includes 65 bright stars, 14 constellations, live Sun/Moon altitude, cloud cover viewing rating, and a Sky Time Scrubber. |
 
 ---
@@ -45,56 +58,98 @@ Welcome to **SUPER CLOCK**, a precision horological clock, multi-timer, stopwatc
 
 ---
 
-## 4. Appearance, Themes & Custom Photo Background (`S` for Settings)
+## 4. Appearance, Themes, Custom Photos & Grandfather Clock Chimes (`S`)
 
-- **8 Studio-Grade Local Chimes (Cross-Platform macOS & Windows):** Powered by bundled offline MP3 audio (zero runtime network calls). Choose **Warm Parlor Westminster (Soft)**, **Soft Cathedral Winchester (Mellow)**, **Winchester Grandfather (Bold)**, **Westminster Big Ben (Bold)**, **Zen Singing Bowl**, **Crystal Chime**, **Horological Bell**, or **Modern Pulse** in Settings (`S`). Enable **Hourly Chime**, **Quarter-Hour Chimes (`:15`, `:30`, `:45`)**, **Grandfather Hour Strikes (1–12 Bongs)**, **Quiet Hours (10 PM – 7 AM)**, and adjust **Chime Volume** with live **Test Quarter** and **Test Hour + Bong** buttons.
-- **5 Built-in Themes (`T` to cycle):** `Obsidian`, `Braun`, `Cyber HUD`, `Solaris VFD`, and `Arctic`.
-- **Custom Photo Background (100% Local):**
-  - Open **Settings** (`S` or gear icon) → **Choose Photo…**, or **drag and drop any image file** (`.jpg`, `.png`, `.webp`, `.avif`) directly onto the Super Clock window.
-  - Fine-tune legibility with the **Backdrop Dim** (`0%`–`85%`) and **Backdrop Blur** (`0px`–`24px`) sliders.
-  - Click **Remove** anytime to return to the theme's ambient background.
+### 5 Built-in Themes (`T` to cycle)
+Switch between **Obsidian**, **Braun**, **Cyber HUD**, **Solaris VFD**, and **Arctic**.
+
+### Custom Photo Background (100% Local)
+- Open **Settings (`S`) → Choose Photo…**, or **drag and drop any image file** (`.jpg`, `.png`, `.webp`, `.avif`) directly onto the SUPER CLOCK window.
+- Fine-tune legibility with **Backdrop Dim** (`0%`–`85%`) and **Backdrop Blur** (`0px`–`24px`).
+- Click **Remove** anytime to return to the theme's ambient background.
+
+### 8 Studio-Grade Offline Chimes (Cross-Platform macOS & Windows)
+All chimes are bundled as local offline MP3 audio files (zero runtime network calls, autoplay enabled on Windows and macOS):
+- **Warm Parlor Westminster (Soft)** — Mellow parlor grandfather clock melody
+- **Soft Cathedral Winchester (Mellow)** — Warm cathedral bell melody
+- **Winchester Grandfather (Bold)** — Classic crisp Winchester quarters
+- **Westminster Big Ben (Bold)** — Traditional Westminster chimes
+- **Zen Singing Bowl** — Resonant meditative tone
+- **Crystal Chime** — Bright harmonic chime
+- **Horological Bell** — Classic desk clock strike
+- **Modern Pulse** — Clean minimalist notification
+
+Configure in **Settings (`S`)**:
+- **Hourly Chime** — Chimes at the top of each hour (`:00`)
+- **Quarter-Hour Chimes (`:15`, `:30`, `:45`)** — Authentic progressive quarter-hour melodies
+- **Grandfather Hour Strikes (1–12 Bongs)** — Strikes the hour count (`1`–`12` bongs) after the hourly melody
+- **Quiet Hours (Mute 10 PM – 7 AM)** — Automatically silences scheduled chimes overnight
+- **Chime Volume** + live **Test Quarter** and **Test Hour + Bong** buttons
 
 ---
 
-## 5. Window, Startup & System Tray Controls
+## 5. Desktop Overlay, Startup & System Tray Controls
 
-| Control | Shortcut | Behavior |
+| Control | Shortcut | Windows & macOS Behavior |
 | --- | --- | --- |
-| **Always on Top** (Pin icon) | **`P`** | Locks Super Clock above all other applications (`screen-saver` z-order in the desktop app, plus all macOS Spaces). |
-| **Keep Awake** (Sun icon) | **`K`** | Prevents display sleep/screensaver (`powerSaveBlocker` in the desktop app, Screen Wake Lock API in browser). |
-| **Size Modes** (Layout icon) | **`M`** | Cycles between **Micro Pill** (clean capsule-clipped `336×76` floating HUD bar with active timer + live weather), **Compact** (`390×480` widget), **Standard** (`1040×720`), and **Zen Fullscreen**. |
+| **Always on Top** (Pin icon) | **`P`** | Pins SUPER CLOCK at `screen-saver` z-order above all apps and games. On macOS, also enables `setVisibleOnAllWorkspaces` so it follows you across every Space and full-screen app. |
+| **Keep Awake** (Sun icon) | **`K`** | Prevents display sleep and screensavers using native `powerSaveBlocker('prevent-display-sleep')` on Windows & macOS (Screen Wake Lock API in browser). |
+| **Size Modes** (Layout icon) | **`M`** | Cycles between **Micro Pill** (`336×76` capsule-clipped transparent floating HUD showing active timer + live weather), **Compact** (`390×480`), **Standard** (`1040×720`), and **Zen Fullscreen**. |
 | **Overlay Opacity** | Settings slider | Smoothly fades window transparency from `100%` down to `35%`. |
-| **Run on Startup** | Settings → Desktop & Startup | Automatically launches Super Clock when you sign in to Windows or macOS (supports persistent Windows portable `.exe` paths). |
-| **Keep in System Tray** | Settings → Desktop & Startup | Shows a tray icon with left-click show/hide and a right-click menu (Size Modes, Always on Top, Keep Awake, Run on Startup, Quit). Closing or minimizing hides to the tray instead of quitting. |
+| **Run on Startup** | Settings → Desktop & Startup | Launches SUPER CLOCK automatically when you log in to Windows (portable `.exe` path preserved) or macOS (Login Items). |
+| **Keep in System Tray** | Settings → Desktop & Startup | Adds a Windows taskbar tray icon / macOS Menu Bar icon with left-click show/hide and right-click quick controls (Size Modes, Always on Top, Keep Awake, Run on Startup, Quit). Closing or minimizing hides to tray instead of quitting. |
 
 ---
 
 ## 6. Keyboard Shortcuts Reference
 
-- **`1`–`5`**: Switch between Clock, Timers, Stopwatch, World, and Sky
-- **`F`**: Cycle Clock Face
-- **`T`**: Cycle Theme Palette
-- **`M`**: Cycle Window Size Mode (`Micro` → `Compact` → `Standard` → `Zen`)
-- **`I`**: Collapse / Expand the bottom Telemetry Info Cards to maximize clock size
-- **`P`**: Toggle Always on Top
-- **`K`**: Toggle Keep Screen Awake
-- **`S`**: Open / Close Settings Drawer
-- **`H`** / **`?`** / **`F1`**: Open / Close built-in searchable Help Center
-- **`Space`**: Start / Pause active Timer or Stopwatch
-- **`Esc`**: Dismiss active Alarm, close Help/Settings, or exit Zen Fullscreen
+| Key | Action |
+| --- | --- |
+| `1` – `5` | Switch between Clock, Timers, Stopwatch, World, and Sky |
+| `F` | Cycle Clock Face |
+| `T` | Cycle Theme Palette |
+| `M` | Cycle Window Size Mode (`Micro` → `Compact` → `Standard` → `Zen`) |
+| `I` | Collapse / Expand the bottom Telemetry Info Cards to maximize clock size |
+| `P` | Toggle Always on Top |
+| `K` | Toggle Keep Screen Awake |
+| `S` | Open / Close Settings Drawer |
+| `H` / `?` / `F1` | Open / Close built-in searchable Help Center |
+| `Space` | Start / Pause active Timer or Stopwatch |
+| `Esc` | Dismiss active Alarm, close Help/Settings, or exit Zen Fullscreen |
 
 ---
 
-## 7. Weather, Allergy & Sky Data (Privacy-First)
+## 7. Weather, Allergy & Night Sky Data (Privacy-First)
 
-- **Zero API keys & zero tracking**: Weather, sunrise/sunset, cloud cover, US AQI, UV index, and pollen levels (Grass, Ragweed, Birch, Alder, Mugwort, Olive) are fetched directly from the public, privacy-friendly [Open-Meteo](https://open-meteo.com/) APIs.
-- **Set Any City**: Click the map-pin icon on the Weather card (or open Settings → **Weather Location**) and type any city name. Both the Weather/Allergy cards and the **Night Sky Planisphere** immediately update to that city's coordinates.
-- **Offline Support**: All clock faces, timers, stopwatch, chimes, world timezones, solar terminator math, lunar phases, seasons, and star calculations run **100% locally** even without an internet connection.
+- **Zero API keys & zero tracking:** Weather, sunrise/sunset, cloud cover, US AQI, UV index, and 6-type pollen levels (**Grass, Ragweed, Birch, Alder, Mugwort, Olive**) are fetched directly from the public [Open-Meteo](https://open-meteo.com/) APIs.
+- **Set Any City:** Click the map-pin icon on the Weather card (or open **Settings (`S`) → Weather Location**) and type any city name. Both the Telemetry Dock and the **Night Sky Planisphere** immediately update to that city's exact coordinates.
+- **100% Offline Core:** All 5 clock faces, timers, stopwatch, 8 MP3 chimes, world timezones, solar terminator math, lunar phases, hemisphere-aware seasons, and the Night Sky star dome run **completely offline**.
 
 ---
 
-## 8. Troubleshooting
+## 8. Building from Source (Windows & macOS)
 
-- **Alarm sound didn't play in browser?** Browsers require one click/interaction before playing Web Audio. Click **Test Chime** in the Timers tab to preview and unlock audio.
-- **Weather shows "Local" or wrong city?** Open Settings (`S`) → **Weather Location**, enter your city name, and click **Set**.
-- **Want to reset all preferences?** Clear site data / `localStorage` key `super_clock_state_v1` and reload.
+```bash
+git clone https://github.com/XayerMorgan/super-clock.git
+cd super-clock
+npm install
+
+# Run in development mode (Windows or macOS)
+npm start
+
+# Build Windows Portable .exe (on Windows)
+npm run build:win
+
+# Build macOS Universal .dmg & .zip (on macOS)
+npm run build:mac
+```
+
+---
+
+## 9. Troubleshooting
+
+- **macOS says "Super Clock is damaged" or "unidentified developer"?** Right-click **Super Clock.app** → **Open** → **Open**, or run `xattr -cr "/Applications/Super Clock.app"` in Terminal.
+- **Windows SmartScreen warning on first run?** Click **More info → Run anyway** (standard for unsigned open-source executables).
+- **Scheduled chime didn't play?** Check that **Quiet Hours (10 PM – 7 AM)** isn't muting the current hour, and click **Test Quarter** or **Test Hour + Bong** in Settings (`S`) to verify volume. In browser mode, browsers require one click on the page before allowing audio playback; the Windows and macOS desktop apps play immediately.
+- **Weather shows the wrong city?** Open Settings (`S`) → **Weather Location**, type your city name, and click **Set**.
+- **Want to reset all preferences?** Press **`?`** → **Privacy & FAQ** → click **Reset All Preferences** (or clear `localStorage` key `super_clock_state_v1`).
