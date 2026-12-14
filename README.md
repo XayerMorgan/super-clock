@@ -28,7 +28,7 @@
 Most desktop clocks are ugly, barebones, ad-ridden, or locked behind cloud accounts. **SUPER CLOCK** was built from the ground up to feel like a luxury horological instrument fused with a futuristic desktop HUD:
 
 - **Zero clutter when you want focus:** Press **`I`** (or click **Hide Info**) to collapse all 6 telemetry cards into a sleek single-line summary pill and maximize the clock dial.
-- **Float it anywhere:** Pin it **Always on Top** (`P`), prevent display sleep with **Keep Awake** (`K`), fade opacity (`35%`–`100%`), or shrink it to a **Micro Pill** (`320×64`) floating HUD that automatically shows active countdown timers.
+- **Float it anywhere:** Pin it **Always on Top** (`P`), prevent display sleep with **Keep Awake** (`K`), fade opacity (`35%`–`100%`), shrink it to a crisp capsule-clipped **Micro Pill** floating HUD that automatically shows active countdown timers + live weather, or keep it tucked in the **System Tray** with **Run on Startup**.
 - **100% local & private:** Everything runs locally in your browser or portable Windows `.exe`. Custom photo backgrounds never leave your device. Live weather, cloud cover, AQI, UV, and pollen come straight from [Open-Meteo](https://open-meteo.com/) with zero API keys.
 
 ---
@@ -61,10 +61,23 @@ Most desktop clocks are ugly, barebones, ad-ridden, or locked behind cloud accou
     </td>
   </tr>
   <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshot-settings.png" alt="Appearance, Desktop Startup, System Tray & Grandfather Clock Chimes" /><br/>
+      <strong>Desktop Startup, System Tray &amp; Grandfather Chimes (<code>S</code>)</strong><br/>
+      <sub>Run on Startup, Keep in System Tray, 8 local chimes, quarter-hour melodies &amp; quiet hours</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshot-timers.png" alt="Multi-Timer View with Local Chimes" /><br/>
+      <strong>Multi-Timers &amp; Local Chimes (<code>2</code>)</strong><br/>
+      <sub>Run multiple named timers simultaneously with instant presets &amp; Micro Pill sync</sub>
+    </td>
+  </tr>
+  <tr>
     <td align="center" colspan="2">
-      <img src="docs/screenshot-timers.png" alt="Multi-Timer View with Synthesized Chimes" width="75%" /><br/>
-      <strong>Multi-Timers &amp; Synthesized Web Audio Chimes (<code>2</code>)</strong><br/>
-      <sub>Run multiple named timers simultaneously with 4 local chimes &amp; Micro Pill integration</sub>
+      <br/>
+      <img src="docs/screenshot-micro-pill.png" alt="Micro Pill Floating Desktop HUD" width="336" /><br/>
+      <strong>Micro Pill Floating HUD (<code>M</code>)</strong><br/>
+      <sub>True capsule-clipped transparent pill with live timer countdown, synced weather &amp; one-click expand</sub>
     </td>
   </tr>
 </table>
@@ -95,14 +108,16 @@ Most desktop clocks are ugly, barebones, ad-ridden, or locked behind cloud accou
 ### World Clock, Night Sky, Timers & Stopwatch
 - **World Clock (`4`):** 40+ global cities, live 24h daylight strips, real-time **Follow-the-Sun Solar Terminator Map** with 16-slot anti-overlap pin placement + leader lines, and a `±12h` **Time Scrubber**.
 - **Night Sky Planisphere (`5`):** Real-time overhead star dome for your weather location's exact `lat/lon` and **Local Sidereal Time (LST)**, 65 bright stars, 14 constellations, live Moon/Sun altitude, Open-Meteo cloud cover viewing score, and Sky Time Scrubber.
-- **Multi-Timers (`2`):** Simultaneous named timers, quick presets (`1m`–`1h`, Pomodoro), custom `H:M:S`, and 4 locally synthesized Web Audio chimes (*Zen Singing Bowl, Crystal Chime, Horological Bell, Modern Pulse*).
+- **Multi-Timers &amp; Grandfather Clock Chimes (`2` &amp; `S`):** Simultaneous named timers, quick presets (`1m`–`1h`, Pomodoro), custom `H:M:S`, plus **8 bundled offline studio-grade MP3 chimes** (*Warm Parlor Westminster Soft, Soft Cathedral Winchester Mellow, Winchester Grandfather Bold, Westminster Big Ben Bold, Zen Singing Bowl, Crystal Chime, Horological Bell, Modern Pulse*), quarter-hour melodies (`:15`, `:30`, `:45`), 1–12 hour bongs, volume control, and Quiet Hours (10 PM – 7 AM).
 - **Stopwatch (`3`):** Millisecond precision (`performance.now()`) with laps/splits, fastest/slowest lap highlighting, and one-click copy.
 - **In-App Searchable Help Center (`?` / `H` / `F1`):** Built-in tabbed guide with instant search and one-click preference reset.
 
-### Native Windows Overlay Controls
-- **Always on Top (`P`):** True Win32 topmost window (`screen-saver` level).
-- **Keep Awake (`K`):** Prevents Windows display sleep (`powerSaveBlocker`).
-- **4 Size Modes (`M`):** **Micro Pill** (`320×64`), **Compact** (`390×480`), **Standard** (`1040×720`), and **Zen Fullscreen**.
+### Native Desktop Overlay, Startup & System Tray
+- **Always on Top (`P`):** True topmost overlay (`screen-saver` z-order on Windows & all macOS Spaces).
+- **Keep Awake (`K`):** Prevents display sleep (`powerSaveBlocker`).
+- **4 Size Modes (`M`):** **Micro Pill** (Win32 capsule-clipped transparent floating HUD with zero background square), **Compact** (`390×480`), **Standard** (`1040×720`), and **Zen Fullscreen**.
+- **Run on Startup:** Built-in toggle in **Settings (`S`) → Desktop & Startup** (persists the real path even for the Windows portable `.exe`).
+- **Keep in System Tray:** Built-in toggle for a system tray icon with left-click show/hide, right-click quick controls (Size Modes, Always on Top, Keep Awake, Run on Startup, Quit), hide-to-tray on close/minimize, and single-instance focus.
 - **Opacity Slider:** `35%`–`100%` native window transparency + frameless drag.
 
 ---
@@ -114,14 +129,14 @@ Most desktop clocks are ugly, barebones, ad-ridden, or locked behind cloud accou
 2. Download **`SuperClock-Windows-Portable.exe`**.
 3. Double-click to run! No installer or admin permissions needed.
    > *Note:* Because this is an open-source, unsigned executable, Windows SmartScreen may prompt on first run. Click **More info → Run anyway** (or build it yourself below).
-4. *(Optional)* **Launch with Windows:** Press `Win + R`, type `shell:startup`, press Enter, and drop a shortcut to `SuperClock-Windows-Portable.exe` into that folder.
+4. *(Optional)* **Launch with Windows & System Tray:** Open **Settings (`S`) → Desktop & Startup** and toggle **Run on Startup** and/or **Keep in System Tray**.
 
 ### Option 2: macOS Universal App (`.dmg` / `.zip` — Apple Silicon & Intel)
 1. Go to the **[Releases](https://github.com/XayerMorgan/super-clock/releases)** page.
 2. Download **`SuperClock-macOS-universal.dmg`** (or **`SuperClock-macOS-universal.zip`**).
 3. Open the `.dmg` and drag **Super Clock.app** into your **Applications** folder.
    > *Note:* Because this is an open-source, unsigned/ad-hoc-signed app, macOS Gatekeeper may warn on first launch. Right-click (Control-click) **Super Clock.app** in Applications → **Open** → **Open** (or run `xattr -cr "/Applications/Super Clock.app"` in Terminal, or build it yourself below).
-4. *(Optional)* **Launch at Login:** Open **System Settings → General → Login Items** and add **Super Clock.app**.
+4. *(Optional)* **Launch at Login & Menu Bar Tray:** Open **Settings (`S`) → Desktop & Startup** and toggle **Run on Startup** and/or **Keep in System Tray**.
 
 ### Option 3: Instant HTML / Browser Mode (Zero Install)
 SUPER CLOCK is built **HTML-first** with zero frontend build dependencies:
@@ -193,9 +208,10 @@ super-clock/
 │   ├── index.html          # Standalone HTML-first application shell & Help Center
 │   ├── styles.css          # 5 luxury themes, responsive layout, 3D flip & overlay styles
 │   ├── app.js              # Horology, timers, chimes, Open-Meteo, World Map & Night Sky engine
+│   ├── sounds/             # Bundled offline MP3 Grandfather Clock & alarm chimes
 │   └── icon.png            # 256×256 Chronograph app & favicon icon
 ├── electron/
-│   ├── main.js             # Cross-platform Electron shell (Windows & macOS: Always-on-Top, Keep Awake, Opacity, Sizes)
+│   ├── main.js             # Cross-platform Electron shell (Always-on-Top, Keep Awake, Micro Pill clipping, Startup & System Tray)
 │   └── preload.js          # Secure IPC contextBridge
 ├── build/
 │   ├── icon.ico            # Multi-resolution Windows .exe icon (16–256px)

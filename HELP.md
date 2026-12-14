@@ -47,7 +47,7 @@ Welcome to **SUPER CLOCK**, a precision horological clock, multi-timer, stopwatc
 
 ## 4. Appearance, Themes & Custom Photo Background (`S` for Settings)
 
-- **6 Synthesized Local Chimes (Cross-Platform macOS & Windows):** Choose **Winchester Grandfather Clock**, **Westminster (Big Ben) Grandfather**, **Zen Singing Bowl**, **Crystal Chime**, **Horological Bell**, or **Modern Pulse** in Settings (`S`). Enable **Hourly Chime**, **Quarter-Hour Chimes (`:15`, `:30`, `:45`)**, **Grandfather Hour Strikes (1–12 Bongs)**, **Quiet Hours (10 PM – 7 AM)**, and adjust **Chime Volume** with live **Test Quarter** and **Test Hour + Bong** buttons.
+- **8 Studio-Grade Local Chimes (Cross-Platform macOS & Windows):** Powered by bundled offline MP3 audio (zero runtime network calls). Choose **Warm Parlor Westminster (Soft)**, **Soft Cathedral Winchester (Mellow)**, **Winchester Grandfather (Bold)**, **Westminster Big Ben (Bold)**, **Zen Singing Bowl**, **Crystal Chime**, **Horological Bell**, or **Modern Pulse** in Settings (`S`). Enable **Hourly Chime**, **Quarter-Hour Chimes (`:15`, `:30`, `:45`)**, **Grandfather Hour Strikes (1–12 Bongs)**, **Quiet Hours (10 PM – 7 AM)**, and adjust **Chime Volume** with live **Test Quarter** and **Test Hour + Bong** buttons.
 - **5 Built-in Themes (`T` to cycle):** `Obsidian`, `Braun`, `Cyber HUD`, `Solaris VFD`, and `Arctic`.
 - **Custom Photo Background (100% Local):**
   - Open **Settings** (`S` or gear icon) → **Choose Photo…**, or **drag and drop any image file** (`.jpg`, `.png`, `.webp`, `.avif`) directly onto the Super Clock window.
@@ -56,14 +56,16 @@ Welcome to **SUPER CLOCK**, a precision horological clock, multi-timer, stopwatc
 
 ---
 
-## 5. Window & Desktop Overlay Controls
+## 5. Window, Startup & System Tray Controls
 
 | Control | Shortcut | Behavior |
 | --- | --- | --- |
 | **Always on Top** (Pin icon) | **`P`** | Locks Super Clock above all other applications (`screen-saver` z-order in the desktop app, plus all macOS Spaces). |
 | **Keep Awake** (Sun icon) | **`K`** | Prevents display sleep/screensaver (`powerSaveBlocker` in the desktop app, Screen Wake Lock API in browser). |
-| **Size Modes** (Layout icon) | **`M`** | Cycles between **Micro Pill** (`320×64` floating HUD bar), **Compact** (`390×480` widget), **Standard** (`1040×720`), and **Zen Fullscreen**. |
+| **Size Modes** (Layout icon) | **`M`** | Cycles between **Micro Pill** (clean capsule-clipped `336×76` floating HUD bar with active timer + live weather), **Compact** (`390×480` widget), **Standard** (`1040×720`), and **Zen Fullscreen**. |
 | **Overlay Opacity** | Settings slider | Smoothly fades window transparency from `100%` down to `35%`. |
+| **Run on Startup** | Settings → Desktop & Startup | Automatically launches Super Clock when you sign in to Windows or macOS (supports persistent Windows portable `.exe` paths). |
+| **Keep in System Tray** | Settings → Desktop & Startup | Shows a tray icon with left-click show/hide and a right-click menu (Size Modes, Always on Top, Keep Awake, Run on Startup, Quit). Closing or minimizing hides to the tray instead of quitting. |
 
 ---
 
