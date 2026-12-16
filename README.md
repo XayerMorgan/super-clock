@@ -77,7 +77,7 @@ SUPER CLOCK is engineered as a **multi-system desktop instrument** with platform
     <td align="center" colspan="2">
       <img src="docs/screenshot-grandfather.png" alt="Grandfather Clock — Westminster Big Ben & 5 Magical Heritage Dials" width="75%" /><br/>
       <strong>Grandfather Clock Heritage Face (<code>F</code> / <code>G</code>)</strong><br/>
-      <sub>6 English &amp; magical dials (Westminster Big Ben, Astronomer's Orrery, Tudor Manor, Fae Forest, Royal Porcelain, Cathedral) with live 60fps SVG filigree hands</sub>
+      <sub>7 heritage dials (Westminster Big Ben, Astronomer's Orrery, Tudor Manor, Fae Forest, Royal Porcelain, Cathedral &amp; Aztec Sun Stone) with live 60fps SVG filigree hands</sub>
     </td>
   </tr>
   <tr>
@@ -129,7 +129,7 @@ SUPER CLOCK is engineered as a **multi-system desktop instrument** with platform
 3. **Orbital Solar** — Concentric glowing hour, minute, and second arcs.
 4. **Editorial** — Architectural big-type display with ISO week number and seconds progress bar.
 5. **Word Matrix** — Illuminated 11×10 typographic word clock that scales proportionally to any window aspect ratio.
-6. **Grandfather (`G` to cycle 6 dials)** — Six museum-grade English & magical heritage dials (**Westminster Big Ben**, **Royal Astronomer's Orrery**, **Tudor Manor Brass**, **Enchanted Fae Forest**, **Royal Kensington Porcelain**, and **Gothic Cathedral Alchemy**) with live 60fps SVG filigree spade/lancet hands and adaptive light/dark contrast.
+6. **Grandfather (`G` to cycle 7 dials)** — Seven museum-grade heritage dials (**Westminster Big Ben**, **Royal Astronomer's Orrery**, **Tudor Manor Brass**, **Enchanted Fae Forest**, **Royal Kensington Porcelain**, **Gothic Cathedral Alchemy**, and **Aztec / Mayan Sun Stone**) with live 60fps SVG filigree spade/lancet hands and adaptive light/dark contrast.
 
 ### 5 Handcrafted Themes (`T` to cycle) + Custom Photo Backgrounds
 - Themes: **Obsidian**, **Braun**, **Cyber HUD**, **Solaris VFD**, and **Arctic**.
@@ -229,7 +229,7 @@ dist/mac-universal/Super Clock.app        # Unpacked macOS standalone app bundle
 | --- | --- |
 | `1` – `5` | Switch Mode (**Clock**, **Timers**, **Stopwatch**, **World**, **Sky**) |
 | `F` | Cycle Clock Face (Chronograph, Kinetic Flip, Orbital, Editorial, Word Matrix, Grandfather) |
-| `G` | Cycle **Grandfather Clock** Heritage Dial (6 English & magical dials) |
+| `G` | Cycle **Grandfather / Heritage** Dial (7 dials including Westminster Big Ben &amp; Aztec Sun Stone) |
 | `T` | Cycle Theme Palette |
 | `I` | Collapse / Expand Info Cards (Maximize Clock) |
 | `M` | Cycle Window Size (**Micro Pill** / **Compact** / **Standard** / **Zen**) |

@@ -966,10 +966,11 @@ body.is-electron .win-controls {
   fill: #b91c1c;
 }
 
-/* Dark dials (Astronomer, Fae Forest, Cathedral): luminous burnished gold filigree hands */
+/* Dark dials (Astronomer, Fae Forest, Cathedral, Aztec Sun): luminous burnished gold filigree hands */
 #face-grandfather[data-gf-dial="astronomer"] .gf-hand-primary,
 #face-grandfather[data-gf-dial="fae"] .gf-hand-primary,
-#face-grandfather[data-gf-dial="cathedral"] .gf-hand-primary {
+#face-grandfather[data-gf-dial="cathedral"] .gf-hand-primary,
+#face-grandfather[data-gf-dial="aztec"] .gf-hand-primary {
   fill: #f6dc93;
   stroke: #5c3d0c;
   stroke-width: 1.1;
@@ -985,6 +986,15 @@ body.is-electron .win-controls {
 #face-grandfather[data-gf-dial="fae"] .gf-hand-second-fill,
 #face-grandfather[data-gf-dial="cathedral"] .gf-hand-second-fill {
   fill: #fbbf24;
+}
+
+/* Aztec Sun Stone: turquoise sweeping second hand matching inlaid cabochons */
+#face-grandfather[data-gf-dial="aztec"] .gf-hand-second {
+  stroke: #2dd4bf;
+}
+
+#face-grandfather[data-gf-dial="aztec"] .gf-hand-second-fill {
+  fill: #2dd4bf;
 }
 
 .gf-dial-bar {

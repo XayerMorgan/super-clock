@@ -38,18 +38,29 @@
     bgBlur: 2,
     weatherLocation: { name: 'New York', lat: 40.7128, lon: -74.0060, auto: true },
     worldCities: [
+      { name: 'Austin, TX', tz: 'America/Chicago' },
       { name: 'New York', tz: 'America/New_York' },
       { name: 'London', tz: 'Europe/London' },
       { name: 'Tokyo', tz: 'Asia/Tokyo' },
       { name: 'Sydney', tz: 'Australia/Sydney' }
-    ]
+    ],
+    austinSeeded: true
   };
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return structuredClone(DEFAULT_STATE);
-      return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      const parsed = JSON.parse(raw);
+      const merged = { ...structuredClone(DEFAULT_STATE), ...parsed };
+      if (!parsed.austinSeeded && Array.isArray(merged.worldCities)) {
+        const hasAustin = merged.worldCities.some((c) => /^austin\b/i.test(c.name || ''));
+        if (!hasAustin) {
+          merged.worldCities.unshift({ name: 'Austin, TX', tz: 'America/Chicago' });
+        }
+        merged.austinSeeded = true;
+      }
+      return merged;
     } catch {
       return structuredClone(DEFAULT_STATE);
     }
@@ -71,7 +82,7 @@
     { name: 'San Francisco', tz: 'America/Los_Angeles', lat: 37.77, lon: -122.42 },
     { name: 'Denver', tz: 'America/Denver', lat: 39.74, lon: -104.99 },
     { name: 'Chicago', tz: 'America/Chicago', lat: 41.88, lon: -87.63 },
-    { name: 'Austin', tz: 'America/Chicago', lat: 30.27, lon: -97.74 },
+    { name: 'Austin, TX', tz: 'America/Chicago', lat: 30.27, lon: -97.74 },
     { name: 'Mexico City', tz: 'America/Mexico_City', lat: 19.43, lon: -99.13 },
     { name: 'New York', tz: 'America/New_York', lat: 40.71, lon: -74.01 },
     { name: 'Toronto', tz: 'America/Toronto', lat: 43.65, lon: -79.38 },
@@ -2070,7 +2081,8 @@
     tudor: { name: 'Tudor Manor Brass', img: 'dials/tudor.jpg' },
     fae: { name: 'Enchanted Fae Forest', img: 'dials/fae.jpg' },
     porcelain: { name: 'Royal Kensington Porcelain', img: 'dials/porcelain.jpg' },
-    cathedral: { name: 'Gothic Cathedral Alchemy', img: 'dials/cathedral.jpg' }
+    cathedral: { name: 'Gothic Cathedral Alchemy', img: 'dials/cathedral.jpg' },
+    aztec: { name: 'Aztec / Mayan Sun Stone', img: 'dials/aztec.jpg' }
   };
 
   function applyGrandfatherDial(dialKey) {

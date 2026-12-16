@@ -55,7 +55,7 @@ Welcome to **SUPER CLOCK**, a precision horological clock, multi-timer, stopwatc
 3. **Orbital Solar** — Concentric glowing arcs for hours, minutes, and seconds.
 4. **Editorial** — High-contrast architectural typography with date, ISO week number, and live seconds progress bar.
 5. **Word Matrix** — Illuminated 11×10 typographic word clock.
-6. **Grandfather (`G` to cycle 6 dials)** — Six English & magical heritage dials (**Westminster Big Ben**, **Royal Astronomer's Orrery**, **Tudor Manor Brass**, **Enchanted Fae Forest**, **Royal Kensington Porcelain**, and **Gothic Cathedral Alchemy**) with live 60fps SVG filigree hands.
+6. **Grandfather (`G` to cycle 7 dials)** — Seven museum-grade heritage dials (**Westminster Big Ben**, **Royal Astronomer's Orrery**, **Tudor Manor Brass**, **Enchanted Fae Forest**, **Royal Kensington Porcelain**, **Gothic Cathedral Alchemy**, and **Aztec / Mayan Sun Stone**) with live 60fps SVG filigree hands.
 
 ---
 
