@@ -587,9 +587,13 @@ body.is-electron .win-controls {
 }
 
 /* --- Face 1: Chronograph SVG --- */
+#face-chrono {
+  container-type: size;
+}
+
 .chrono-svg {
-  width: min(100%, 420px, 56vh);
-  height: min(100%, 420px, 56vh);
+  width: min(94cqw, 94cqh, 900px);
+  height: min(94cqw, 94cqh, 900px);
   filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.45));
 }
 
@@ -745,10 +749,14 @@ body.is-electron .win-controls {
 }
 
 /* --- Face 3: Orbital Solar --- */
+#face-orbital {
+  container-type: size;
+}
+
 .orbital-wrap {
   position: relative;
-  width: min(100%, 400px, 54vh);
-  height: min(100%, 400px, 54vh);
+  width: min(94cqw, 94cqh, 880px);
+  height: min(94cqw, 94cqh, 880px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -887,14 +895,14 @@ body.is-electron .win-controls {
   align-items: center;
   justify-items: center;
   /* Widen proportionally in landscape stages (e.g. Standard + Info Dock), stay balanced in Compact/Collapsed/Zen */
-  width: min(92cqw, 165cqh, 740px);
-  height: min(92cqh, 88cqw, 500px);
+  width: min(92cqw, 165cqh, 1120px);
+  height: min(92cqh, 88cqw, 780px);
   max-width: 100%;
   max-height: 100%;
   box-sizing: border-box;
-  column-gap: clamp(4px, 2cqw, 22px);
-  row-gap: clamp(1px, 1.2cqh, 10px);
-  padding: clamp(10px, 3.4cqh, 24px) clamp(14px, 3.8cqw, 36px);
+  column-gap: clamp(4px, 2cqw, 28px);
+  row-gap: clamp(1px, 1.2cqh, 14px);
+  padding: clamp(10px, 3.4cqh, 32px) clamp(14px, 3.8cqw, 44px);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -904,7 +912,7 @@ body.is-electron .win-controls {
 
 .wm-cell {
   font-family: var(--font-mono);
-  font-size: clamp(10px, min(5.4cqh, 3.6cqw), 25px);
+  font-size: clamp(10px, min(5.4cqh, 3.6cqw), 38px);
   line-height: 1;
   font-weight: 600;
   text-align: center;
@@ -938,8 +946,8 @@ body.is-electron .win-controls {
 }
 
 .grandfather-svg {
-  width: min(92cqw, calc(100cqh - 38px), 440px);
-  height: min(92cqw, calc(100cqh - 38px), 440px);
+  width: min(92cqw, calc(100cqh - 44px), 940px);
+  height: min(92cqw, calc(100cqh - 44px), 940px);
   flex-shrink: 0;
   filter: drop-shadow(0 20px 44px rgba(0, 0, 0, 0.55));
   transition: filter var(--transition-med);
@@ -1114,13 +1122,13 @@ html[data-dock-collapsed="true"] .dock-chevron {
 
 html[data-dock-collapsed="true"] .chrono-svg,
 html[data-dock-collapsed="true"] .orbital-wrap {
-  width: min(92vw, 68vh, 560px);
-  height: min(92vw, 68vh, 560px);
+  width: min(94cqw, 94cqh, 960px);
+  height: min(94cqw, 94cqh, 960px);
 }
 
 html[data-dock-collapsed="true"] .grandfather-svg {
-  width: min(92cqw, calc(100cqh - 42px), 560px);
-  height: min(92cqw, calc(100cqh - 42px), 560px);
+  width: min(92cqw, calc(100cqh - 48px), 1020px);
+  height: min(92cqw, calc(100cqh - 48px), 1020px);
 }
 
 .telemetry-dock {
@@ -2291,13 +2299,13 @@ html[data-size="zen"] .clock-layout:hover .gf-dial-bar {
 
 html[data-size="zen"] .chrono-svg,
 html[data-size="zen"] .orbital-wrap {
-  width: min(76vh, 620px);
-  height: min(76vh, 620px);
+  width: min(94cqw, 94cqh, 1020px);
+  height: min(94cqw, 94cqh, 1020px);
 }
 
 html[data-size="zen"] .grandfather-svg {
-  width: min(92cqw, calc(100cqh - 46px), 660px);
-  height: min(92cqw, calc(100cqh - 46px), 660px);
+  width: min(92cqw, calc(100cqh - 50px), 1060px);
+  height: min(92cqw, calc(100cqh - 50px), 1060px);
 }
 
 /* ==================== IN-APP HELP CENTER MODAL ==================== */
