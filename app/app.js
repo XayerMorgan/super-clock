@@ -14,6 +14,7 @@
   const DEFAULT_STATE = {
     theme: 'obsidian',
     face: 'chrono',
+    grandfatherDial: 'westminster',
     mode: 'clock',
     size: 'standard', // micro | compact | standard | zen
     opacity: 100,
@@ -148,6 +149,14 @@
     dayProgressArc: $('dayProgressArc'),
     subdialPct: $('subdialPct'),
     dialCaliber: $('dialCaliber'),
+
+    // Grandfather Clock
+    faceGrandfather: $('face-grandfather'),
+    gfDialImg: $('gfDialImg'),
+    gfHandHour: $('gfHandHour'),
+    gfHandMinute: $('gfHandMinute'),
+    gfHandSecond: $('gfHandSecond'),
+    gfDialBtns: document.querySelectorAll('#gfDialSwitcher .gf-dial-btn'),
 
     // Flip
     flipCards: {
@@ -1765,6 +1774,14 @@
       els.handSecond.style.display = state.showSeconds ? '' : 'none';
     }
 
+    // 1b. Grandfather Clock Analog
+    if (state.face === 'grandfather' && state.mode === 'clock' && els.gfHandHour) {
+      els.gfHandSecond.setAttribute('transform', `rotate(${smoothSec * 6} 210 210)`);
+      els.gfHandMinute.setAttribute('transform', `rotate(${smoothMin * 6} 210 210)`);
+      els.gfHandHour.setAttribute('transform', `rotate(${smoothHr * 30} 210 210)`);
+      els.gfHandSecond.style.display = state.showSeconds ? '' : 'none';
+    }
+
     // 2. Orbital Solar
     if (state.face === 'orbital' && state.mode === 'clock') {
       els.orbSecArc.style.strokeDashoffset = String(1143.54 * (1 - smoothSec / 60));
@@ -2047,6 +2064,25 @@
     saveState();
   }
 
+  const GRANDFATHER_DIALS = {
+    westminster: { name: 'Westminster (Big Ben)', img: 'dials/westminster.jpg' },
+    astronomer: { name: "Royal Astronomer's Orrery", img: 'dials/astronomer.jpg' },
+    tudor: { name: 'Tudor Manor Brass', img: 'dials/tudor.jpg' },
+    fae: { name: 'Enchanted Fae Forest', img: 'dials/fae.jpg' },
+    porcelain: { name: 'Royal Kensington Porcelain', img: 'dials/porcelain.jpg' },
+    cathedral: { name: 'Gothic Cathedral Alchemy', img: 'dials/cathedral.jpg' }
+  };
+
+  function applyGrandfatherDial(dialKey) {
+    const key = GRANDFATHER_DIALS[dialKey] ? dialKey : 'westminster';
+    state.grandfatherDial = key;
+    const dial = GRANDFATHER_DIALS[key];
+    if (els.faceGrandfather) els.faceGrandfather.dataset.gfDial = key;
+    if (els.gfDialImg) els.gfDialImg.setAttribute('href', dial.img);
+    els.gfDialBtns.forEach((b) => b.classList.toggle('active', b.dataset.gfDial === key));
+    saveState();
+  }
+
   function applyFace(face) {
     state.face = face;
     els.faceChips.forEach((c) => c.classList.toggle('active', c.dataset.face === face));
@@ -2070,6 +2106,9 @@
 
     // Face switcher
     els.faceChips.forEach((c) => c.addEventListener('click', () => applyFace(c.dataset.face)));
+    els.gfDialBtns.forEach((b) => b.addEventListener('click', () => {
+      applyGrandfatherDial(b.dataset.gfDial);
+    }));
 
     // Collapsible Telemetry Info Dock
     els.btnDockToggle?.addEventListener('click', () => {
@@ -2453,8 +2492,19 @@
       else if (k === '4') applyMode('world');
       else if (k === '5') applyMode('sky');
       else if (k === 'f') {
-        const faces = ['chrono', 'flip', 'orbital', 'editorial', 'word'];
+        const faces = ['chrono', 'flip', 'orbital', 'editorial', 'word', 'grandfather'];
         applyFace(faces[(faces.indexOf(state.face) + 1) % faces.length]);
+      } else if (k === 'g') {
+        const dials = Object.keys(GRANDFATHER_DIALS);
+        if (state.face !== 'grandfather') {
+          applyMode('clock');
+          applyFace('grandfather');
+          showToast(`Grandfather: ${GRANDFATHER_DIALS[state.grandfatherDial]?.name || 'Westminster'}`);
+        } else {
+          const next = dials[(dials.indexOf(state.grandfatherDial) + 1) % dials.length];
+          applyGrandfatherDial(next);
+          showToast(`Grandfather: ${GRANDFATHER_DIALS[next].name}`);
+        }
       } else if (k === 't') {
         const themes = ['obsidian', 'braun', 'cyber', 'solaris', 'arctic'];
         const next = themes[(themes.indexOf(state.theme) + 1) % themes.length];
@@ -2511,6 +2561,7 @@
     applyPhotoBackground();
     renderWeather();
     applyDockCollapsed(state.dockCollapsed);
+    applyGrandfatherDial(state.grandfatherDial);
     applyFace(state.face);
     applyMode(state.mode);
     applySize(state.size);

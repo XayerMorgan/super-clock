@@ -920,6 +920,121 @@ body.is-electron .win-controls {
   text-shadow: 0 0 14px var(--accent);
 }
 
+/* --- Face 6: Grandfather Clock (6 English & Magical Heritage Dials) --- */
+#face-grandfather {
+  container-type: size;
+  overflow: hidden;
+}
+
+.grandfather-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1.8cqh, 12px);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.grandfather-svg {
+  width: min(92cqw, calc(100cqh - 38px), 440px);
+  height: min(92cqw, calc(100cqh - 38px), 440px);
+  flex-shrink: 0;
+  filter: drop-shadow(0 20px 44px rgba(0, 0, 0, 0.55));
+  transition: filter var(--transition-med);
+}
+
+/* Light dials (Westminster, Tudor, Porcelain): blackened gothic iron hands with subtle gold edge */
+#face-grandfather[data-gf-dial="westminster"] .gf-hand-primary,
+#face-grandfather[data-gf-dial="tudor"] .gf-hand-primary,
+#face-grandfather[data-gf-dial="porcelain"] .gf-hand-primary {
+  fill: #141722;
+  stroke: #d8b25c;
+  stroke-width: 1;
+}
+
+#face-grandfather[data-gf-dial="westminster"] .gf-hand-second,
+#face-grandfather[data-gf-dial="tudor"] .gf-hand-second,
+#face-grandfather[data-gf-dial="porcelain"] .gf-hand-second {
+  stroke: #b91c1c;
+}
+
+#face-grandfather[data-gf-dial="westminster"] .gf-hand-second-fill,
+#face-grandfather[data-gf-dial="tudor"] .gf-hand-second-fill,
+#face-grandfather[data-gf-dial="porcelain"] .gf-hand-second-fill {
+  fill: #b91c1c;
+}
+
+/* Dark dials (Astronomer, Fae Forest, Cathedral): luminous burnished gold filigree hands */
+#face-grandfather[data-gf-dial="astronomer"] .gf-hand-primary,
+#face-grandfather[data-gf-dial="fae"] .gf-hand-primary,
+#face-grandfather[data-gf-dial="cathedral"] .gf-hand-primary {
+  fill: #f6dc93;
+  stroke: #5c3d0c;
+  stroke-width: 1.1;
+}
+
+#face-grandfather[data-gf-dial="astronomer"] .gf-hand-second,
+#face-grandfather[data-gf-dial="fae"] .gf-hand-second,
+#face-grandfather[data-gf-dial="cathedral"] .gf-hand-second {
+  stroke: #fbbf24;
+}
+
+#face-grandfather[data-gf-dial="astronomer"] .gf-hand-second-fill,
+#face-grandfather[data-gf-dial="fae"] .gf-hand-second-fill,
+#face-grandfather[data-gf-dial="cathedral"] .gf-hand-second-fill {
+  fill: #fbbf24;
+}
+
+.gf-dial-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+.gf-dial-btn {
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.gf-dial-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.gf-dial-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@container (max-width: 460px) {
+  .grandfather-svg {
+    width: min(88cqw, calc(100cqh - 62px), 320px);
+    height: min(88cqw, calc(100cqh - 62px), 320px);
+  }
+  .gf-dial-bar {
+    gap: 4px;
+  }
+  .gf-dial-btn {
+    padding: 2px 7px;
+    font-size: 10px;
+  }
+}
+
 /* ==================== TELEMETRY DOCK ==================== */
 .telemetry-wrap {
   width: 100%;
@@ -991,6 +1106,11 @@ html[data-dock-collapsed="true"] .chrono-svg,
 html[data-dock-collapsed="true"] .orbital-wrap {
   width: min(92vw, 68vh, 560px);
   height: min(92vw, 68vh, 560px);
+}
+
+html[data-dock-collapsed="true"] .grandfather-svg {
+  width: min(92cqw, calc(100cqh - 42px), 560px);
+  height: min(92cqw, calc(100cqh - 42px), 560px);
 }
 
 .telemetry-dock {
@@ -2148,12 +2268,14 @@ html[data-size="zen"] .topbar:hover {
   opacity: 1;
 }
 
-html[data-size="zen"] .face-switcher {
+html[data-size="zen"] .face-switcher,
+html[data-size="zen"] .gf-dial-bar {
   opacity: 0;
   transition: opacity var(--transition-med);
 }
 
-html[data-size="zen"] .clock-layout:hover .face-switcher {
+html[data-size="zen"] .clock-layout:hover .face-switcher,
+html[data-size="zen"] .clock-layout:hover .gf-dial-bar {
   opacity: 1;
 }
 
@@ -2161,6 +2283,11 @@ html[data-size="zen"] .chrono-svg,
 html[data-size="zen"] .orbital-wrap {
   width: min(76vh, 620px);
   height: min(76vh, 620px);
+}
+
+html[data-size="zen"] .grandfather-svg {
+  width: min(92cqw, calc(100cqh - 46px), 660px);
+  height: min(92cqw, calc(100cqh - 46px), 660px);
 }
 
 /* ==================== IN-APP HELP CENTER MODAL ==================== */

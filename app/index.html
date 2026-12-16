@@ -122,6 +122,7 @@
             <button class="chip" data-face="orbital">Orbital Solar</button>
             <button class="chip" data-face="editorial">Editorial</button>
             <button class="chip" data-face="word">Word Matrix</button>
+            <button class="chip" data-face="grandfather">Grandfather</button>
           </div>
 
           <!-- Center Horological Display -->
@@ -274,6 +275,63 @@
             <!-- Face 5: Word Matrix -->
             <div class="clock-face" id="face-word">
               <div class="word-matrix" id="wordMatrix" aria-label="Word Clock"></div>
+            </div>
+
+            <!-- Face 6: Grandfather Clock (6 English & Magical Dials + Live SVG Filigree Hands) -->
+            <div class="clock-face" id="face-grandfather" data-gf-dial="westminster">
+              <div class="grandfather-wrap">
+                <svg class="grandfather-svg" id="grandfatherSvg" viewBox="0 0 420 420" role="img" aria-label="Grandfather Clock">
+                  <defs>
+                    <clipPath id="gfDialClip">
+                      <circle cx="210" cy="210" r="196" />
+                    </clipPath>
+                    <filter id="gfHandShadow" x="-25%" y="-25%" width="150%" height="150%">
+                      <feDropShadow dx="0" dy="3" stdDeviation="2.6" flood-color="#000000" flood-opacity="0.58" />
+                    </filter>
+                    <radialGradient id="gfPivotGrad" cx="35%" cy="35%" r="65%">
+                      <stop offset="0%" stop-color="#fff1c2" />
+                      <stop offset="55%" stop-color="#c99738" />
+                      <stop offset="100%" stop-color="#5c3d0e" />
+                    </radialGradient>
+                  </defs>
+
+                  <!-- High-res orthographic dial artwork -->
+                  <image id="gfDialImg" href="dials/westminster.jpg" x="-4" y="-4" width="428" height="428" preserveAspectRatio="xMidYMid slice" clip-path="url(#gfDialClip)" />
+                  <circle cx="210" cy="210" r="196" fill="none" stroke="rgba(212, 175, 55, 0.45)" stroke-width="2" />
+
+                  <!-- Ornate English Spade / Cathedral Hour Hand -->
+                  <g id="gfHandHour" filter="url(#gfHandShadow)">
+                    <path class="gf-hand-primary" d="M210 236 L205.5 210 L207 156 C201 149 199 138 205 130 L210 110 L215 130 C221 138 219 149 213 156 L214.5 210 Z M210 124 L206.5 138 L210 148 L213.5 138 Z" fill-rule="evenodd" />
+                    <circle cx="210" cy="236" r="5" class="gf-hand-primary" />
+                  </g>
+
+                  <!-- Ornate English Gothic Lancet Minute Hand -->
+                  <g id="gfHandMinute" filter="url(#gfHandShadow)">
+                    <path class="gf-hand-primary" d="M210 242 L206.5 210 L207.8 112 C203.5 107 203.5 98 208 92 L210 56 L212 92 C216.5 98 216.5 107 212.2 112 L213.5 210 Z M210 95 L207.5 103 L210 110 L212.5 103 Z" fill-rule="evenodd" />
+                    <circle cx="210" cy="242" r="3.6" class="gf-hand-primary" />
+                  </g>
+
+                  <!-- Sweeping Filigree Second Hand -->
+                  <g id="gfHandSecond" filter="url(#gfHandShadow)">
+                    <line x1="210" y1="252" x2="210" y2="48" class="gf-hand-second" stroke-width="1.9" stroke-linecap="round" />
+                    <circle cx="210" cy="246" r="5.5" fill="none" class="gf-hand-second" stroke-width="2" />
+                    <circle cx="210" cy="48" r="2.2" class="gf-hand-second-fill" />
+                  </g>
+
+                  <!-- Central Turned Brass Pivot Boss -->
+                  <circle cx="210" cy="210" r="9.5" fill="url(#gfPivotGrad)" stroke="#3d2807" stroke-width="1.2" />
+                  <circle cx="210" cy="210" r="3.4" fill="#3d2807" />
+                </svg>
+
+                <div class="gf-dial-bar" id="gfDialSwitcher" role="group" aria-label="Grandfather Clock Dial Style">
+                  <button class="gf-dial-btn active" data-gf-dial="westminster" title="Westminster (Big Ben)">Westminster</button>
+                  <button class="gf-dial-btn" data-gf-dial="astronomer" title="Royal Astronomer's Orrery">Astronomer</button>
+                  <button class="gf-dial-btn" data-gf-dial="tudor" title="Tudor Manor Brass">Tudor Manor</button>
+                  <button class="gf-dial-btn" data-gf-dial="fae" title="Enchanted Fae Forest">Fae Forest</button>
+                  <button class="gf-dial-btn" data-gf-dial="porcelain" title="Royal Kensington Porcelain">Porcelain</button>
+                  <button class="gf-dial-btn" data-gf-dial="cathedral" title="Gothic Cathedral Alchemy">Cathedral</button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -794,8 +852,8 @@
           <!-- Tab 1: Quick Start -->
           <div class="help-section active" data-help-section="quickstart">
             <div class="help-card">
-              <h3>5 Precision Clock Faces</h3>
-              <p>Switch faces anytime from the chips above the clock or press <kbd>F</kbd>: <strong>Chronograph</strong> (60fps Hi-Beat sweep or 1Hz quartz), <strong>Kinetic Flip</strong>, <strong>Orbital Solar</strong>, <strong>Editorial</strong>, and <strong>Word Matrix</strong>.</p>
+              <h3>6 Precision Clock Faces</h3>
+              <p>Switch faces anytime from the chips above the clock or press <kbd>F</kbd>: <strong>Chronograph</strong> (60fps Hi-Beat sweep or 1Hz quartz), <strong>Kinetic Flip</strong>, <strong>Orbital Solar</strong>, <strong>Editorial</strong>, <strong>Word Matrix</strong>, and <strong>Grandfather</strong> (6 English &amp; magical heritage dials—cycle with <kbd>G</kbd>).</p>
             </div>
             <div class="help-card">
               <h3>Maximize Clock Space (Collapsible Info Dock)</h3>
@@ -856,6 +914,7 @@
             <div class="help-shortcut-table">
               <div><kbd>1</kbd> – <kbd>5</kbd></div><div>Switch Mode (Clock, Timers, Stopwatch, World, Sky)</div>
               <div><kbd>F</kbd></div><div>Cycle Clock Face</div>
+              <div><kbd>G</kbd></div><div>Cycle Grandfather Clock Dial (Westminster, Astronomer, Tudor, Fae, Porcelain, Cathedral)</div>
               <div><kbd>T</kbd></div><div>Cycle Theme Palette (Obsidian, Braun, Cyber, Solaris, Arctic)</div>
               <div><kbd>I</kbd></div><div>Collapse / Expand Info Cards (Maximize Clock)</div>
               <div><kbd>M</kbd></div><div>Cycle Window Size (Micro Pill / Compact / Standard / Zen)</div>

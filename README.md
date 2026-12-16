@@ -70,7 +70,14 @@ SUPER CLOCK is engineered as a **multi-system desktop instrument** with platform
     <td align="center" width="50%">
       <img src="docs/screenshot-braun-flip.png" alt="Braun Theme — Kinetic Flip Clock" /><br/>
       <strong>Braun Theme &amp; Kinetic Flip Face (<code>T</code> / <code>F</code>)</strong><br/>
-      <sub>5 luxury themes + 5 precision clock faces</sub>
+      <sub>5 luxury themes + 6 precision clock faces</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <img src="docs/screenshot-grandfather.png" alt="Grandfather Clock — Westminster Big Ben & 5 Magical Heritage Dials" width="75%" /><br/>
+      <strong>Grandfather Clock Heritage Face (<code>F</code> / <code>G</code>)</strong><br/>
+      <sub>6 English &amp; magical dials (Westminster Big Ben, Astronomer's Orrery, Tudor Manor, Fae Forest, Royal Porcelain, Cathedral) with live 60fps SVG filigree hands</sub>
     </td>
   </tr>
   <tr>
@@ -116,12 +123,13 @@ SUPER CLOCK is engineered as a **multi-system desktop instrument** with platform
 
 ## Feature Highlights
 
-### 5 Precision Clock Faces (`F` to cycle)
+### 6 Precision Clock Faces (`F` to cycle)
 1. **Chronograph** — Swiss-inspired SVG dial with 60fps Hi-Beat sweep (or 1Hz quartz toggle), luminous indices, date aperture, and a live **Day-Progress** subdial.
 2. **Kinetic Flip** — Mechanical split-flap flip cards with animated digit flips.
 3. **Orbital Solar** — Concentric glowing hour, minute, and second arcs.
 4. **Editorial** — Architectural big-type display with ISO week number and seconds progress bar.
-5. **Word Matrix** — Illuminated 11×10 typographic word clock.
+5. **Word Matrix** — Illuminated 11×10 typographic word clock that scales proportionally to any window aspect ratio.
+6. **Grandfather (`G` to cycle 6 dials)** — Six museum-grade English & magical heritage dials (**Westminster Big Ben**, **Royal Astronomer's Orrery**, **Tudor Manor Brass**, **Enchanted Fae Forest**, **Royal Kensington Porcelain**, and **Gothic Cathedral Alchemy**) with live 60fps SVG filigree spade/lancet hands and adaptive light/dark contrast.
 
 ### 5 Handcrafted Themes (`T` to cycle) + Custom Photo Backgrounds
 - Themes: **Obsidian**, **Braun**, **Cyber HUD**, **Solaris VFD**, and **Arctic**.
@@ -220,7 +228,8 @@ dist/mac-universal/Super Clock.app        # Unpacked macOS standalone app bundle
 | Key | Action |
 | --- | --- |
 | `1` – `5` | Switch Mode (**Clock**, **Timers**, **Stopwatch**, **World**, **Sky**) |
-| `F` | Cycle Clock Face |
+| `F` | Cycle Clock Face (Chronograph, Kinetic Flip, Orbital, Editorial, Word Matrix, Grandfather) |
+| `G` | Cycle **Grandfather Clock** Heritage Dial (6 English & magical dials) |
 | `T` | Cycle Theme Palette |
 | `I` | Collapse / Expand Info Cards (Maximize Clock) |
 | `M` | Cycle Window Size (**Micro Pill** / **Compact** / **Standard** / **Zen**) |

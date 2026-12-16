@@ -55,6 +55,7 @@ Welcome to **SUPER CLOCK**, a precision horological clock, multi-timer, stopwatc
 3. **Orbital Solar** — Concentric glowing arcs for hours, minutes, and seconds.
 4. **Editorial** — High-contrast architectural typography with date, ISO week number, and live seconds progress bar.
 5. **Word Matrix** — Illuminated 11×10 typographic word clock.
+6. **Grandfather (`G` to cycle 6 dials)** — Six English & magical heritage dials (**Westminster Big Ben**, **Royal Astronomer's Orrery**, **Tudor Manor Brass**, **Enchanted Fae Forest**, **Royal Kensington Porcelain**, and **Gothic Cathedral Alchemy**) with live 60fps SVG filigree hands.
 
 ---
 
@@ -107,6 +108,7 @@ Configure in **Settings (`S`)**:
 | --- | --- |
 | `1` – `5` | Switch between Clock, Timers, Stopwatch, World, and Sky |
 | `F` | Cycle Clock Face |
+| `G` | Cycle Grandfather Clock Heritage Dial |
 | `T` | Cycle Theme Palette |
 | `M` | Cycle Window Size Mode (`Micro` → `Compact` → `Standard` → `Zen`) |
 | `I` | Collapse / Expand the bottom Telemetry Info Cards to maximize clock size |
