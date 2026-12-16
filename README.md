@@ -146,12 +146,13 @@ SUPER CLOCK is engineered as a **multi-system desktop instrument** with platform
 
 ## Installation & Setup
 
-### Option 1: Windows Portable `.exe` (10 Seconds)
+### Option 1: Windows Installer or Portable `.exe` (10 Seconds)
 1. Go to the **[Releases](https://github.com/XayerMorgan/super-clock/releases)** page.
-2. Download **`SuperClock-Windows-Portable.exe`**.
-3. Double-click to run — no installer or admin permissions needed.
+2. Choose either:
+   - **`SuperClock-Windows-Setup.exe`** — Guided Windows installer with Start Menu & Desktop shortcuts, custom install folder, and clean Windows uninstaller (no admin required), **or**
+   - **`SuperClock-Windows-Portable.exe`** — Single standalone portable executable (double-click to run anywhere).
    > *Note:* Because this is an open-source, unsigned executable, Windows SmartScreen may prompt on first run. Click **More info → Run anyway** (or build from source below).
-4. *(Optional)* Open **Settings (`S`) → Desktop & Startup** to enable **Run on Startup** and **Keep in System Tray**.
+3. *(Optional)* Open **Settings (`S`) → Desktop & Startup** to enable **Run on Startup** and **Keep in System Tray**.
 
 ### Option 2: macOS Universal App (`.dmg` / `.zip` — Apple Silicon & Intel)
 1. Go to the **[Releases](https://github.com/XayerMorgan/super-clock/releases)** page (or download the latest macOS artifact from **[GitHub Actions](https://github.com/XayerMorgan/super-clock/actions/workflows/build.yml)**).
@@ -191,8 +192,11 @@ npm install
 # 3. Run the desktop app in development mode (Windows or macOS)
 npm start
 
-# 4a. Build standalone portable Windows .exe (run on Windows)
+# 4a. Build Windows Installer + Portable .exe (run on Windows)
 npm run build:win
+# Or build individually:
+# npm run build:win:installer   -> dist/SuperClock-Windows-Setup.exe
+# npm run build:win:portable    -> dist/SuperClock-Windows-Portable.exe
 
 # 4b. Build standalone Universal macOS .app / .dmg / .zip (run on macOS)
 npm run build:mac
@@ -200,6 +204,7 @@ npm run build:mac
 
 Compiled executables are created in `dist/`:
 ```text
+dist/SuperClock-Windows-Setup.exe         # Windows guided NSIS installer (x64)
 dist/SuperClock-Windows-Portable.exe      # Windows standalone portable .exe (x64)
 dist/SuperClock-macOS-universal.dmg       # macOS Universal disk image (arm64 + x64)
 dist/SuperClock-macOS-universal.zip       # macOS Universal archive (arm64 + x64)
@@ -246,8 +251,7 @@ super-clock/
 │   └── preload.js          # Secure IPC contextBridge
 ├── build/
 │   ├── icon.ico            # Multi-resolution Windows .exe icon (16–256px)
-│   ├── icon.icns           # Multi-resolution macOS .app icon bundle
-│   └── icon.png            # High-res icon source
+│   └── icon.icns           # Multi-resolution macOS .app icon bundle
 ├── docs/                   # High-resolution README screenshots
 ├── HELP.md                 # Complete Windows, macOS & Web User Manual
 ├── FAQ.md                  # Frequently Asked Questions

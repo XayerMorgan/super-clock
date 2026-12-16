@@ -8,8 +8,8 @@ Welcome to **SUPER CLOCK**, a precision horological clock, multi-timer, stopwatc
 
 ## 1. Quick Start & Platform Setup
 
-### Windows Desktop App (`SuperClock-Windows-Portable.exe`)
-1. Download **`SuperClock-Windows-Portable.exe`** from [GitHub Releases](https://github.com/XayerMorgan/super-clock/releases) (or build locally with `npm run build:win`).
+### Windows Desktop App (`SuperClock-Windows-Setup.exe` / `SuperClock-Windows-Portable.exe`)
+1. Download **`SuperClock-Windows-Setup.exe`** (guided installer with Start Menu & Desktop shortcuts + uninstaller) or **`SuperClock-Windows-Portable.exe`** (standalone portable app) from [GitHub Releases](https://github.com/XayerMorgan/super-clock/releases), or build locally with `npm run build:win`.
 2. Double-click to launch — it is a single standalone executable with zero installer or admin permissions required.
    - *First Launch (SmartScreen):* Because SUPER CLOCK is an unsigned open-source app, Windows SmartScreen may prompt once. Click **More info → Run anyway**.
 3. **Moving & Resizing:** Drag the top-left **SUPER CLOCK** title area (or anywhere on the bar in **Micro Pill** mode) to move the window. Drag the bottom-right resize grip to resize freely, or press **`M`** to snap between the 4 built-in size modes.

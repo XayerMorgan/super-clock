@@ -20,7 +20,9 @@ jobs:
           - os: windows-latest
             script: build:win
             artifact_name: super-clock-windows
-            files: dist/SuperClock-Windows-Portable.exe
+            files: |
+              dist/SuperClock-Windows-Setup.exe
+              dist/SuperClock-Windows-Portable.exe
           - os: macos-latest
             script: build:mac
             artifact_name: super-clock-macos-universal
