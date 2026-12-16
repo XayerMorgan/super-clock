@@ -7,7 +7,7 @@ Everything you need to know about installing, using, customizing, and building *
 ## General & Installation
 
 ### How do I run SUPER CLOCK on Windows?
-Download **`SuperClock-Windows-Portable.exe`** from the [GitHub Releases](https://github.com/XayerMorgan/super-clock/releases) page and double-click it. It is a single portable executable—no installer, no admin rights, and no registry clutter required.
+Download either **`SuperClock-Windows-Setup.exe`** (guided installer with Start Menu & Desktop shortcuts and clean uninstaller, no admin required) or **`SuperClock-Windows-Portable.exe`** (single standalone portable executable) from the [GitHub Releases](https://github.com/XayerMorgan/super-clock/releases) page and double-click it.
 
 ### Why does Windows SmartScreen show a warning on first launch?
 SUPER CLOCK is a free, open-source MIT project without a paid EV code-signing certificate. On first run, Windows Defender SmartScreen may display *"Windows protected your PC"*. Click **More info → Run anyway**, or inspect the full source code in this repository and build the `.exe` yourself with `npm run build:win`.
@@ -101,7 +101,7 @@ Both run **100% locally** using astronomical formulas:
 **No.** Zero tracking, zero accounts, zero API keys. All preferences, timers, cities, and custom background photos are stored locally in `localStorage`. Weather, cloud cover, US AQI, UV index, and 6-type pollen data are queried directly from [Open-Meteo](https://open-meteo.com/).
 
 ### Does SUPER CLOCK work completely offline?
-Yes. All 5 clock faces, timers, 8 bundled MP3 chimes, stopwatch, world timezones, World Map solar terminator, Lunar Cycles, Seasons, and the Night Sky star dome run **100% offline** on Windows, macOS, and Web. Only live weather, cloud cover, and pollen/AQI require internet access.
+Yes. All 6 clock faces (including all 7 Grandfather / Heritage dials), timers, 8 bundled MP3 chimes, stopwatch, world timezones, World Map solar terminator, Lunar Cycles, Seasons, and the Night Sky star dome run **100% offline** on Windows, macOS, and Web. Only live weather, cloud cover, and pollen/AQI require internet access.
 
 ### How do I reset all settings back to defaults?
 Press **`?`** (or click the Help icon) → **Privacy & FAQ** tab → click **Reset All Preferences**.

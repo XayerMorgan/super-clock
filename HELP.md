@@ -43,7 +43,7 @@ Welcome to **SUPER CLOCK**, a precision horological clock, multi-timer, stopwatc
 | **`1`** | **Clock** | Displays your chosen clock face plus the collapsible 6-card telemetry dock (Weather, Today, Solar Sunrise/Sunset, Lunar Cycle, Season, and Allergy/AQI/UV). |
 | **`2`** | **Timers** | Run multiple named countdown timers simultaneously. Pick a quick preset (`1m`–`1h`, Pomodoro) or create a custom `H:M:S` timer. Active timers automatically appear in the **Micro Pill** overlay. |
 | **`3`** | **Stopwatch** | High-precision millisecond stopwatch (`performance.now()`) with Lap/Split recording, automatic fastest (green) and slowest (red) lap highlighting, and one-click **Copy Laps**. |
-| **`4`** | **World** | Live World Map with an astronomical **Follow-the-Sun** arc, curved **Day/Night Terminator** shadow, 16-slot anti-overlap city pins with hairline leader lines, and an interactive **Time Scrubber** (`-12h` to `+12h`). |
+| **`4`** | **World** | Live World Map (with **Austin, TX**, New York, London, Tokyo & Sydney pre-loaded, plus 40+ cities), astronomical **Follow-the-Sun** arc, curved **Day/Night Terminator** shadow, 16-slot anti-overlap city pins with hairline leader lines, and an interactive **Time Scrubber** (`-12h` to `+12h`). |
 | **`5`** | **Sky** | Real-time **Night Sky Planisphere** calculated for your weather location's exact latitude & longitude and **Local Sidereal Time (LST)**. Includes 65 bright stars, 14 constellations, live Sun/Moon altitude, cloud cover viewing rating, and a Sky Time Scrubber. |
 
 ---
@@ -55,7 +55,7 @@ Welcome to **SUPER CLOCK**, a precision horological clock, multi-timer, stopwatc
 3. **Orbital Solar** — Concentric glowing arcs for hours, minutes, and seconds.
 4. **Editorial** — High-contrast architectural typography with date, ISO week number, and live seconds progress bar.
 5. **Word Matrix** — Illuminated 11×10 typographic word clock.
-6. **Grandfather (`G` to cycle 7 dials)** — Seven museum-grade heritage dials (**Westminster Big Ben**, **Royal Astronomer's Orrery**, **Tudor Manor Brass**, **Enchanted Fae Forest**, **Royal Kensington Porcelain**, **Gothic Cathedral Alchemy**, and **Aztec / Mayan Sun Stone**) with live 60fps SVG filigree hands.
+6. **Grandfather (`G` to cycle 7 dials)** — Seven museum-grade heritage dials (**Westminster Big Ben**, **Royal Astronomer's Orrery**, **Tudor Manor Brass**, **Enchanted Fae Forest**, **Royal Kensington Porcelain**, **Gothic Cathedral Alchemy**, and **Aztec / Mayan Sun Stone**) with live 60fps SVG filigree spade/lancet hands, automatic light/dark hand contrast (including a turquoise sweeping second hand on the Aztec Sun Stone), and one-click dial pills right below the dial.
 
 ---
 
@@ -125,7 +125,7 @@ Configure in **Settings (`S`)**:
 
 - **Zero API keys & zero tracking:** Weather, sunrise/sunset, cloud cover, US AQI, UV index, and 6-type pollen levels (**Grass, Ragweed, Birch, Alder, Mugwort, Olive**) are fetched directly from the public [Open-Meteo](https://open-meteo.com/) APIs.
 - **Set Any City:** Click the map-pin icon on the Weather card (or open **Settings (`S`) → Weather Location**) and type any city name. Both the Telemetry Dock and the **Night Sky Planisphere** immediately update to that city's exact coordinates.
-- **100% Offline Core:** All 5 clock faces, timers, stopwatch, 8 MP3 chimes, world timezones, solar terminator math, lunar phases, hemisphere-aware seasons, and the Night Sky star dome run **completely offline**.
+- **100% Offline Core:** All 6 clock faces (including all 7 Grandfather / Heritage dials), timers, stopwatch, 8 MP3 chimes, world timezones, solar terminator math, lunar phases, hemisphere-aware seasons, and the Night Sky star dome run **completely offline**.
 
 ---
 
@@ -139,8 +139,11 @@ npm install
 # Run in development mode (Windows or macOS)
 npm start
 
-# Build Windows Portable .exe (on Windows)
+# Build Windows Installer + Portable .exe (on Windows)
 npm run build:win
+# Or individually:
+# npm run build:win:installer   -> dist/SuperClock-Windows-Setup.exe
+# npm run build:win:portable    -> dist/SuperClock-Windows-Portable.exe
 
 # Build macOS Universal .dmg & .zip (on macOS)
 npm run build:mac

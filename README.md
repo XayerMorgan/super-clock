@@ -47,7 +47,7 @@ SUPER CLOCK is engineered as a **multi-system desktop instrument** with platform
 
 | Capability | Windows (`x64` Portable `.exe`) | macOS (`arm64` + `x64` Universal `.dmg` / `.zip`) | Web (HTML-First) |
 | --- | --- | --- | --- |
-| **Packaging** | Single portable `.exe` (no installer, no admin) | Universal `.app` / `.dmg` / `.zip` (Apple Silicon & Intel) | Open `app/index.html` or local HTTP server |
+| **Packaging** | Guided NSIS Installer (`SuperClock-Windows-Setup.exe`) + Standalone Portable (`SuperClock-Windows-Portable.exe`) | Universal `.app` / `.dmg` / `.zip` (Apple Silicon & Intel) | Open `app/index.html` or local HTTP server |
 | **Always on Top (`P`)** | Topmost `screen-saver` z-order above apps & games | `screen-saver` z-order + `setVisibleOnAllWorkspaces` (all Spaces & full-screen) | — |
 | **Micro Pill HUD (`M`)** | Frameless transparent `336×76` with Win32 `setShape()` capsule clipping (zero white titlebar artifact) | Native frameless transparent rounded capsule with async `leave-full-screen` bounds handoff | Responsive compact view |
 | **Keep Screen Awake (`K`)** | Native `powerSaveBlocker('prevent-display-sleep')` | Native `powerSaveBlocker('prevent-display-sleep')` | Screen Wake Lock API |
@@ -74,10 +74,15 @@ SUPER CLOCK is engineered as a **multi-system desktop instrument** with platform
     </td>
   </tr>
   <tr>
-    <td align="center" colspan="2">
-      <img src="docs/screenshot-grandfather.png" alt="Grandfather Clock — Westminster Big Ben & 5 Magical Heritage Dials" width="75%" /><br/>
-      <strong>Grandfather Clock Heritage Face (<code>F</code> / <code>G</code>)</strong><br/>
-      <sub>7 heritage dials (Westminster Big Ben, Astronomer's Orrery, Tudor Manor, Fae Forest, Royal Porcelain, Cathedral &amp; Aztec Sun Stone) with live 60fps SVG filigree hands</sub>
+    <td align="center" width="50%">
+      <img src="docs/screenshot-grandfather.png" alt="Grandfather Clock — Westminster Big Ben Heritage Dial" /><br/>
+      <strong>Grandfather Clock — Westminster Big Ben (<code>F</code> / <code>G</code>)</strong><br/>
+      <sub>6 English &amp; magical dials with live 60fps SVG filigree spade/lancet hands</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshot-aztec.png" alt="Aztec / Mayan Sun Stone Heritage Dial" /><br/>
+      <strong>Aztec / Mayan Sun Stone Dial (<code>G</code>)</strong><br/>
+      <sub>Carved obsidian &amp; Piedra del Sol relief with gold hands &amp; turquoise sweep</sub>
     </td>
   </tr>
   <tr>
@@ -144,7 +149,7 @@ SUPER CLOCK is engineered as a **multi-system desktop instrument** with platform
 - **Allergy & Air Quality:** Live pollen risk (**Grass, Ragweed, Birch, Alder, Mugwort, Olive**) with Low/Moderate/High badge, **US AQI**, and **UV Index**.
 
 ### World Clock, Night Sky, Timers, Chimes & Stopwatch
-- **World Clock (`4`):** 40+ global cities, live 24h daylight strips, real-time **Follow-the-Sun Solar Terminator Map** with 16-slot anti-overlap pin placement + leader lines, and a `±12h` **Time Scrubber**.
+- **World Clock (`4`):** 40+ global cities (including **Austin, TX**, New York, London, Tokyo, Sydney out of the box), live 24h daylight strips, real-time **Follow-the-Sun Solar Terminator Map** with 16-slot anti-overlap pin placement + leader lines, and a `±12h` **Time Scrubber**.
 - **Night Sky Planisphere (`5`):** Real-time overhead star dome for your weather location's exact `lat/lon` and **Local Sidereal Time (LST)**, 65 bright stars, 14 constellations, live Moon/Sun altitude, Open-Meteo cloud cover viewing score, and Sky Time Scrubber.
 - **Multi-Timers & Grandfather Clock Chimes (`2` & `S`):** Simultaneous named timers, quick presets (`1m`–`1h`, Pomodoro), custom `H:M:S`, plus **8 bundled offline studio-grade MP3 chimes** (*Warm Parlor Westminster Soft, Soft Cathedral Winchester Mellow, Winchester Grandfather Bold, Westminster Big Ben Bold, Zen Singing Bowl, Crystal Chime, Horological Bell, Modern Pulse*), quarter-hour melodies (`:15`, `:30`, `:45`), 1–12 hour bongs, volume control, and Quiet Hours (10 PM – 7 AM).
 - **Stopwatch (`3`):** Millisecond precision (`performance.now()`) with laps/splits, fastest/slowest lap highlighting, and one-click copy.
@@ -253,7 +258,8 @@ super-clock/
 │   ├── index.html          # Standalone HTML-first application shell & Help Center
 │   ├── styles.css          # 5 luxury themes, responsive layout, 3D flip & overlay styles
 │   ├── app.js              # Horology, timers, chimes, Open-Meteo, World Map & Night Sky engine
-│   ├── sounds/             # 8 bundled offline MP3 Grandfather Clock & alarm chimes
+│   ├── dials/              # 7 bundled offline heritage clock dials (Westminster, Aztec Sun, etc.)
+│   ├── sounds/             # 10 bundled offline MP3 Grandfather Clock & alarm chimes
 │   └── icon.png            # 256×256 Chronograph app & favicon icon
 ├── electron/
 │   ├── main.js             # Cross-platform Electron shell (Win32 shape clipping, macOS Spaces, Startup & Tray)
