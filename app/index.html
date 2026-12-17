@@ -25,8 +25,8 @@
     </div>
 
     <!-- Top Chrome / Frameless Drag Bar (auto-fades in mini/zen mode) -->
-    <header class="topbar" id="topbar">
-      <div class="topbar-left drag-region">
+    <header class="topbar drag-region" id="topbar">
+      <div class="topbar-left">
         <div class="brand-mark">
           <span class="brand-dot"></span>
           <span class="brand-title">SUPER CLOCK</span>
@@ -63,8 +63,9 @@
       </nav>
 
       <!-- Window & Overlay Controls -->
-      <div class="topbar-right no-drag">
-        <button class="icon-btn" id="btnPin" title="Always on Top (P)" aria-pressed="false">
+      <div class="topbar-right">
+        <div class="topbar-controls no-drag">
+          <button class="icon-btn" id="btnPin" title="Always on Top (P)" aria-pressed="false">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
         </button>
         <button class="icon-btn" id="btnAwake" title="Keep Screen Awake (K)" aria-pressed="false">
@@ -91,6 +92,7 @@
           <button class="icon-btn win-btn close-btn" id="btnWinClose" title="Close">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
           </button>
+        </div>
         </div>
       </div>
     </header>

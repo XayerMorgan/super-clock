@@ -228,6 +228,16 @@ body.is-electron .desktop-only { display: flex !important; }
 /* Electron frameless drag helpers */
 .drag-region { -webkit-app-region: drag; }
 .no-drag { -webkit-app-region: no-drag; }
+body.is-win .drag-region {
+  -webkit-app-region: no-drag;
+  cursor: grab;
+}
+body.is-win .drag-region.is-dragging {
+  cursor: grabbing;
+}
+body.is-win .no-drag {
+  cursor: default;
+}
 
 /* ==================== APP SHELL ==================== */
 .app-shell {
@@ -440,8 +450,13 @@ body.is-electron .desktop-only { display: flex !important; }
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px;
   flex: 1;
+}
+
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .icon-btn {

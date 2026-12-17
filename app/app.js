@@ -6,7 +6,12 @@
   'use strict';
 
   const isElectron = Boolean(window.superClockNative);
-  if (isElectron) document.body.classList.add('is-electron');
+  if (isElectron) {
+    document.body.classList.add('is-electron');
+    if (window.superClockNative?.platform === 'win32') {
+      document.body.classList.add('is-win');
+    }
+  }
 
   // ==================== STATE & PERSISTENCE ====================
   const STORAGE_KEY = 'super_clock_state_v1';
@@ -2176,6 +2181,60 @@
     els.btnWinClose.addEventListener('click', () => window.superClockNative?.close());
 
     // Frameless bottom-right resize grip for Windows (thickFrame: false)
+    // Windows DPI-safe native window drag (uses pointer capture so fast drags never drop, works with thickFrame:false, Micro Pill & drag-to-unmaximize)
+    if (isElectron && window.superClockNative?.platform === 'win32' && window.superClockNative?.dragStart) {
+      let draggingWindow = false;
+      let activeDragEl = null;
+      let activePointerId = null;
+
+      const stopWindowDrag = () => {
+        if (!draggingWindow) return;
+        draggingWindow = false;
+        if (activeDragEl) {
+          activeDragEl.classList.remove('is-dragging');
+          if (activePointerId !== null) {
+            try { activeDragEl.releasePointerCapture(activePointerId); } catch { /* ignore */ }
+          }
+        }
+        activeDragEl = null;
+        activePointerId = null;
+        window.superClockNative.dragEnd();
+      };
+
+      document.querySelectorAll('.drag-region').forEach((region) => {
+        region.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          if (e.target.closest('.no-drag, button, a, input, select, textarea')) return;
+          e.preventDefault();
+          draggingWindow = true;
+          activeDragEl = region;
+          activePointerId = e.pointerId;
+          region.classList.add('is-dragging');
+          try { region.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+          window.superClockNative.dragStart();
+        });
+
+        region.addEventListener('pointermove', () => {
+          if (!draggingWindow) return;
+          window.superClockNative.dragMove();
+        });
+
+        region.addEventListener('pointerup', stopWindowDrag);
+        region.addEventListener('pointercancel', stopWindowDrag);
+        region.addEventListener('lostpointercapture', stopWindowDrag);
+
+        // Double-click empty topbar to toggle Maximize / Restore
+        if (region.id === 'topbar') {
+          region.addEventListener('dblclick', (e) => {
+            if (e.target.closest('.no-drag, button, a, input, select, textarea')) return;
+            window.superClockNative.toggleMaximize();
+          });
+        }
+      });
+
+      window.addEventListener('blur', stopWindowDrag);
+    }
+
     const resizeGrip = $('winResizeGrip');
     if (resizeGrip && isElectron && window.superClockNative?.resizeTo) {
       let resizing = false;

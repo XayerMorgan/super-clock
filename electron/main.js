@@ -15,6 +15,7 @@ let isAlwaysOnTop = false;
 let isKeepAwake = false;
 let systemTrayEnabled = false;
 let isQuitting = false;
+let dragState = null;
 
 const SIZE_PRESETS = {
   micro: { width: 336, height: 76, minWidth: 260, minHeight: 58 },
@@ -432,6 +433,50 @@ ipcMain.on('sc:resize-to', (_evt, { width, height }) => {
   const w = Math.max(320, Math.round(Number(width) || 390));
   const h = Math.max(320, Math.round(Number(height) || 480));
   mainWindow.applyCleanSize(w, h);
+});
+
+ipcMain.on('sc:drag-start', () => {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  const cursor = screen.getCursorScreenPoint();
+  let bounds = mainWindow.getBounds();
+
+  // If maximized on Windows, smoothly restore under the cursor when user drags the titlebar
+  if (process.platform === 'win32' && winZenActive && currentSizeMode !== 'zen') {
+    winZenActive = false;
+    const restored = preZenBounds || { width: 1040, height: 720 };
+    preZenBounds = null;
+    const newX = Math.round(cursor.x - restored.width / 2);
+    const newY = Math.max(0, Math.round(cursor.y - 24));
+    bounds = { x: newX, y: newY, width: restored.width, height: restored.height };
+    mainWindow.setBounds(bounds, false);
+    applyWindowShape();
+  }
+
+  dragState = {
+    startCursorX: cursor.x,
+    startCursorY: cursor.y,
+    startWinX: bounds.x,
+    startWinY: bounds.y,
+    width: bounds.width,
+    height: bounds.height
+  };
+});
+
+ipcMain.on('sc:drag-move', () => {
+  if (!dragState || !mainWindow || mainWindow.isDestroyed()) return;
+  const cursor = screen.getCursorScreenPoint();
+  const nextX = Math.round(dragState.startWinX + (cursor.x - dragState.startCursorX));
+  const nextY = Math.round(dragState.startWinY + (cursor.y - dragState.startCursorY));
+  mainWindow.setBounds({
+    x: nextX,
+    y: nextY,
+    width: dragState.width,
+    height: dragState.height
+  }, false);
+});
+
+ipcMain.on('sc:drag-end', () => {
+  dragState = null;
 });
 
 ipcMain.on('sc:minimize', () => {
