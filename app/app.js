@@ -386,11 +386,27 @@
   const pad2 = (n) => String(Math.floor(n)).padStart(2, '0');
 
   let toastTimer = null;
-  function showToast(msg) {
-    els.toast.textContent = msg;
+  function showToast(msg, opts = {}) {
+    els.toast.innerHTML = '';
+    const textSpan = document.createElement('span');
+    textSpan.textContent = msg;
+    els.toast.appendChild(textSpan);
+    if (opts && opts.actionLabel && typeof opts.onAction === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast-undo-btn';
+      btn.textContent = opts.actionLabel;
+      btn.addEventListener('click', () => {
+        clearTimeout(toastTimer);
+        els.toast.classList.add('hidden');
+        opts.onAction();
+      });
+      els.toast.appendChild(btn);
+    }
     els.toast.classList.remove('hidden');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => els.toast.classList.add('hidden'), 2400);
+    const ms = opts.duration || (opts.actionLabel ? 5000 : 2400);
+    toastTimer = setTimeout(() => els.toast.classList.add('hidden'), ms);
   }
 
   function getISOWeek(d) {
@@ -1192,10 +1208,23 @@
   }
 
   function deleteTimer(id) {
+    const idx = timers.findIndex((x) => x.id === id);
+    if (idx === -1) return;
+    const removed = { ...timers[idx], running: false };
     timers = timers.filter((x) => x.id !== id);
     if (selectedTimerId === id) selectedTimerId = timers[0]?.id ?? null;
     renderTimerList();
     updateHeroTimer();
+    showToast(`Deleted "${removed.name}"`, {
+      actionLabel: 'Undo',
+      onAction: () => {
+        timers.splice(Math.min(idx, timers.length), 0, removed);
+        selectedTimerId = removed.id;
+        renderTimerList();
+        updateHeroTimer();
+        showToast(`Restored "${removed.name}"`);
+      }
+    });
   }
 
   function tickTimers() {
@@ -2234,11 +2263,33 @@
     els.nextAlarmCountdown.textContent = formatCountdownMs(best.date.getTime() - now.getTime());
   }
 
+  const QUICK_ALARM_PRESETS = [
+    { time: '07:00', label: 'Gentle Sunrise Wake', days: [1, 2, 3, 4, 5], sound: 'rhodes-dawn', fadeIn: true, snoozeMin: 9, meta: 'Weekdays · Rhodes Dawn · Dog-safe' },
+    { time: '08:00', label: 'Morning Walk', days: [0, 1, 2, 3, 4, 5, 6], sound: 'san-marcos-creek', fadeIn: true, snoozeMin: 5, meta: 'Daily · San Marcos Creek · Gentle' },
+    { time: '12:30', label: 'Midday Stretch Break', days: [1, 2, 3, 4, 5], sound: 'felt-piano', fadeIn: true, snoozeMin: 5, meta: 'Weekdays · Felt Piano · Gentle' }
+  ];
+
   function renderAlarms() {
     if (!els.alarmList) return;
     const list = [...(state.alarms || [])].sort((a, b) => String(a.time).localeCompare(String(b.time)));
     if (!list.length) {
-      els.alarmList.innerHTML = '<div class="empty-state">No alarms yet. Create a gentle wake-up or daily reminder on the left.</div>';
+      els.alarmList.innerHTML = `
+        <div class="alarm-empty-wrap">
+          <div class="alarm-empty-copy">
+            <strong>No alarms armed yet</strong>
+            Create a custom alarm on the left, or arm a 1-click gentle wake preset below.
+          </div>
+          <div class="alarm-quick-presets">
+            ${QUICK_ALARM_PRESETS.map((p, i) => `
+              <button type="button" class="alarm-preset-card" data-quick-alarm="${i}">
+                <span class="alarm-preset-time">${formatAlarmTime(p.time)}</span>
+                <span class="alarm-preset-title">${p.label}</span>
+                <span class="alarm-preset-sub">${p.meta}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
       updateNextAlarmHero();
       return;
     }
@@ -3104,8 +3155,20 @@
     els.btnDismissAlarm.addEventListener('click', dismissAlarm);
 
     // Alarm Clock UI Events
+    const syncDayPresetHighlight = () => {
+      const activeDays = [];
+      els.alarmDayPills?.forEach((p) => { if (p.classList.contains('active')) activeDays.push(Number(p.dataset.day)); });
+      const key = activeDays.length === 0 ? 'once'
+        : activeDays.length === 7 ? 'daily'
+        : (activeDays.length === 5 && activeDays.every((d) => d >= 1 && d <= 5)) ? 'weekdays'
+        : '';
+      els.alarmDayPresets?.forEach((b) => b.classList.toggle('active', b.dataset.dayPreset === key));
+    };
     els.alarmDayPills?.forEach((pill) => {
-      pill.addEventListener('click', () => pill.classList.toggle('active'));
+      pill.addEventListener('click', () => {
+        pill.classList.toggle('active');
+        syncDayPresetHighlight();
+      });
     });
     els.alarmDayPresets?.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -3116,6 +3179,7 @@
           else if (preset === 'weekdays') pill.classList.toggle('active', d >= 1 && d <= 5);
           else if (preset === 'daily') pill.classList.add('active');
         });
+        syncDayPresetHighlight();
       });
     });
     els.btnPreviewAlarmSound?.addEventListener('click', () => {
@@ -3141,13 +3205,31 @@
       if (els.alarmLabelInput) els.alarmLabelInput.value = '';
     });
     els.alarmList?.addEventListener('click', (e) => {
+      const quick = e.target.closest('[data-quick-alarm]');
+      if (quick) {
+        ensureAudio();
+        const preset = QUICK_ALARM_PRESETS[Number(quick.dataset.quickAlarm)];
+        if (preset) addAlarm(preset);
+        return;
+      }
       const del = e.target.closest('[data-del-alarm]');
       if (del) {
         const id = Number(del.dataset.delAlarm);
-        state.alarms = (state.alarms || []).filter((a) => a.id !== id);
+        const idx = (state.alarms || []).findIndex((a) => a.id === id);
+        if (idx === -1) return;
+        const removed = state.alarms[idx];
+        state.alarms = state.alarms.filter((a) => a.id !== id);
         saveState();
         renderAlarms();
-        showToast('Alarm deleted');
+        showToast(`Deleted alarm (${formatAlarmTime(removed.time)})`, {
+          actionLabel: 'Undo',
+          onAction: () => {
+            state.alarms.splice(Math.min(idx, state.alarms.length), 0, removed);
+            saveState();
+            renderAlarms();
+            showToast(`Restored alarm (${formatAlarmTime(removed.time)})`);
+          }
+        });
         return;
       }
       const prev = e.target.closest('[data-preview-alarm]');
@@ -3246,9 +3328,21 @@
     els.worldGrid.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-remove-city]');
       if (!btn) return;
-      state.worldCities.splice(Number(btn.dataset.removeCity), 1);
+      const idx = Number(btn.dataset.removeCity);
+      const removed = state.worldCities[idx];
+      if (!removed) return;
+      state.worldCities.splice(idx, 1);
       saveState();
       renderWorldClock();
+      showToast(`Removed ${removed.name}`, {
+        actionLabel: 'Undo',
+        onAction: () => {
+          state.worldCities.splice(Math.min(idx, state.worldCities.length), 0, removed);
+          saveState();
+          renderWorldClock();
+          showToast(`Restored ${removed.name}`);
+        }
+      });
     });
 
     // Night Sky Scrubber & Toggles
@@ -3279,15 +3373,31 @@
 
     // Global Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
       const k = e.key.toLowerCase();
+      // Escape always closes active overlays even when an input/search field is focused
       if (k === 'escape') {
-        if (!els.alarmBanner.classList.contains('hidden')) dismissAlarm();
-        else if (!els.helpModal.classList.contains('hidden')) setHelpOpen(false);
-        else if (els.drawer.classList.contains('open')) setDrawerOpen(false);
-        else if (state.size === 'zen') applySize('standard');
+        if (!els.alarmBanner.classList.contains('hidden')) {
+          dismissAlarm();
+          return;
+        }
+        if (!els.helpModal.classList.contains('hidden')) {
+          setHelpOpen(false);
+          if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+          return;
+        }
+        if (els.drawer.classList.contains('open')) {
+          setDrawerOpen(false);
+          if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+          return;
+        }
+        if (state.size === 'zen') {
+          applySize('standard');
+          return;
+        }
         return;
       }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return;
       if (k === 'f1' || k === '?' || k === 'h') {
         e.preventDefault();
         setHelpOpen(els.helpModal.classList.contains('hidden'));

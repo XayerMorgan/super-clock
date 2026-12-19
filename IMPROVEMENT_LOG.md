@@ -58,3 +58,46 @@
 
 ## Playbook (Recursive Method Notes)
 - **Initial Rule:** Always verify UI changes in both desktop (`1280×800`) and mobile (`390×844`) viewports via the browser subagent, plus run automated Node checks after every edit.
+- **Pass 1 Learning:** Always test narrow/mobile headers with **active badges** (Alarm + Timer counts visible) so dynamic badges never trigger overflow, and verify CSS/JS edits in a fresh tab so Chromium MemoryCache cannot serve stale assets.
+
+---
+
+## Pass 1: Mobile Ergonomics, Keyboard/A11y Core, Undo Toasts & Alarms Craft (2026-12-19)
+
+### Changes Shipped
+1. **Keyboard & Overlay Fixes (`app/app.js`, `app/index.html`):**
+   - `Escape` now runs *before* the `INPUT`/`SELECT` guard, so pressing `Escape` closes Alarm Banner → Help Center (even with Search focused) → Settings Drawer → Zen Mode.
+   - Added `e.ctrlKey || e.metaKey || e.altKey` guard so single-key shortcuts never hijack browser/OS shortcuts (`Ctrl+T`, `Ctrl+F`, `Ctrl+S`, `Ctrl+P`).
+   - Updated Help Center and Settings shortcut docs to accurately reflect **7 Clock Faces** (including 3D Sundial / Lunar Moondial), **6 Modes (`1–6`, `A`)**, and **20 bundled offline studio sounds**.
+2. **Mobile `390×844` Header & Iconography (`app/styles.css`, `app/index.html`):**
+   - Replaced Timers icon with a distinct **hourglass** SVG (unmistakable vs Stopwatch).
+   - Fixed `<= 520px` topbar with superscript corner badges and compact `30px` controls (`#btnSettings` right edge `381px <= 390px` verified even with active badge).
+3. **Accessibility Core & Non-Destructive Undo (`app/styles.css`, `app/app.js`, `app/index.html`):**
+   - Added global `:focus-visible` amber focus rings, `@media (prefers-reduced-motion: reduce)` support, `aria-label` on icon-only buttons, and `role="status" aria-live="polite"` on `#toast`.
+   - Upgraded `showToast()` with interactive `Undo` action button wired to Alarm delete, Timer delete, and World City removal.
+4. **Alarms Panel Craft & 1-Click Presets (`app/index.html`, `app/styles.css`, `app/app.js`):**
+   - Replaced raw blue OS checkbox for `Gentle Fade-In` with the custom Obsidian/Amber toggle switch; styled `Once / Weekdays / Daily` as active pill chips; fixed clipped placeholder.
+   - Replaced barren empty state with 3 one-click dog-safe Gentle Wake preset cards (`7:00 AM Gentle Sunrise Wake`, `8:00 AM Morning Walk`, `12:30 PM Midday Stretch Break`).
+
+### Verification Evidence
+- `node --check app/app.js`: 0 errors.
+- Browser verification (`1280×800` + `390×844`): 0 console errors, 0 failed network requests.
+  - Help (`?` → `Escape`) closed cleanly; Settings (`S` → `Escape`) closed cleanly.
+  - Alarms 1-click preset armed (`1 active`), Delete triggered Undo toast, clicking `Undo` restored the armed alarm.
+  - Mobile `390×844` bounding boxes: `.mode-nav` `right=225`, `#btnAwake` `right=285`, `#btnSizeCycle` `right=317`, `#btnHelp` `right=349`, `#btnSettings` `right=381` (all `<= 390`).
+
+### Scorecard After Pass 1
+| # | Dimension | Before | After | Evidence |
+|---|---|---|---|---|
+| 1 | Core value | 8 | 8 | All 7 faces & 6 modes verified; 1-click gentle alarms accelerate time-to-value. |
+| 2 | User experience | 6 | 8 | `Escape` works everywhere, `Ctrl+key` no longer hijacked, mobile header fits `390px`, Undo on deletes, 1-click alarm presets. |
+| 3 | Visual craft | 7 | 8 | Custom Gentle Fade switch, tactile day-preset pills, distinct hourglass Timers icon, rich Alarms empty state. |
+| 4 | Sound and feedback | 7 | 7 | Undo feedback added; live audio playback still UNVERIFIED in headless browser. |
+| 5 | Performance | 5 | 5 | Not targeted in Pass 1 (Pass 2 target: lazy Three.js + dial JPEG optimization). |
+| 6 | Code health | 5 | 6 | Docs/copy synced with features; automated test suite still pending (Pass 2 target). |
+| 7 | Reliability | 6 | 7 | Undo recovery prevents accidental alarm/timer/city loss. |
+| 8 | Accessibility | 4 | 7 | `:focus-visible`, `prefers-reduced-motion`, ARIA labels, live toast region, working `Escape` trap exit. |
+| 9 | Identity | 8 | 8 | Preserved Obsidian/Amber horological & dog-safe craft. |
+| 10 | Wow | 7 | 7 | Alarms now feel cohesive; signature wow pass coming in Pass 3. |
+| | **Average** | **6.3** | **7.1** | **+0.8** |
+

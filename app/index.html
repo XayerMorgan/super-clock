@@ -48,8 +48,8 @@
           <span>Alarms</span>
           <span class="badge hidden" id="alarmBadge">0</span>
         </button>
-        <button class="mode-btn" data-mode="timers" title="Timers (3)">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/><path d="M12 2v3"/></svg>
+        <button class="mode-btn" data-mode="timers" title="Timers (3)" aria-label="Timers">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14"/><path d="M5 21h14"/><path d="M7 3v3.5a5 5 0 0 0 5 5 5 5 0 0 0 5-5V3"/><path d="M7 21v-3.5a5 5 0 0 1 5-5 5 5 0 0 1 5 5V21"/></svg>
           <span>Timers</span>
           <span class="badge hidden" id="timerBadge">0</span>
         </button>
@@ -70,19 +70,19 @@
       <!-- Window & Overlay Controls -->
       <div class="topbar-right">
         <div class="topbar-controls no-drag">
-          <button class="icon-btn" id="btnPin" title="Always on Top (P)" aria-pressed="false">
+          <button class="icon-btn" id="btnPin" title="Always on Top (P)" aria-label="Always on Top" aria-pressed="false">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
         </button>
-        <button class="icon-btn" id="btnAwake" title="Keep Screen Awake (K)" aria-pressed="false">
+        <button class="icon-btn" id="btnAwake" title="Keep Screen Awake (K)" aria-label="Keep Screen Awake" aria-pressed="false">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>
         </button>
-        <button class="icon-btn" id="btnSizeCycle" title="Cycle Size: Micro / Compact / Standard / Full (M)">
+        <button class="icon-btn" id="btnSizeCycle" title="Cycle Size: Micro / Compact / Standard / Full (M)" aria-label="Cycle Window Size">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/><path d="M3 9h18"/></svg>
         </button>
-        <button class="icon-btn" id="btnHelp" title="Help & Shortcuts (? / H / F1)">
+        <button class="icon-btn" id="btnHelp" title="Help & Shortcuts (? / H / F1)" aria-label="Help and Shortcuts">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         </button>
-        <button class="icon-btn" id="btnSettings" title="Customize Appearance & Settings (S)">
+        <button class="icon-btn" id="btnSettings" title="Customize Appearance & Settings (S)" aria-label="Settings">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
 
@@ -477,7 +477,7 @@
               <form class="alarm-create-form" id="alarmCreateForm">
                 <div class="alarm-form-row">
                   <input type="time" id="alarmTimeInput" value="07:00" required aria-label="Alarm Time" />
-                  <input type="text" id="alarmLabelInput" placeholder="Label (e.g. Morning Wake, Walk Dogs)" maxlength="32" />
+                  <input type="text" id="alarmLabelInput" placeholder="e.g. Morning Wake, Walk Dog" maxlength="32" aria-label="Alarm Label" />
                 </div>
 
                 <div class="alarm-days-row">
@@ -491,9 +491,9 @@
                     <button type="button" class="day-pill" data-day="6">Sa</button>
                   </div>
                   <div class="day-presets">
-                    <button type="button" class="text-btn" data-day-preset="once">Once</button>
-                    <button type="button" class="text-btn" data-day-preset="weekdays">Weekdays</button>
-                    <button type="button" class="text-btn" data-day-preset="daily">Daily</button>
+                    <button type="button" class="day-preset-chip" data-day-preset="once">Once</button>
+                    <button type="button" class="day-preset-chip active" data-day-preset="weekdays">Weekdays</button>
+                    <button type="button" class="day-preset-chip" data-day-preset="daily">Daily</button>
                   </div>
                 </div>
 
@@ -503,8 +503,11 @@
                 </div>
 
                 <div class="alarm-options-row">
-                  <label class="alarm-inline-check">
-                    <input type="checkbox" id="alarmFadeInput" checked />
+                  <label class="alarm-inline-check" title="Gradually ramps alarm volume up so wake-ups never startle you or pets">
+                    <span class="alarm-switch compact">
+                      <input type="checkbox" id="alarmFadeInput" checked />
+                      <span class="alarm-slider"></span>
+                    </span>
                     <span>Gentle Fade-In</span>
                   </label>
                   <label class="alarm-inline-select">
@@ -941,8 +944,10 @@
         <div class="setting-group shortcuts-box">
           <label class="setting-label">Keyboard Shortcuts</label>
           <div class="shortcut-grid">
-            <span><kbd>1</kbd>-<kbd>5</kbd> Switch Mode</span>
+            <span><kbd>1</kbd>-<kbd>6</kbd> Switch Mode</span>
+            <span><kbd>A</kbd> Alarm Clock</span>
             <span><kbd>F</kbd> Cycle Face</span>
+            <span><kbd>G</kbd> Heritage Dial</span>
             <span><kbd>T</kbd> Cycle Theme</span>
             <span><kbd>M</kbd> Cycle Size</span>
             <span><kbd>I</kbd> Toggle Info</span>
@@ -982,8 +987,8 @@
           <!-- Tab 1: Quick Start -->
           <div class="help-section active" data-help-section="quickstart">
             <div class="help-card">
-              <h3>6 Precision Clock Faces</h3>
-              <p>Switch faces anytime from the chips above the clock or press <kbd>F</kbd>: <strong>Chronograph</strong> (60fps Hi-Beat sweep or 1Hz quartz), <strong>Kinetic Flip</strong>, <strong>Orbital Solar</strong>, <strong>Editorial</strong>, <strong>Word Matrix</strong>, and <strong>Grandfather</strong> (7 heritage dials including Westminster Big Ben, Astronomer, Tudor, Fae, Porcelain, Cathedral &amp; Aztec Sun Stone—cycle with <kbd>G</kbd>).</p>
+              <h3>7 Precision Clock Faces</h3>
+              <p>Switch faces anytime from the chips above the clock or press <kbd>F</kbd>: <strong>Chronograph</strong> (60fps Hi-Beat sweep or 1Hz quartz), <strong>Kinetic Flip</strong>, <strong>Orbital Solar</strong>, <strong>Editorial</strong>, <strong>Word Matrix</strong>, <strong>Grandfather</strong> (7 heritage dials including Westminster Big Ben, Astronomer, Tudor, Fae, Porcelain, Cathedral &amp; Aztec Sun Stone—cycle with <kbd>G</kbd>), and the interactive <strong>3D Sundial / Lunar Moondial</strong>.</p>
             </div>
             <div class="help-card">
               <h3>Maximize Clock Space (Collapsible Info Dock)</h3>
@@ -994,8 +999,8 @@
               <p>Open <strong>Settings</strong> (<kbd>S</kbd>) → <strong>Choose Photo…</strong>, or simply <strong>drag and drop any image</strong> onto the window. Use <strong>Backdrop Dim</strong> and <strong>Backdrop Blur</strong> sliders to keep hands and digits razor-sharp.</p>
             </div>
             <div class="help-card">
-              <h3>Grandfather Clock Chimes &amp; Multi-Timers</h3>
-              <p>Open <strong>Settings</strong> (<kbd>S</kbd>) to choose from <strong>8 bundled offline chimes</strong>—including <strong>Warm Parlor Westminster (Soft)</strong>, <strong>Soft Cathedral Winchester (Mellow)</strong>, and bold Big Ben / Winchester variants—with quarter-hour melodies (<kbd>:15</kbd>, <kbd>:30</kbd>, <kbd>:45</kbd>), full 1–12 hour bongs, volume control, and Quiet Hours (10 PM – 7 AM). Open <strong>Timers</strong> (<kbd>2</kbd>) to run multiple simultaneous timers.</p>
+              <h3>Alarms, Grandfather Chimes &amp; Multi-Timers</h3>
+              <p>Open <strong>Settings</strong> (<kbd>S</kbd>) to choose from <strong>20 bundled offline studio sounds</strong>—including gentle dog-safe chimes, Warm Parlor Westminster, Soft Cathedral Winchester, Felt Piano, Rhodes Dawn, and San Marcos Creek—with quarter-hour melodies (<kbd>:15</kbd>, <kbd>:30</kbd>, <kbd>:45</kbd>), full 1–12 hour bongs, volume control, and Quiet Hours (10 PM – 7 AM). Open <strong>Alarms</strong> (<kbd>2</kbd> / <kbd>A</kbd>) for gentle wake-ups or <strong>Timers</strong> (<kbd>3</kbd>) to run multiple simultaneous timers.</p>
             </div>
           </div>
 
@@ -1026,11 +1031,11 @@
           <!-- Tab 3: World & Night Sky -->
           <div class="help-section" data-help-section="astronomy">
             <div class="help-card">
-              <h3>World Map &amp; Follow-the-Sun Terminator (<kbd>4</kbd>)</h3>
+              <h3>World Map &amp; Follow-the-Sun Terminator (<kbd>5</kbd>)</h3>
               <p>View real-time Earth sunlight and night shadow with the glowing subsolar Sun and Follow-the-Sun arc. Drag the <strong>Time Scrubber</strong> (<kbd>-12h</kbd> to <kbd>+12h</kbd>) to preview future or past hours across every city simultaneously.</p>
             </div>
             <div class="help-card">
-              <h3>Location-Based Night Sky Planisphere (<kbd>5</kbd>)</h3>
+              <h3>Location-Based Night Sky Planisphere (<kbd>6</kbd>)</h3>
               <p>Displays the real overhead stars, 14 constellations, Moon, and Sun for your weather city's exact latitude, longitude, and <strong>Local Sidereal Time (LST)</strong>—plus live Cloud Cover % and viewing rating. Scrub the Sky Time slider to watch tonight's sky rotate.</p>
             </div>
             <div class="help-card">
@@ -1042,7 +1047,8 @@
           <!-- Tab 4: Shortcuts -->
           <div class="help-section" data-help-section="shortcuts">
             <div class="help-shortcut-table">
-              <div><kbd>1</kbd> – <kbd>5</kbd></div><div>Switch Mode (Clock, Timers, Stopwatch, World, Sky)</div>
+              <div><kbd>1</kbd> – <kbd>6</kbd></div><div>Switch Mode (Clock, Alarms, Timers, Stopwatch, World, Sky)</div>
+              <div><kbd>A</kbd></div><div>Jump to Alarm Clock</div>
               <div><kbd>F</kbd></div><div>Cycle Clock Face</div>
               <div><kbd>G</kbd></div><div>Cycle Grandfather / Heritage Clock Dial (7 dials including Westminster &amp; Aztec Sun Stone)</div>
               <div><kbd>T</kbd></div><div>Cycle Theme Palette (Obsidian, Braun, Cyber, Solaris, Arctic)</div>
@@ -1065,7 +1071,7 @@
             </div>
             <div class="help-card">
               <h3>Does it work offline?</h3>
-              <p>All 5 clock faces, timers, 8 bundled studio-grade MP3 chimes, stopwatch, world timezones, solar terminator math, lunar phases, seasons, and the Night Sky star dome run <strong>100% locally offline</strong> on Windows, macOS, and the web.</p>
+              <p>All 7 clock faces (including the 3D Sundial &amp; Lunar Moondial), alarms, timers, 20 bundled studio-grade MP3 chimes, stopwatch, world timezones, solar terminator math, lunar phases, seasons, and the Night Sky star dome run <strong>100% locally offline</strong> on Windows, macOS, and the web.</p>
             </div>
             <div class="help-card">
               <h3>How do I change my location for Weather &amp; Night Sky?</h3>
@@ -1082,7 +1088,7 @@
     </div>
 
     <!-- Toast Notification -->
-    <div class="toast hidden" id="toast"></div>
+    <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
     <!-- Alarm Overlay Modal -->
     <div class="alarm-banner hidden" id="alarmBanner">
