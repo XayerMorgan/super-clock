@@ -392,6 +392,19 @@ body.is-win .no-drag {
   border: 1px solid var(--accent);
 }
 
+.status-pill.muted-pill {
+  cursor: pointer;
+  background: rgba(239, 68, 68, 0.14);
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.55);
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.status-pill.muted-pill:hover {
+  background: rgba(239, 68, 68, 0.25);
+  color: #fecaca;
+}
+
 /* Mode Nav */
 .mode-nav {
   display: flex;
@@ -3211,6 +3224,178 @@ html[data-size="zen"] .grandfather-svg {
     padding: 0;
     flex-shrink: 0;
   }
+}
+
+/* ==================== COMMAND PALETTE ==================== */
+.cmd-palette {
+  position: absolute;
+  inset: 0;
+  z-index: 65;
+  background: rgba(5, 7, 11, 0.62);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(12vh, 92px) 16px 24px;
+}
+
+.cmd-dialog {
+  width: min(560px, 100%);
+  max-height: min(460px, 74vh);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-strong);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--accent-soft);
+  overflow: hidden;
+  animation: fadeScaleIn 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cmd-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--accent);
+}
+
+.cmd-input-row input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  outline: none;
+}
+
+.cmd-input-row input::placeholder {
+  color: var(--text-muted);
+}
+
+.cmd-esc-hint {
+  font-size: 10.5px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.cmd-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cmd-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background 110ms ease, border-color 110ms ease;
+}
+
+.cmd-item.selected,
+.cmd-item:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+}
+
+.cmd-item.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.cmd-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.cmd-item-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmd-item-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.cmd-item-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.cmd-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.cmd-item.selected .cmd-badge {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.cmd-empty {
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.cmd-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  font-size: 11px;
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+}
+
+.cmd-footer code {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  font-size: 10.5px;
+}
+
+.cmd-count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
 }
 
 /* ==================== ACCESSIBILITY ==================== */

@@ -34,6 +34,7 @@
         <div class="status-pills" id="statusPills">
           <span class="status-pill hidden" id="pillOnTop" title="Always on Top active">PINNED</span>
           <span class="status-pill hidden" id="pillAwake" title="Keep Awake active">AWAKE</span>
+          <button type="button" class="status-pill muted-pill hidden" id="pillMuted" title="Audio muted — click or press Q to unmute">MUTED</button>
         </div>
       </div>
 
@@ -304,7 +305,7 @@
                   </defs>
 
                   <!-- High-res orthographic dial artwork -->
-                  <image id="gfDialImg" href="dials/westminster.jpg" x="-4" y="-4" width="428" height="428" preserveAspectRatio="xMidYMid slice" clip-path="url(#gfDialClip)" />
+                  <image id="gfDialImg" x="-4" y="-4" width="428" height="428" preserveAspectRatio="xMidYMid slice" clip-path="url(#gfDialClip)" />
                   <circle cx="210" cy="210" r="196" fill="none" stroke="rgba(212, 175, 55, 0.45)" stroke-width="2" />
 
                   <!-- Ornate English Spade / Cathedral Hour Hand -->
@@ -917,6 +918,11 @@
           <label class="setting-label" for="timerSoundSelect" style="margin-top:8px">Pomodoro &amp; Timer Sound</label>
           <select id="timerSoundSelect"></select>
 
+          <label class="toggle-row" style="margin-top:6px" title="Silence all hourly chimes, timer sounds, and alarms (Q)">
+            <span>Mute All Audio (<kbd>Q</kbd>)</span>
+            <input type="checkbox" id="chkMuted" />
+          </label>
+
           <label class="toggle-row" style="margin-top:6px" title="Gradually ramps volume up so chimes and alarms never startle you or pets">
             <span>Gentle Fade-In (Dog-Safe Ramp)</span>
             <input type="checkbox" id="chkGentleFade" checked />
@@ -944,6 +950,7 @@
         <div class="setting-group shortcuts-box">
           <label class="setting-label">Keyboard Shortcuts</label>
           <div class="shortcut-grid">
+            <span><kbd>Ctrl+K</kbd> / <kbd>/</kbd> Command Palette</span>
             <span><kbd>1</kbd>-<kbd>6</kbd> Switch Mode</span>
             <span><kbd>A</kbd> Alarm Clock</span>
             <span><kbd>F</kbd> Cycle Face</span>
@@ -951,6 +958,7 @@
             <span><kbd>T</kbd> Cycle Theme</span>
             <span><kbd>M</kbd> Cycle Size</span>
             <span><kbd>I</kbd> Toggle Info</span>
+            <span><kbd>Q</kbd> Mute Audio</span>
             <span><kbd>P</kbd> Pin On Top</span>
             <span><kbd>K</kbd> Keep Awake</span>
             <span><kbd>S</kbd> Settings</span>
@@ -1047,8 +1055,10 @@
           <!-- Tab 4: Shortcuts -->
           <div class="help-section" data-help-section="shortcuts">
             <div class="help-shortcut-table">
+              <div><kbd>Ctrl+K</kbd> / <kbd>/</kbd></div><div>Open Command Palette (jump anywhere or type e.g. <code>5m tea</code> to start a timer)</div>
               <div><kbd>1</kbd> – <kbd>6</kbd></div><div>Switch Mode (Clock, Alarms, Timers, Stopwatch, World, Sky)</div>
               <div><kbd>A</kbd></div><div>Jump to Alarm Clock</div>
+              <div><kbd>Q</kbd></div><div>Mute / Unmute All Audio</div>
               <div><kbd>F</kbd></div><div>Cycle Clock Face</div>
               <div><kbd>G</kbd></div><div>Cycle Grandfather / Heritage Clock Dial (7 dials including Westminster &amp; Aztec Sun Stone)</div>
               <div><kbd>T</kbd></div><div>Cycle Theme Palette (Obsidian, Braun, Cyber, Solaris, Arctic)</div>
@@ -1083,6 +1093,24 @@
               <button class="btn ghost" id="btnResetPrefs" style="margin-top:8px">Reset All Preferences</button>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOROLOGICAL COMMAND PALETTE (Ctrl+K / /) -->
+    <div class="cmd-palette hidden" id="cmdPalette" role="dialog" aria-modal="true" aria-label="Command Palette" aria-hidden="true">
+      <div class="cmd-dialog">
+        <div class="cmd-input-row">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" id="cmdInput" placeholder="Jump to face, dial, theme, mode… or type '5m tea' to start a timer" autocomplete="off" spellcheck="false" aria-label="Command search" />
+          <kbd class="cmd-esc-hint">Esc</kbd>
+        </div>
+        <div class="cmd-list" id="cmdList" role="listbox"></div>
+        <div class="cmd-footer">
+          <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+          <span><kbd>↵</kbd> Run</span>
+          <span>Tip: type <code>10m focus</code> for instant timer</span>
+          <span class="cmd-count" id="cmdCount"></span>
         </div>
       </div>
     </div>

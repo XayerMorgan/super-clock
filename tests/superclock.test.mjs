@@ -70,3 +70,16 @@ test('keyboard handler handles Escape before INPUT guard and ignores Ctrl/Meta/A
   assert.ok(escIdx > 0 && inputIdx > escIdx, 'Escape must be checked before INPUT early return');
   assert.ok(modIdx > escIdx && modIdx < inputIdx, 'Modifier keys must be ignored for single-key shortcuts');
 });
+
+test('Grandfather dial image is deferred (not eagerly fetched on Chronograph boot)', () => {
+  assert.doesNotMatch(html, /id="gfDialImg"[^>]*href="dials\//);
+});
+
+test('Horological Command Palette and Global Mute controls are wired', () => {
+  assert.match(html, /id="cmdPalette"/);
+  assert.match(html, /id="cmdInput"/);
+  assert.match(html, /id="pillMuted"/);
+  assert.match(html, /id="chkMuted"/);
+  assert.match(appJs, /function parseQuickTimerQuery\(/);
+  assert.match(appJs, /function applyMuted\(/);
+});

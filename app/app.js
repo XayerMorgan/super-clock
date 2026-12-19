@@ -31,6 +31,7 @@
     hourStrikes: true,
     quietHours: false,
     chimeVolume: 80,
+    muted: false,
     chimeType: 'abbey-mellow',
     timerSound: 'felt-piano',
     gentleFade: true,
@@ -73,6 +74,7 @@
     if (merged.tempUnit !== 'F' && merged.tempUnit !== 'C') merged.tempUnit = base.tempUnit;
     merged.opacity = Math.min(100, Math.max(35, Number(merged.opacity) || 100));
     merged.chimeVolume = Math.min(100, Math.max(10, Number(merged.chimeVolume) || 80));
+    merged.muted = Boolean(merged.muted);
     merged.bgDim = Math.min(85, Math.max(0, Number(merged.bgDim) ?? 45));
     merged.bgBlur = Math.min(20, Math.max(0, Number(merged.bgBlur) ?? 2));
     if (!Array.isArray(merged.alarms)) merged.alarms = [];
@@ -175,6 +177,7 @@
     btnSettings: $('btnSettings'),
     pillOnTop: $('pillOnTop'),
     pillAwake: $('pillAwake'),
+    pillMuted: $('pillMuted'),
     btnWinMin: $('btnWinMin'),
     btnWinMax: $('btnWinMax'),
     btnWinClose: $('btnWinClose'),
@@ -380,12 +383,19 @@
     chimeSelect: $('chimeSelect'),
     timerSoundSelect: $('timerSoundSelect'),
     chkGentleFade: $('chkGentleFade'),
+    chkMuted: $('chkMuted'),
     chimeVolSlider: $('chimeVolSlider'),
     chimeVolVal: $('chimeVolVal'),
     btnPreviewQuarter: $('btnPreviewQuarter'),
     btnPreviewHour: $('btnPreviewHour'),
     citySearchForm: $('citySearchForm'),
     citySearchInput: $('citySearchInput'),
+
+    // Command Palette
+    cmdPalette: $('cmdPalette'),
+    cmdInput: $('cmdInput'),
+    cmdList: $('cmdList'),
+    cmdCount: $('cmdCount'),
 
     // Help Center Modal
     helpModal: $('helpModal'),
@@ -609,7 +619,8 @@
     return audio;
   }
 
-  function playGrandfatherChime(style = 'abbey-mellow', quarter = 1, strikeHours = 0, useFade = state.gentleFade !== false) {
+  function playGrandfatherChime(style = 'abbey-mellow', quarter = 1, strikeHours = 0, useFade = state.gentleFade !== false, force = false) {
+    if (state.muted && !force) return;
     stopActiveChimes();
     const isVelvet = style === 'abbey-mellow';
     const isSoft = isVelvet || style === 'westminster-soft' || style === 'winchester-soft';
@@ -634,9 +645,10 @@
   }
 
   function playChime(type = state.chimeType, options = {}) {
+    if (state.muted && !options.force) return;
     const useFade = options.fadeIn !== undefined ? options.fadeIn : (state.gentleFade !== false);
     if (GRANDFATHER_STYLES.has(type)) {
-      playGrandfatherChime(type, 1, options.strikeHours ?? 1, useFade);
+      playGrandfatherChime(type, 1, options.strikeHours ?? 1, useFade, Boolean(options.force));
       return;
     }
     stopActiveChimes();
@@ -2789,12 +2801,23 @@
     aztec: { name: 'Aztec / Mayan Sun Stone', img: 'dials/aztec.jpg' }
   };
 
+  function applyMuted(muted, notify = false) {
+    state.muted = Boolean(muted);
+    if (state.muted) stopActiveChimes();
+    if (els.chkMuted) els.chkMuted.checked = state.muted;
+    els.pillMuted?.classList.toggle('hidden', !state.muted);
+    saveState();
+    if (notify) showToast(state.muted ? 'Audio muted (Q to unmute)' : 'Audio unmuted');
+  }
+
   function applyGrandfatherDial(dialKey) {
     const key = GRANDFATHER_DIALS[dialKey] ? dialKey : 'westminster';
     state.grandfatherDial = key;
     const dial = GRANDFATHER_DIALS[key];
     if (els.faceGrandfather) els.faceGrandfather.dataset.gfDial = key;
-    if (els.gfDialImg) els.gfDialImg.setAttribute('href', dial.img);
+    if (els.gfDialImg && state.face === 'grandfather') {
+      els.gfDialImg.setAttribute('href', dial.img);
+    }
     els.gfDialBtns.forEach((b) => b.classList.toggle('active', b.dataset.gfDial === key));
     saveState();
   }
@@ -2803,6 +2826,12 @@
     state.face = face;
     els.faceChips.forEach((c) => c.classList.toggle('active', c.dataset.face === face));
     els.clockFaces.forEach((f) => f.classList.toggle('active', f.id === `face-${face}`));
+    if (face === 'grandfather' && els.gfDialImg) {
+      const dial = GRANDFATHER_DIALS[state.grandfatherDial] || GRANDFATHER_DIALS.westminster;
+      if (els.gfDialImg.getAttribute('href') !== dial.img) {
+        els.gfDialImg.setAttribute('href', dial.img);
+      }
+    }
     if (face === 'sundial') {
       loadSundialEngine()
         .then(() => {
@@ -3118,12 +3147,12 @@
       saveState();
     });
     els.btnPreviewQuarter?.addEventListener('click', () => {
-      playChime(state.chimeType, { strikeHours: 0 });
+      playChime(state.chimeType, { strikeHours: 0, force: true });
       showToast(`Previewing: ${getSoundLabel(state.chimeType)}`);
     });
     els.btnPreviewHour?.addEventListener('click', () => {
       const style = GRANDFATHER_STYLES.has(state.chimeType) ? state.chimeType : 'abbey-mellow';
-      playGrandfatherChime(style, 2, 3);
+      playGrandfatherChime(style, 2, 3, state.gentleFade !== false, true);
       showToast('Previewing Grandfather Hour + 3 Bongs');
     });
     els.chkRunAtLogin?.addEventListener('change', (e) => {
@@ -3164,6 +3193,8 @@
       saveState();
       showToast(state.gentleFade ? 'Gentle Fade-In enabled (dog-safe ramp)' : 'Gentle Fade-In disabled');
     });
+    els.chkMuted?.addEventListener('change', (e) => applyMuted(e.target.checked, true));
+    els.pillMuted?.addEventListener('click', () => applyMuted(false, true));
 
     // Weather unit & city search
     els.btnTempUnit.addEventListener('click', (e) => {
@@ -3441,13 +3472,191 @@
     els.chkConstLines.addEventListener('change', renderNightSky);
     els.chkSkyLabels.addEventListener('change', renderNightSky);
 
+    // ==================== HOROLOGICAL COMMAND PALETTE ====================
+    let cmdSelectedIdx = 0;
+    let cmdCurrentItems = [];
+
+    function parseQuickTimerQuery(raw) {
+      const cleaned = raw.trim().replace(/^timer\s+/i, '');
+      const rx = /^(?:(\d+)\s*h(?:ours?|rs?)?\s*)?(?:(\d+)\s*m(?:in(?:ute)?s?)?\s*)?(?:(\d+)\s*s(?:ec(?:ond)?s?)?\s*)?(.*)$/i;
+      const m = cleaned.match(rx);
+      if (!m) return null;
+      const h = Number(m[1] || 0);
+      const min = Number(m[2] || 0);
+      const sec = Number(m[3] || 0);
+      const totalSec = h * 3600 + min * 60 + sec;
+      if (totalSec <= 0 || totalSec > 86400) return null;
+      const label = (m[4] || '').trim();
+      const parts = [];
+      if (h) parts.push(`${h}h`);
+      if (min) parts.push(`${min}m`);
+      if (sec) parts.push(`${sec}s`);
+      return { totalSec, durText: parts.join(' '), label: label || `${parts.join(' ')} Timer` };
+    }
+
+    function getBaseCommands() {
+      const cmds = [
+        // Modes
+        { title: 'Clock View', sub: 'Main horological display', cat: 'Mode', kbd: '1', run: () => applyMode('clock') },
+        { title: 'Alarm Clock', sub: 'Gentle dog-safe wake-ups & daily alarms', cat: 'Mode', kbd: '2', run: () => applyMode('alarms') },
+        { title: 'Timers & Pomodoro', sub: 'Multi-timer countdown workbench', cat: 'Mode', kbd: '3', run: () => applyMode('timers') },
+        { title: 'Stopwatch', sub: 'Precision lap & split timing', cat: 'Mode', kbd: '4', run: () => applyMode('stopwatch') },
+        { title: 'World Clock & Solar Map', sub: 'Follow-the-sun terminator & cities', cat: 'Mode', kbd: '5', run: () => applyMode('world') },
+        { title: 'Night Sky Planisphere', sub: 'Overhead stars & constellations', cat: 'Mode', kbd: '6', run: () => applyMode('sky') },
+        // Clock Faces
+        { title: 'Chronograph Face', sub: '60fps hi-beat Swiss dial & day progress', cat: 'Face', run: () => { applyMode('clock'); applyFace('chrono'); } },
+        { title: 'Kinetic Flip Face', sub: '3D split-flap digital timepiece', cat: 'Face', run: () => { applyMode('clock'); applyFace('flip'); } },
+        { title: 'Orbital Solar Face', sub: 'Concentric luminous time rings', cat: 'Face', run: () => { applyMode('clock'); applyFace('orbital'); } },
+        { title: 'Editorial Face', sub: 'Minimalist typographic readout', cat: 'Face', run: () => { applyMode('clock'); applyFace('editorial'); } },
+        { title: 'Word Matrix Face', sub: 'Illuminated prose clock', cat: 'Face', run: () => { applyMode('clock'); applyFace('word'); } },
+        { title: 'Grandfather Clock Face', sub: '7 English & heritage dials', cat: 'Face', kbd: 'G', run: () => { applyMode('clock'); applyFace('grandfather'); } },
+        { title: '3D Sundial & Lunar Moondial', sub: 'Interactive WebGL San Marcos dial', cat: 'Face', run: () => { applyMode('clock'); applyFace('sundial'); } },
+        // Heritage Dials
+        ...Object.entries(GRANDFATHER_DIALS).map(([key, d]) => ({
+          title: `Dial: ${d.name}`,
+          sub: 'Switch Grandfather heritage dial',
+          cat: 'Dial',
+          run: () => { applyMode('clock'); applyFace('grandfather'); applyGrandfatherDial(key); showToast(`Grandfather: ${d.name}`); }
+        })),
+        // Themes
+        ...['obsidian', 'braun', 'cyber', 'solaris', 'arctic'].map((t) => ({
+          title: `Theme: ${t.charAt(0).toUpperCase() + t.slice(1)}`,
+          sub: 'Switch color palette',
+          cat: 'Theme',
+          run: () => { applyTheme(t); showToast(`Theme: ${t.toUpperCase()}`); }
+        })),
+        // Actions & Toggles
+        { title: state.muted ? 'Unmute All Audio' : 'Mute All Audio', sub: 'Silence or restore chimes & alarms', cat: 'Audio', kbd: 'Q', run: () => applyMuted(!state.muted, true) },
+        { title: state.dockCollapsed ? 'Show Info Dock' : 'Hide Info Dock', sub: 'Expand or collapse bottom telemetry cards', cat: 'View', kbd: 'I', run: () => { applyDockCollapsed(!state.dockCollapsed); showToast(state.dockCollapsed ? 'Info Cards Collapsed' : 'Info Cards Expanded'); } },
+        { title: 'Toggle Always on Top', sub: 'Pin floating window above other apps', cat: 'Window', kbd: 'P', run: () => els.btnPin.click() },
+        { title: 'Toggle Keep Screen Awake', sub: 'Prevent display sleep', cat: 'Window', kbd: 'K', run: () => els.btnAwake.click() },
+        { title: 'Cycle Window Size', sub: 'Micro Pill / Compact / Standard / Zen', cat: 'Window', kbd: 'M', run: () => els.btnSizeCycle.click() },
+        { title: 'Open Settings', sub: 'Appearance, chimes, weather location', cat: 'App', kbd: 'S', run: () => setDrawerOpen(true) },
+        { title: 'Open Help Center', sub: 'Guides, FAQ & keyboard shortcuts', cat: 'App', kbd: '?', run: () => setHelpOpen(true) },
+        // Quick Timers
+        { title: 'Start Pomodoro (25m)', sub: 'Jump to Timers & start 25-minute focus', cat: 'Timer', run: () => { ensureAudio(); applyMode('timers'); addTimer('Pomodoro Focus', 1500, true); showToast('Started 25m Pomodoro Focus'); } },
+        { title: 'Start Short Break (5m)', sub: 'Jump to Timers & start 5-minute break', cat: 'Timer', run: () => { ensureAudio(); applyMode('timers'); addTimer('Short Break', 300, true); showToast('Started 5m Short Break'); } }
+      ];
+      return cmds;
+    }
+
+    function renderCommandPalette() {
+      if (!els.cmdList || !els.cmdInput) return;
+      const q = els.cmdInput.value.trim();
+      const ql = q.toLowerCase();
+      const base = getBaseCommands();
+      const quickTimer = q ? parseQuickTimerQuery(q) : null;
+      const matched = ql
+        ? base.filter((c) => `${c.title} ${c.sub} ${c.cat}`.toLowerCase().includes(ql))
+        : base;
+
+      cmdCurrentItems = [];
+      if (quickTimer) {
+        cmdCurrentItems.push({
+          title: `Start ${quickTimer.durText} Timer — "${quickTimer.label}"`,
+          sub: 'Instant natural-language countdown',
+          cat: 'Quick Timer',
+          kbd: '↵',
+          run: () => {
+            ensureAudio();
+            applyMode('timers');
+            addTimer(quickTimer.label, quickTimer.totalSec, true);
+            showToast(`Started ${quickTimer.durText} timer: ${quickTimer.label}`);
+          }
+        });
+      }
+      cmdCurrentItems.push(...matched.slice(0, 14));
+      cmdSelectedIdx = Math.max(0, Math.min(cmdSelectedIdx, Math.max(0, cmdCurrentItems.length - 1)));
+
+      if (els.cmdCount) els.cmdCount.textContent = `${cmdCurrentItems.length} result${cmdCurrentItems.length === 1 ? '' : 's'}`;
+      if (!cmdCurrentItems.length) {
+        els.cmdList.innerHTML = '<div class="cmd-empty">No matching command. Try typing <strong>5m tea</strong> or a face, dial, or theme name.</div>';
+        return;
+      }
+      els.cmdList.innerHTML = cmdCurrentItems.map((c, idx) => `
+        <button type="button" class="cmd-item ${idx === cmdSelectedIdx ? 'selected' : ''}" data-cmd-idx="${idx}" role="option" aria-selected="${idx === cmdSelectedIdx}">
+          <div class="cmd-item-main">
+            <span class="cmd-item-title">${c.title}</span>
+            <span class="cmd-item-sub">${c.sub}</span>
+          </div>
+          <div class="cmd-item-right">
+            <span class="cmd-badge">${c.cat}</span>
+            ${c.kbd ? `<kbd class="cmd-esc-hint">${c.kbd}</kbd>` : ''}
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function setCmdPaletteOpen(open) {
+      if (!els.cmdPalette) return;
+      els.cmdPalette.classList.toggle('hidden', !open);
+      els.cmdPalette.setAttribute('aria-hidden', String(!open));
+      if (open) {
+        if (els.cmdInput) els.cmdInput.value = '';
+        cmdSelectedIdx = 0;
+        renderCommandPalette();
+        setTimeout(() => els.cmdInput?.focus(), 20);
+      }
+    }
+
+    function executeCommand(idx) {
+      const item = cmdCurrentItems[idx];
+      if (!item) return;
+      setCmdPaletteOpen(false);
+      item.run();
+    }
+
+    els.cmdPalette?.addEventListener('click', (e) => {
+      if (e.target === els.cmdPalette) setCmdPaletteOpen(false);
+    });
+    els.cmdInput?.addEventListener('input', () => {
+      cmdSelectedIdx = 0;
+      renderCommandPalette();
+    });
+    els.cmdInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (cmdCurrentItems.length) {
+          cmdSelectedIdx = (cmdSelectedIdx + 1) % cmdCurrentItems.length;
+          renderCommandPalette();
+          els.cmdList?.querySelector('.cmd-item.selected')?.scrollIntoView({ block: 'nearest' });
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (cmdCurrentItems.length) {
+          cmdSelectedIdx = (cmdSelectedIdx - 1 + cmdCurrentItems.length) % cmdCurrentItems.length;
+          renderCommandPalette();
+          els.cmdList?.querySelector('.cmd-item.selected')?.scrollIntoView({ block: 'nearest' });
+        }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        executeCommand(cmdSelectedIdx);
+      }
+    });
+    els.cmdList?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cmd-idx]');
+      if (btn) executeCommand(Number(btn.dataset.cmdIdx));
+    });
+
     // Global Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
       const k = e.key.toLowerCase();
+      // Ctrl+K / Cmd+K opens Horological Command Palette from anywhere
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && k === 'k') {
+        e.preventDefault();
+        const isOpen = els.cmdPalette && !els.cmdPalette.classList.contains('hidden');
+        setCmdPaletteOpen(!isOpen);
+        return;
+      }
       // Escape always closes active overlays even when an input/search field is focused
       if (k === 'escape') {
         if (!els.alarmBanner.classList.contains('hidden')) {
           dismissAlarm();
+          return;
+        }
+        if (els.cmdPalette && !els.cmdPalette.classList.contains('hidden')) {
+          setCmdPaletteOpen(false);
+          if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
           return;
         }
         if (!els.helpModal.classList.contains('hidden')) {
@@ -3468,6 +3677,15 @@
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return;
+      if (k === '/') {
+        e.preventDefault();
+        setCmdPaletteOpen(true);
+        return;
+      }
+      if (k === 'q') {
+        applyMuted(!state.muted, true);
+        return;
+      }
       if (k === 'f1' || k === '?' || k === 'h') {
         e.preventDefault();
         setHelpOpen(els.helpModal.classList.contains('hidden'));
@@ -3552,6 +3770,7 @@
     els.dialCaliber.textContent = state.sweep ? 'HI-BEAT 60FPS' : 'QUARTZ 1HZ';
 
     applyTheme(state.theme);
+    applyMuted(state.muted, false);
     applyPhotoBackground();
     renderWeather();
     applyDockCollapsed(state.dockCollapsed);

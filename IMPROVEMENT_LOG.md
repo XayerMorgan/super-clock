@@ -60,6 +60,7 @@
 - **Initial Rule:** Always verify UI changes in both desktop (`1280×800`) and mobile (`390×844`) viewports via the browser subagent, plus run automated Node checks after every edit.
 - **Pass 1 Learning:** Always test narrow/mobile headers with **active badges** (Alarm + Timer counts visible) so dynamic badges never trigger overflow, and verify CSS/JS edits in a fresh tab so Chromium MemoryCache cannot serve stale assets.
 - **Pass 2 Learning:** Run `npm test` before every browser pass to catch unreferenced assets or broken DOM IDs in <500 ms, and audit the full initial network request list to spot eager hidden-view image/script fetches.
+- **Pass 3 Learning:** Hidden `display: none` SVG `<image href="...">` elements still trigger eager browser downloads on boot; encode boot-budget invariants (no eager heavy scripts or hidden-face dial URLs) directly into `npm test`.
 
 ---
 
@@ -142,3 +143,48 @@
 | 9 | Identity | 8 | 8 | Preserved horological craft and local-first architecture. |
 | 10 | Wow | 7 | 7 | Ready for Pass 3 signature Wow moment. |
 | | **Average** | **7.1** | **7.7** | **+0.6 (Total +1.4 from baseline)** |
+
+---
+
+## Pass 3 (The Wow Pass): Horological Command Palette, Global Mute & Zero-Dial Boot (2026-12-19)
+
+### Changes Shipped
+1. **Horological Command Palette (`Ctrl+K` / `Cmd+K` / `/`) (`app/index.html`, `app/styles.css`, `app/app.js`):**
+   - Frosted-glass Obsidian & Warm Amber spotlight palette with instant fuzzy filtering across all 7 faces, 7 Grandfather heritage dials, 6 modes, 5 themes, 4 sizes, audio/window toggles, and Pomodoro/Break starters.
+   - **Natural-language quick timer parser:** Typing e.g. `5m tea`, `10m focus`, `90s`, or `1h 15m roast` synthesizes an instant top action (`Start 5m Timer — "tea"`); pressing `Enter` jumps to Timers and starts the countdown immediately.
+   - Full keyboard navigation (`↑` / `↓` / `Enter` / `Escape`) with accessible `role="dialog"` & `role="listbox"`.
+2. **Global Audio Mute (`Q` / Settings / Topbar `MUTED` Pill) (`app/index.html`, `app/styles.css`, `app/app.js`):**
+   - Added persisted `state.muted` respected by `playChime()` and `playGrandfatherChime()` (explicit Settings preview buttons still audition sounds via `{ force: true }`).
+   - Added `Q` shortcut, Settings `Mute All Audio (Q)` toggle, and a clickable red-tinted `MUTED` status pill in the topbar for 1-click unmute.
+3. **Zero-Dial Boot Optimization (`app/index.html`, `app/app.js`, `tests/superclock.test.mjs`):**
+   - Removed hardcoded `href="dials/westminster.jpg"` from `#gfDialImg` and deferred setting it until `state.face === 'grandfather'`, cutting 2 more eager image fetches from Chronograph boot.
+   - Expanded `npm test` to **9 tests** (all passing in 262 ms).
+
+### Verification Evidence
+- `npm test`: **9/9 passing** (262 ms).
+- Browser verification (`http://localhost:8765/?v=pass3`, fresh `1280×800` tab):
+  - **Initial wall-clock load time:** **1,660 ms → 508 ms → 375 ms** (**77.4% faster than baseline**).
+  - **Initial requests:** **13 → 11 → 9** (`0` console errors, `0` failed requests; `three.min.js`, `sundial3d.js`, and `dials/westminster.jpg` all excluded from boot).
+  - Command Palette (`/` → `5m tea` → `Enter`): surfaced Quick Timer, switched to Timers, started running 5:00 countdown labeled `tea`, badge updated to `1`.
+  - Global Mute (`Q` → `#pillMuted` visible → click `#pillMuted` → hidden): verified.
+  - Command Palette Jump (`/` → `aztec` → `Enter`): jumped directly to `Clock → Grandfather → Aztec Sun Stone` and dynamically loaded `dials/aztec.jpg` (`200 OK`, `0` errors).
+
+### Scorecard After Pass 3
+| # | Dimension | Baseline | Pass 3 | Delta | Evidence |
+|---|---|---|---|---|---|
+| 1 | Core value | 8 | 9 | +1 | All 7 faces & 6 modes + instant natural-language timers & 1-click gentle alarms. |
+| 2 | User experience | 6 | 9 | +3 | Command Palette (`Ctrl+K`/`/`), `Escape` fixed everywhere, `Ctrl+key` safe, mobile `390px` header fits cleanly, Undo on deletes, 1-click alarm presets. |
+| 3 | Visual craft | 7 | 8 | +1 | Frosted Obsidian/Amber Command Palette, custom Gentle Fade toggle, tactile day pills, distinct hourglass Timers icon, sharp q84 dials. |
+| 4 | Sound and feedback | 7 | 8 | +1 | Added global Mute (`Q`) + clickable `MUTED` pill + Undo toasts; live audio playback remains UNVERIFIED in headless browser. |
+| 5 | Performance | 5 | 9 | +4 | **-5.07 MB** assets (-56% `app/`), **-640 KB** deferred JS, **0** eager dial JPEGs on boot, **77.4% faster** load (`1,660 ms → 375 ms`), requests `13 → 9`. |
+| 6 | Code health | 5 | 8 | +3 | 9-test `npm test` suite (262 ms), synced Help/Settings copy, state sanitization; `app.js` remains monolithic (next-run target). |
+| 7 | Reliability | 6 | 8 | +2 | Corrupted `localStorage` sanitization, WebGL try/catch fallback, Undo recovery on deletes. |
+| 8 | Accessibility | 4 | 7 | +3 | `:focus-visible`, `prefers-reduced-motion`, ARIA labels/dialogs, live toast region, working `Escape` exit. |
+| 9 | Identity | 8 | 9 | +1 | Cohesive horological Command Palette + San Marcos 3D Sundial + dog-safe gentle alarms. |
+| 10 | Wow | 7 | 9 | +2 | Typing `/` → `5m tea` → `Enter` or `/` → `aztec` → `Enter` feels effortless on the 1st and 100th use. |
+| | **Average** | **6.3** | **8.4** | **+2.1** | |
+
+### Next-Run Highest-Value Targets
+1. **Modularize `app/app.js` (~3,800 lines) & add unit tests for astronomy/alarm math:** Extract pure astronomy (solar terminator, lunar phase, LST sky) and alarm scheduling into ES modules tested directly by `npm test`.
+2. **Night Sky Planisphere label collision avoidance & Chronograph 3 o'clock date clarity:** Add simple radial collision nudging for dense constellation/star labels (`Deneb`, `Antares`) and subtle translucent date-window readability when the hour hand passes 3 o'clock.
+3. **Offline/Cached Fonts & Electron Packaging Verification:** Bundle or gracefully fallback local system fonts when completely offline, verify `npm run build:win:portable` size reduction from the 5.07 MB dial savings, and decide whether to remove the 2 unused dial files (`sundial-sanmarcos.jpg`, `moondial-lunar.jpg`).
