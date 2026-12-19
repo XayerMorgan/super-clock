@@ -57,20 +57,43 @@
     austinSeeded: true
   };
 
+  const VALID_THEMES = new Set(['obsidian', 'braun', 'cyber', 'solaris', 'arctic']);
+  const VALID_FACES = new Set(['chrono', 'flip', 'orbital', 'editorial', 'word', 'grandfather', 'sundial']);
+  const VALID_MODES = new Set(['clock', 'alarms', 'timers', 'stopwatch', 'world', 'sky']);
+  const VALID_SIZES = new Set(['micro', 'compact', 'standard', 'zen']);
+
+  function sanitizeState(rawObj) {
+    const base = structuredClone(DEFAULT_STATE);
+    if (!rawObj || typeof rawObj !== 'object') return base;
+    const merged = { ...base, ...rawObj };
+    if (!VALID_THEMES.has(merged.theme)) merged.theme = base.theme;
+    if (!VALID_FACES.has(merged.face)) merged.face = base.face;
+    if (!VALID_MODES.has(merged.mode)) merged.mode = base.mode;
+    if (!VALID_SIZES.has(merged.size)) merged.size = base.size;
+    if (merged.tempUnit !== 'F' && merged.tempUnit !== 'C') merged.tempUnit = base.tempUnit;
+    merged.opacity = Math.min(100, Math.max(35, Number(merged.opacity) || 100));
+    merged.chimeVolume = Math.min(100, Math.max(10, Number(merged.chimeVolume) || 80));
+    merged.bgDim = Math.min(85, Math.max(0, Number(merged.bgDim) ?? 45));
+    merged.bgBlur = Math.min(20, Math.max(0, Number(merged.bgBlur) ?? 2));
+    if (!Array.isArray(merged.alarms)) merged.alarms = [];
+    if (!Array.isArray(merged.worldCities) || !merged.worldCities.length) {
+      merged.worldCities = structuredClone(base.worldCities);
+    }
+    if (!rawObj.austinSeeded && Array.isArray(merged.worldCities)) {
+      const hasAustin = merged.worldCities.some((c) => /^austin\b/i.test(c.name || ''));
+      if (!hasAustin) {
+        merged.worldCities.unshift({ name: 'Austin, TX', tz: 'America/Chicago' });
+      }
+      merged.austinSeeded = true;
+    }
+    return merged;
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return structuredClone(DEFAULT_STATE);
-      const parsed = JSON.parse(raw);
-      const merged = { ...structuredClone(DEFAULT_STATE), ...parsed };
-      if (!parsed.austinSeeded && Array.isArray(merged.worldCities)) {
-        const hasAustin = merged.worldCities.some((c) => /^austin\b/i.test(c.name || ''));
-        if (!hasAustin) {
-          merged.worldCities.unshift({ name: 'Austin, TX', tz: 'America/Chicago' });
-        }
-        merged.austinSeeded = true;
-      }
-      return merged;
+      return sanitizeState(JSON.parse(raw));
     } catch {
       return structuredClone(DEFAULT_STATE);
     }
@@ -2012,10 +2035,50 @@
   let sdOffsetMin = 0;
   let sdPlayTimer = null;
   let sundial3d = null;
+  let sundialLoadPromise = null;
+
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[data-lazy-src="${src}"]`);
+      if (existing) {
+        if (existing.dataset.loaded === '1') return resolve();
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener('error', () => reject(new Error(`Failed to load ${src}`)), { once: true });
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = false;
+      s.dataset.lazySrc = src;
+      s.addEventListener('load', () => {
+        s.dataset.loaded = '1';
+        resolve();
+      }, { once: true });
+      s.addEventListener('error', () => reject(new Error(`Failed to load ${src}`)), { once: true });
+      document.body.appendChild(s);
+    });
+  }
+
+  function loadSundialEngine() {
+    if (window.SuperSundial3D) return Promise.resolve();
+    if (!sundialLoadPromise) {
+      sundialLoadPromise = loadScriptOnce('vendor/three.min.js')
+        .then(() => loadScriptOnce('sundial3d.js'))
+        .catch((err) => {
+          sundialLoadPromise = null;
+          throw err;
+        });
+    }
+    return sundialLoadPromise;
+  }
 
   function ensureSundial3D() {
     if (!sundial3d && window.SuperSundial3D && els.sundial3dViewport) {
-      sundial3d = new window.SuperSundial3D(els.sundial3dViewport);
+      try {
+        sundial3d = new window.SuperSundial3D(els.sundial3dViewport);
+      } catch {
+        sundial3d = null;
+      }
     }
     return sundial3d;
   }
@@ -2741,9 +2804,16 @@
     els.faceChips.forEach((c) => c.classList.toggle('active', c.dataset.face === face));
     els.clockFaces.forEach((f) => f.classList.toggle('active', f.id === `face-${face}`));
     if (face === 'sundial') {
-      const sd3 = ensureSundial3D();
-      updateSundial();
-      if (sd3) setTimeout(() => sd3.resize(), 30);
+      loadSundialEngine()
+        .then(() => {
+          if (state.face !== 'sundial') return;
+          const sd3 = ensureSundial3D();
+          updateSundial();
+          if (sd3) setTimeout(() => sd3.resize(), 30);
+        })
+        .catch(() => {
+          showToast('3D Sundial unavailable in this browser');
+        });
     }
     saveState();
   }
@@ -3012,7 +3082,7 @@
       lastSecond = -1;
       renderWorldClock();
       renderAlarms();
-      updateSundial();
+      if (state.face === 'sundial') updateSundial();
     });
     els.chkSweep.addEventListener('change', (e) => {
       state.sweep = e.target.checked;
@@ -3488,7 +3558,6 @@
     applyGrandfatherDial(state.grandfatherDial);
     applyFace(state.face);
     applyMode(state.mode);
-    updateSundial();
     applySize(state.size);
     applyOpacity(state.opacity);
     applyOnTop(state.onTop);

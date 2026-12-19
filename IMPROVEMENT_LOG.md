@@ -59,6 +59,7 @@
 ## Playbook (Recursive Method Notes)
 - **Initial Rule:** Always verify UI changes in both desktop (`1280×800`) and mobile (`390×844`) viewports via the browser subagent, plus run automated Node checks after every edit.
 - **Pass 1 Learning:** Always test narrow/mobile headers with **active badges** (Alarm + Timer counts visible) so dynamic badges never trigger overflow, and verify CSS/JS edits in a fresh tab so Chromium MemoryCache cannot serve stale assets.
+- **Pass 2 Learning:** Run `npm test` before every browser pass to catch unreferenced assets or broken DOM IDs in <500 ms, and audit the full initial network request list to spot eager hidden-view image/script fetches.
 
 ---
 
@@ -101,3 +102,43 @@
 | 10 | Wow | 7 | 7 | Alarms now feel cohesive; signature wow pass coming in Pass 3. |
 | | **Average** | **6.3** | **7.1** | **+0.8** |
 
+
+---
+
+## Pass 2: Performance, Asset Optimization, State Hardening & Automated Tests (2026-12-19)
+
+### Changes Shipped
+1. **Dedicated Asset Cleanup Commit (`6d194de` — `app/dials/*.jpg`):**
+   - Re-encoded all 9 `1024×1024` dial JPEGs at quality 84 progressive JPEG: **6.89 MB → 1.82 MB** (**5.07 MB saved**, **73.5% reduction**). Total `app/` size dropped from **9.05 MB → 3.98 MB** (**-56%**).
+   - Visually verified `westminster.jpg` filigree & Roman numerals remain razor-sharp with zero visible artifacts.
+   - *Unused assets discovered & left untouched per Git Safety rules:* `app/dials/sundial-sanmarcos.jpg` (148 KB optimized) and `app/dials/moondial-lunar.jpg` (173 KB optimized) are currently unreferenced by code (`sundial3d.js` uses procedural canvas textures); listed here rather than deleted in case they are kept for future 2D fallback.
+2. **On-Demand Lazy Loading of Three.js & 3D Sundial (`app/index.html`, `app/app.js`):**
+   - Removed synchronous `<script src="vendor/three.min.js">` (608 KB) and `<script src="sundial3d.js">` (32 KB) from `app/index.html`.
+   - Added `loadSundialEngine()` in `app/app.js` to dynamically load Three.js + Sundial3D only when `Sundial` is selected, and removed eager `updateSundial()` WebGL initialization on boot when landing on Chronograph.
+3. **State Persistence Hardening (`app/app.js`):**
+   - Added `sanitizeState()` in `loadState()` to validate enums (`theme`, `face`, `mode`, `size`, `tempUnit`), clamp numeric ranges (`opacity`, `chimeVolume`, `bgDim`, `bgBlur`), and guard array fields (`alarms`, `worldCities`) against corrupted `localStorage`.
+4. **Automated Test Suite (`tests/superclock.test.mjs`, `package.json`):**
+   - Added `npm test` (`node --test tests/superclock.test.mjs`, 7 tests, ~340 ms) verifying JS syntax, HTML↔JS DOM ID integrity, bundled audio/dial asset existence, lazy Three.js loading, a11y CSS rules, Help/Settings doc sync, and keyboard `Escape`/modifier guards.
+
+### Verification Evidence
+- `npm test`: **7/7 passing** (340 ms).
+- Browser verification (`http://localhost:8765/?v=pass2`, fresh `1280×800` tab):
+  - **Initial wall-clock load time:** **1,660 ms → 508 ms** (**69.4% faster**).
+  - **Initial requests:** **13 → 11** (`initialHasThree: false`, `initialHasSundial: false`, saving **640 KB** of JS + WebGL context boot).
+  - Clicking `Sundial` dynamically loaded `vendor/three.min.js` + `sundial3d.js` and rendered the 3D San Marcos Sundial (`918×553`) with **0 console errors** and **0 failed requests**.
+  - Switching to `Grandfather` rendered the optimized Westminster dial with **0 console errors**.
+
+### Scorecard After Pass 2
+| # | Dimension | Pass 1 | Pass 2 | Evidence |
+|---|---|---|---|---|
+| 1 | Core value | 8 | 8 | All 7 faces & 6 modes verified; 3D Sundial loads smoothly on demand. |
+| 2 | User experience | 8 | 8 | Faster startup (`508 ms` vs `1,660 ms`); zero regressions. |
+| 3 | Visual craft | 8 | 8 | Optimized dials verified sharp; 3D Sundial shadow & verdigris dial verified. |
+| 4 | Sound and feedback | 7 | 7 | Audio asset integrity now verified automatically by `npm test`; live audio output remains UNVERIFIED. |
+| 5 | Performance | 5 | 8 | **-5.07 MB** dial assets (-56% total app), **-640 KB** deferred JS, **69.4% faster** load (`1,660 ms → 508 ms`), zero WebGL boot cost on default face. |
+| 6 | Code health | 6 | 8 | 7-test zero-dependency `npm test` suite passing in 340 ms; state sanitization extracted cleanly. |
+| 7 | Reliability | 7 | 8 | Corrupted `localStorage` sanitization + try/catch WebGL fallback + Undo toasts. |
+| 8 | Accessibility | 7 | 7 | Preserved Pass 1 a11y core (verified via automated test). |
+| 9 | Identity | 8 | 8 | Preserved horological craft and local-first architecture. |
+| 10 | Wow | 7 | 7 | Ready for Pass 3 signature Wow moment. |
+| | **Average** | **7.1** | **7.7** | **+0.6 (Total +1.4 from baseline)** |
