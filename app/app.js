@@ -31,7 +31,12 @@
     hourStrikes: true,
     quietHours: false,
     chimeVolume: 80,
-    chimeType: 'westminster-soft',
+    chimeType: 'abbey-mellow',
+    timerSound: 'felt-piano',
+    gentleFade: true,
+    sundialView: 'auto',
+    sundialUseSanMarcos: true,
+    alarms: [],
     tempUnit: 'F',
     onTop: false,
     keepAwake: false,
@@ -88,6 +93,7 @@
     { name: 'Denver', tz: 'America/Denver', lat: 39.74, lon: -104.99 },
     { name: 'Chicago', tz: 'America/Chicago', lat: 41.88, lon: -87.63 },
     { name: 'Austin, TX', tz: 'America/Chicago', lat: 30.27, lon: -97.74 },
+    { name: 'San Marcos, TX', tz: 'America/Chicago', lat: 29.8833, lon: -97.9414 },
     { name: 'Mexico City', tz: 'America/Mexico_City', lat: 19.43, lon: -99.13 },
     { name: 'New York', tz: 'America/New_York', lat: 40.71, lon: -74.01 },
     { name: 'Toronto', tz: 'America/Toronto', lat: 43.65, lon: -79.38 },
@@ -135,6 +141,7 @@
     views: document.querySelectorAll('.view'),
     faceChips: document.querySelectorAll('#faceSwitcher .chip'),
     clockFaces: document.querySelectorAll('.clock-face'),
+    alarmBadge: $('alarmBadge'),
     timerBadge: $('timerBadge'),
 
     // Topbar controls
@@ -269,7 +276,40 @@
     customM: $('customM'),
     customS: $('customS'),
     timerList: $('timerList'),
+    timerSoundQuick: $('timerSoundQuick'),
     btnTestChime: $('btnTestChime'),
+
+    // Sundial & Lunar Moondial (True 3D WebGL)
+    faceSundial: $('face-sundial'),
+    sundial3dViewport: $('sundial3dViewport'),
+    sdModeBadge: $('sdModeBadge'),
+    sdHudTime: $('sdHudTime'),
+    sdSolarTime: $('sdSolarTime'),
+    sdAltAz: $('sdAltAz'),
+    sdMoonStat: $('sdMoonStat'),
+    sdEot: $('sdEot'),
+    sdModeBtns: document.querySelectorAll('#sdModeSwitcher .gf-dial-btn'),
+    btnSdOrbit: $('btnSdOrbit'),
+    btnSdLocation: $('btnSdLocation'),
+    btnSdPlay: $('btnSdPlay'),
+    sdTimeScrub: $('sdTimeScrub'),
+    btnSdScrubReset: $('btnSdScrubReset'),
+
+    // Alarm Clock
+    nextAlarmTime: $('nextAlarmTime'),
+    nextAlarmMeta: $('nextAlarmMeta'),
+    nextAlarmCountdown: $('nextAlarmCountdown'),
+    alarmCreateForm: $('alarmCreateForm'),
+    alarmTimeInput: $('alarmTimeInput'),
+    alarmLabelInput: $('alarmLabelInput'),
+    alarmDayPills: document.querySelectorAll('#alarmDayPills .day-pill'),
+    alarmDayPresets: document.querySelectorAll('[data-day-preset]'),
+    alarmSoundSelect: $('alarmSoundSelect'),
+    btnPreviewAlarmSound: $('btnPreviewAlarmSound'),
+    alarmFadeInput: $('alarmFadeInput'),
+    alarmSnoozeInput: $('alarmSnoozeInput'),
+    alarmCountLabel: $('alarmCountLabel'),
+    alarmList: $('alarmList'),
 
     // Stopwatch
     swDisplay: $('swDisplay'),
@@ -315,6 +355,8 @@
     chkRunAtLogin: $('chkRunAtLogin'),
     chkSystemTray: $('chkSystemTray'),
     chimeSelect: $('chimeSelect'),
+    timerSoundSelect: $('timerSoundSelect'),
+    chkGentleFade: $('chkGentleFade'),
     chimeVolSlider: $('chimeVolSlider'),
     chimeVolVal: $('chimeVolVal'),
     btnPreviewQuarter: $('btnPreviewQuarter'),
@@ -335,6 +377,8 @@
     toast: $('toast'),
     alarmBanner: $('alarmBanner'),
     alarmTitle: $('alarmTitle'),
+    alarmSub: $('alarmSub'),
+    btnSnoozeAlarm: $('btnSnoozeAlarm'),
     btnDismissAlarm: $('btnDismissAlarm')
   };
 
@@ -363,24 +407,111 @@
   }
 
   // ==================== HIGH-QUALITY ELEVENLABS STUDIO AUDIO ENGINE ====================
+  const SOUND_GROUPS = [
+    {
+      label: 'Ultra-Soothing · Dog-Safe (Whisper)',
+      items: [
+        { id: 'felt-piano', name: 'Warm Felt Piano Chord' },
+        { id: 'raindrop-marimba', name: 'Raindrop Wood Marimba' },
+        { id: 'bamboo-wind', name: 'Bamboo Wind Chime' },
+        { id: 'harp-breeze', name: 'Celtic Harp Breeze' },
+        { id: 'zen', name: 'Zen Singing Bowl' }
+      ]
+    },
+    {
+      label: 'Warm & Melodic (Pomodoro & Gentle Wake)',
+      items: [
+        { id: 'kalimba-lullaby', name: 'Kalimba Lullaby' },
+        { id: 'rhodes-dawn', name: 'Warm Rhodes Sunrise' },
+        { id: 'acoustic-harmonics', name: 'Nylon Guitar Harmonics' },
+        { id: 'san-marcos-creek', name: 'San Marcos Spring River Chime' }
+      ]
+    },
+    {
+      label: 'Mellow Grandfather (Soft-Attack, Dog-Friendly)',
+      items: [
+        { id: 'abbey-mellow', name: 'Abbey Velvet Chime (Ultra-Soft)' },
+        { id: 'westminster-soft', name: 'Warm Parlor Westminster (Soft)' },
+        { id: 'winchester-soft', name: 'Soft Cathedral Winchester (Mellow)' }
+      ]
+    },
+    {
+      label: 'Classic & Crisp',
+      items: [
+        { id: 'chime', name: 'Crystal Chime' },
+        { id: 'bell', name: 'Horological Bell' },
+        { id: 'pulse', name: 'Modern Pulse' },
+        { id: 'winchester', name: 'Winchester Grandfather (Bold)' },
+        { id: 'westminster', name: 'Westminster Big Ben (Bold)' }
+      ]
+    }
+  ];
+
   const SOUND_FILES = {
+    // Ultra-Soothing (Dog-Safe)
+    'felt-piano': 'sounds/felt-piano.mp3',
+    'raindrop-marimba': 'sounds/raindrop-marimba.mp3',
+    'bamboo-wind': 'sounds/bamboo-wind.mp3',
+    'harp-breeze': 'sounds/harp-breeze.mp3',
+    zen: 'sounds/zen-bowl.mp3',
+    // Warm & Melodic
+    'kalimba-lullaby': 'sounds/kalimba-lullaby.mp3',
+    'rhodes-dawn': 'sounds/rhodes-dawn.mp3',
+    'acoustic-harmonics': 'sounds/acoustic-harmonics.mp3',
+    'san-marcos-creek': 'sounds/san-marcos-creek.mp3',
+    // Grandfather & Horological
+    'abbey-mellow': 'sounds/abbey-mellow.mp3',
+    'mantel-velvet-bong': 'sounds/mantel-velvet-bong.mp3',
     'westminster-soft': 'sounds/westminster-soft.mp3',
     'winchester-soft': 'sounds/winchester-soft.mp3',
     'bong-soft': 'sounds/grandfather-bong-soft.mp3',
     winchester: 'sounds/winchester-chime.mp3',
     westminster: 'sounds/westminster-chime.mp3',
     bong: 'sounds/grandfather-bong.mp3',
-    zen: 'sounds/zen-bowl.mp3',
+    // Classic
     chime: 'sounds/crystal-chime.mp3',
     bell: 'sounds/horological-bell.mp3',
     pulse: 'sounds/modern-pulse.mp3'
   };
 
-  const GRANDFATHER_STYLES = new Set(['westminster-soft', 'winchester-soft', 'winchester', 'westminster']);
+  const GRANDFATHER_STYLES = new Set(['abbey-mellow', 'westminster-soft', 'winchester-soft', 'winchester', 'westminster']);
+
+  function getSoundLabel(id) {
+    for (const grp of SOUND_GROUPS) {
+      const found = grp.items.find((x) => x.id === id);
+      if (found) return found.name;
+    }
+    return id || 'Warm Felt Piano Chord';
+  }
+
+  function populateSoundSelects() {
+    const selects = [els.chimeSelect, els.timerSoundSelect, els.timerSoundQuick, els.alarmSoundSelect].filter(Boolean);
+    selects.forEach((sel) => {
+      sel.innerHTML = '';
+      SOUND_GROUPS.forEach((grp) => {
+        const og = document.createElement('optgroup');
+        og.label = grp.label;
+        grp.items.forEach((item) => {
+          const opt = document.createElement('option');
+          opt.value = item.id;
+          opt.textContent = item.name;
+          og.appendChild(opt);
+        });
+        sel.appendChild(og);
+      });
+    });
+    if (els.chimeSelect) els.chimeSelect.value = SOUND_FILES[state.chimeType] ? state.chimeType : 'abbey-mellow';
+    if (els.timerSoundSelect) els.timerSoundSelect.value = SOUND_FILES[state.timerSound] ? state.timerSound : 'felt-piano';
+    if (els.timerSoundQuick) els.timerSoundQuick.value = SOUND_FILES[state.timerSound] ? state.timerSound : 'felt-piano';
+    if (els.alarmSoundSelect) els.alarmSoundSelect.value = 'rhodes-dawn';
+  }
 
   let alarmInterval = null;
   let activeAudios = [];
   let scheduledTimeouts = [];
+  let fadeIntervals = [];
+  let activeRingingAlarm = null;
+  let snoozedAlarm = null;
 
   function ensureAudio() {
     // Kept for compatibility with UI click handlers
@@ -394,6 +525,8 @@
   function stopActiveChimes() {
     scheduledTimeouts.forEach((id) => clearTimeout(id));
     scheduledTimeouts = [];
+    fadeIntervals.forEach((id) => clearInterval(id));
+    fadeIntervals = [];
     activeAudios.forEach((a) => {
       try {
         a.pause();
@@ -403,26 +536,49 @@
     activeAudios = [];
   }
 
-  function playSoundFile(key, volScale = 1.0) {
+  function playSoundFile(key, volScale = 1.0, fadeMs = 0) {
     const src = SOUND_FILES[key];
     if (!src) return null;
     const audio = new Audio(src);
-    audio.volume = Math.max(0, Math.min(1, getMasterChimeGain() * volScale));
+    const targetVol = Math.max(0, Math.min(1, getMasterChimeGain() * volScale));
+    audio.volume = fadeMs > 0 ? Math.max(0.04, targetVol * 0.14) : targetVol;
     activeAudios.push(audio);
+
+    let fadeId = null;
+    if (fadeMs > 0) {
+      const startTs = performance.now();
+      const startVol = audio.volume;
+      fadeId = setInterval(() => {
+        const t = Math.min(1, (performance.now() - startTs) / fadeMs);
+        audio.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * t));
+        if (t >= 1) {
+          clearInterval(fadeId);
+          fadeIntervals = fadeIntervals.filter((x) => x !== fadeId);
+        }
+      }, 60);
+      fadeIntervals.push(fadeId);
+    }
+
     audio.addEventListener('ended', () => {
+      if (fadeId) {
+        clearInterval(fadeId);
+        fadeIntervals = fadeIntervals.filter((x) => x !== fadeId);
+      }
       activeAudios = activeAudios.filter((x) => x !== audio);
     });
     audio.play().catch(() => {});
     return audio;
   }
 
-  function playGrandfatherChime(style = 'westminster-soft', quarter = 1, strikeHours = 0) {
+  function playGrandfatherChime(style = 'abbey-mellow', quarter = 1, strikeHours = 0, useFade = state.gentleFade !== false) {
     stopActiveChimes();
-    const isSoft = style === 'westminster-soft' || style === 'winchester-soft';
-    const chimeKey = SOUND_FILES[style] ? style : 'westminster-soft';
-    const bongKey = isSoft ? 'bong-soft' : 'bong';
+    const isVelvet = style === 'abbey-mellow';
+    const isSoft = isVelvet || style === 'westminster-soft' || style === 'winchester-soft';
+    const chimeKey = SOUND_FILES[style] ? style : 'abbey-mellow';
+    const bongKey = isVelvet ? 'mantel-velvet-bong' : (isSoft ? 'bong-soft' : 'bong');
+    const fadeMs = useFade ? 1400 : 0;
     // Play studio-recorded grandfather clock quarter melody
-    playSoundFile(chimeKey, isSoft ? 0.92 : 1.0);
+    playSoundFile(chimeKey, isSoft ? 0.9 : 1.0, fadeMs);
 
     // If top-of-the-hour or previewing hour strikes, toll the cathedral gong 1..12 times
     if (strikeHours > 0) {
@@ -431,20 +587,23 @@
       const bongSpacingMs = 2150;
       for (let i = 0; i < count; i++) {
         const tid = setTimeout(() => {
-          playSoundFile(bongKey, isSoft ? 0.9 : 1.0);
+          playSoundFile(bongKey, isSoft ? 0.88 : 1.0, useFade ? 350 : 0);
         }, chimeLeadMs + i * bongSpacingMs);
         scheduledTimeouts.push(tid);
       }
     }
   }
 
-  function playChime(type = state.chimeType) {
+  function playChime(type = state.chimeType, options = {}) {
+    const useFade = options.fadeIn !== undefined ? options.fadeIn : (state.gentleFade !== false);
     if (GRANDFATHER_STYLES.has(type)) {
-      playGrandfatherChime(type, 1, 1);
+      playGrandfatherChime(type, 1, options.strikeHours ?? 1, useFade);
       return;
     }
     stopActiveChimes();
-    playSoundFile(SOUND_FILES[type] ? type : 'zen', 1.0);
+    const key = SOUND_FILES[type] ? type : 'felt-piano';
+    const fadeMs = useFade ? (options.fadeMs || 1500) : 0;
+    playSoundFile(key, options.volScale ?? 1.0, fadeMs);
   }
 
   function isQuietHour(hr24) {
@@ -454,7 +613,7 @@
   function triggerScheduledClockChime(hr24, min) {
     if (isQuietHour(hr24)) return;
     const isGrandfather = GRANDFATHER_STYLES.has(state.chimeType);
-    const gfStyle = isGrandfather ? state.chimeType : 'westminster-soft';
+    const gfStyle = isGrandfather ? state.chimeType : 'abbey-mellow';
 
     if (min === 0 && state.hourlyChime) {
       if (isGrandfather) {
@@ -468,22 +627,73 @@
     }
   }
 
-  function triggerAlarmBanner(label) {
-    els.alarmTitle.textContent = `${label} — Complete!`;
+  function triggerAlarmBanner(label, options = {}) {
+    const kind = options.kind || 'timer';
+    const soundKey = options.sound || (kind === 'timer' ? (state.timerSound || 'felt-piano') : (state.chimeType || 'rhodes-dawn'));
+    const useFade = options.fadeIn !== undefined ? options.fadeIn : (state.gentleFade !== false);
+    const snoozeMin = options.snoozeMin || 9;
+
+    activeRingingAlarm = kind === 'alarm' ? {
+      alarmId: options.alarmId || null,
+      label,
+      sound: soundKey,
+      fadeIn: useFade,
+      snoozeMin
+    } : null;
+
+    els.alarmTitle.textContent = kind === 'alarm' ? `${label || 'Alarm'}` : `${label} — Complete!`;
+    if (els.alarmSub) {
+      els.alarmSub.textContent = kind === 'alarm'
+        ? `${options.timeText || ''} · ${getSoundLabel(soundKey)} · Press Escape to Dismiss`
+        : `${getSoundLabel(soundKey)} · Click Dismiss or press Escape`;
+    }
+    if (els.btnSnoozeAlarm) {
+      if (kind === 'alarm') {
+        els.btnSnoozeAlarm.textContent = `Snooze ${snoozeMin}m`;
+        els.btnSnoozeAlarm.classList.remove('hidden');
+      } else {
+        els.btnSnoozeAlarm.classList.add('hidden');
+      }
+    }
     els.alarmBanner.classList.remove('hidden');
-    playChime();
+
+    let ringCycle = 0;
+    const ringOnce = () => {
+      ringCycle++;
+      // Progressive dog-safe volume ramp across alarm cycles when Gentle Fade-In is on
+      const cycleScale = useFade ? Math.min(1.0, 0.38 + (ringCycle - 1) * 0.22) : 1.0;
+      const cycleFadeMs = useFade ? (ringCycle === 1 ? 2600 : 900) : 0;
+      playChime(soundKey, { fadeIn: useFade, fadeMs: cycleFadeMs, volScale: cycleScale, strikeHours: 1 });
+    };
+    ringOnce();
     clearInterval(alarmInterval);
-    const isLong = GRANDFATHER_STYLES.has(state.chimeType);
-    alarmInterval = setInterval(() => playChime(), isLong ? 8500 : 4200);
+    const isLong = GRANDFATHER_STYLES.has(soundKey);
+    alarmInterval = setInterval(ringOnce, isLong ? 8500 : 4800);
+    renderAlarms();
+  }
+
+  function snoozeActiveAlarm() {
+    if (!activeRingingAlarm) return;
+    const mins = activeRingingAlarm.snoozeMin || 9;
+    snoozedAlarm = {
+      ...activeRingingAlarm,
+      wakeAt: Date.now() + mins * 60000
+    };
+    const label = activeRingingAlarm.label || 'Alarm';
+    dismissAlarm();
+    showToast(`Snoozed "${label}" for ${mins} min`);
+    updateNextAlarmHero();
   }
 
   function dismissAlarm() {
     els.alarmBanner.classList.add('hidden');
     clearInterval(alarmInterval);
     alarmInterval = null;
+    activeRingingAlarm = null;
     stopActiveChimes();
     timers.forEach((t) => { if (t.done) t.done = false; });
     renderTimerList();
+    renderAlarms();
   }
 
   // ==================== CHRONOGRAPH SVG BUILDER ====================
@@ -998,7 +1208,11 @@
         if (t.remainingMs <= 0) {
           t.running = false;
           t.done = true;
-          triggerAlarmBanner(t.name);
+          triggerAlarmBanner(t.name, {
+            kind: 'timer',
+            sound: state.timerSound || 'felt-piano',
+            fadeIn: state.gentleFade !== false
+          });
         }
       }
     });
@@ -1764,6 +1978,368 @@
     }).join('');
   }
 
+  // ==================== SAN MARCOS 3D SUNDIAL & NOCTURNAL LUNAR MOONDIAL ====================
+  const SAN_MARCOS = { name: 'San Marcos, TX', lat: 29.8833, lon: -97.9414 };
+  let sdOffsetMin = 0;
+  let sdPlayTimer = null;
+  let sundial3d = null;
+
+  function ensureSundial3D() {
+    if (!sundial3d && window.SuperSundial3D && els.sundial3dViewport) {
+      sundial3d = new window.SuperSundial3D(els.sundial3dViewport);
+    }
+    return sundial3d;
+  }
+
+  function stopSdPlay() {
+    if (sdPlayTimer) {
+      clearInterval(sdPlayTimer);
+      sdPlayTimer = null;
+    }
+    if (els.btnSdPlay) {
+      els.btnSdPlay.textContent = '▶ Play';
+      els.btnSdPlay.classList.remove('active');
+    }
+  }
+
+  function toggleSdPlay() {
+    if (sdPlayTimer) {
+      stopSdPlay();
+      return;
+    }
+    if (els.btnSdPlay) {
+      els.btnSdPlay.textContent = '⏸ Pause';
+      els.btnSdPlay.classList.add('active');
+    }
+    els.btnSdScrubReset?.classList.remove('hidden');
+    sdPlayTimer = setInterval(() => {
+      sdOffsetMin += 5; // Smooth 24-hour sun & moon orbit sweep
+      if (sdOffsetMin > 720) sdOffsetMin = -720;
+      if (els.sdTimeScrub) els.sdTimeScrub.value = String(sdOffsetMin);
+      updateSundial();
+    }, 45);
+  }
+
+  function getSundialLocation() {
+    if (state.sundialUseSanMarcos !== false) return SAN_MARCOS;
+    const wl = state.weatherLocation;
+    if (wl && Number.isFinite(wl.lat) && Number.isFinite(wl.lon)) {
+      return { name: wl.name || 'Local', lat: wl.lat, lon: wl.lon };
+    }
+    return SAN_MARCOS;
+  }
+
+  function formatCoordDMS(val, posChar, negChar) {
+    const abs = Math.abs(val);
+    const deg = Math.floor(abs);
+    const min = Math.round((abs - deg) * 60);
+    return `${deg}°${pad2(min)}′${val >= 0 ? posChar : negChar}`;
+  }
+
+  function getEquationOfTimeMin(date) {
+    const doy = getDayOfYear(date);
+    const B = ((2 * Math.PI) / 365) * (doy - 81);
+    return 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+  }
+
+  function formatHourDecimal(hours24) {
+    const hNorm = ((hours24 % 24) + 24) % 24;
+    const hr = Math.floor(hNorm);
+    const min = Math.floor((hNorm - hr) * 60);
+    if (state.is24h) return `${pad2(hr)}:${pad2(min)}`;
+    const ampm = hr >= 12 ? 'PM' : 'AM';
+    return `${hr % 12 || 12}:${pad2(min)} ${ampm}`;
+  }
+
+  function getLunarPhaseInfo(date) {
+    const synodic = 29.53058867;
+    const knownNew = Date.UTC(2000, 0, 6, 18, 14, 0);
+    const daysSince = (date.getTime() - knownNew) / 86400000;
+    const age = ((daysSince % synodic) + synodic) % synodic;
+    const phase = age / synodic;
+    const illumPct = Math.round(((1 - Math.cos(2 * Math.PI * phase)) / 2) * 100);
+
+    let phaseName = 'New Moon';
+    if (phase < 0.03 || phase > 0.97) phaseName = 'New Moon';
+    else if (phase < 0.22) phaseName = 'Waxing Crescent';
+    else if (phase < 0.28) phaseName = 'First Quarter';
+    else if (phase < 0.47) phaseName = 'Waxing Gibbous';
+    else if (phase < 0.53) phaseName = 'Full Moon';
+    else if (phase < 0.72) phaseName = 'Waning Gibbous';
+    else if (phase < 0.78) phaseName = 'Last Quarter';
+    else phaseName = 'Waning Crescent';
+
+    return { illumPct, phaseName, age };
+  }
+
+  function updateSundial(baseNow = new Date()) {
+    if (!els.faceSundial) return;
+    const now = sdOffsetMin ? new Date(baseNow.getTime() + sdOffsetMin * 60000) : baseNow;
+    const loc = getSundialLocation();
+    const lst = computeLSTHours(now, loc.lon);
+
+    // Real astronomical Sun & Moon positions for San Marcos, TX (or selected city)
+    const sunEq = approxSunRaDec(now);
+    const sunHor = raDecToAltAz(sunEq.ra, sunEq.dec, loc.lat, lst);
+    const moonEq = approxMoonRaDec(now);
+    const moonHor = raDecToAltAz(moonEq.ra, moonEq.dec, loc.lat, lst);
+
+    const sunAlt = sunHor.altDeg;
+    const sunAz = sunHor.azDeg;
+    const moonAlt = moonHor.altDeg;
+    const moonAz = moonHor.azDeg;
+
+    const eotMin = getEquationOfTimeMin(now);
+    const utcHours = now.getUTCHours() + now.getUTCMinutes() / 60 + now.getUTCSeconds() / 3600;
+    const solarHours = ((utcHours + loc.lon / 15 + eotMin / 60) % 24 + 24) % 24;
+    const lunar = getLunarPhaseInfo(now);
+
+    const isSunUp = sunAlt > -0.83;
+    const modePref = state.sundialView || 'auto';
+    const isLunar = modePref === 'lunar' || (modePref === 'auto' && !isSunUp);
+
+    els.faceSundial.dataset.sundialMode = isLunar ? 'lunar' : 'solar';
+    if (els.btnSdLocation) els.btnSdLocation.textContent = loc.name;
+
+    const coordText = `${formatCoordDMS(loc.lat, 'N', 'S')} · ${formatCoordDMS(loc.lon, 'E', 'W')}`;
+    const clockDec = now.getHours() + now.getMinutes() / 60;
+
+    // Update 3D WebGL Sundial Scene
+    const sd3 = ensureSundial3D();
+    if (sd3) {
+      sd3.updateAstronomy({
+        latDeg: loc.lat,
+        cityName: loc.name,
+        coordText,
+        sunAltDeg: sunAlt,
+        sunAzDeg: sunAz,
+        moonAltDeg: moonAlt,
+        moonAzDeg: moonAz,
+        moonIllumPct: lunar.illumPct,
+        isLunar,
+        clockHours12: (now.getHours() % 12) + now.getMinutes() / 60
+      });
+    }
+
+    // Always fill in live HUD & telemetry (never blank / --)
+    if (els.sdHudTime) {
+      els.sdHudTime.textContent = sdOffsetMin
+        ? `${formatHourDecimal(clockDec)} (Preview)`
+        : formatHourDecimal(clockDec);
+    }
+    if (els.sdModeBadge) {
+      els.sdModeBadge.textContent = isLunar
+        ? (moonAlt > 0 ? 'LUNAR MOONDIAL' : 'NOCTURNAL DIAL')
+        : (isSunUp ? '3D SOLAR DIAL' : 'AFTER SUNSET');
+    }
+    const eotSign = eotMin >= 0 ? '+' : '';
+    if (els.sdSolarTime) {
+      els.sdSolarTime.textContent = `Solar ${formatHourDecimal(solarHours)}`;
+    }
+    if (els.sdAltAz) {
+      els.sdAltAz.textContent = `Sun ${Math.round(sunAlt)}° alt · ${Math.round(sunAz)}° az`;
+    }
+    if (els.sdMoonStat) {
+      els.sdMoonStat.textContent = `Moon ${Math.round(moonAlt)}° alt · ${lunar.phaseName} (${lunar.illumPct}%)`;
+    }
+    if (els.sdEot) {
+      els.sdEot.textContent = `EoT ${eotSign}${eotMin.toFixed(1)}m`;
+    }
+  }
+
+  // ==================== ALARM CLOCK ENGINE ====================
+  const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  function formatAlarmTime(hhmm) {
+    const [hRaw, mRaw] = String(hhmm || '07:00').split(':').map(Number);
+    const h = Number.isFinite(hRaw) ? hRaw : 7;
+    const m = Number.isFinite(mRaw) ? mRaw : 0;
+    if (state.is24h) return `${pad2(h)}:${pad2(m)}`;
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    return `${h % 12 || 12}:${pad2(m)} ${ampm}`;
+  }
+
+  function formatRepeatDays(days) {
+    if (!Array.isArray(days) || days.length === 0) return 'Once';
+    const sorted = [...new Set(days)].sort((a, b) => a - b);
+    if (sorted.length === 7) return 'Every day';
+    if (sorted.length === 5 && sorted.join(',') === '1,2,3,4,5') return 'Weekdays';
+    if (sorted.length === 2 && sorted.join(',') === '0,6') return 'Weekends';
+    return sorted.map((d) => DAY_SHORT[d]).join(', ');
+  }
+
+  function getNextTriggerDateForAlarm(alarm, now = new Date()) {
+    if (!alarm.enabled) return null;
+    const [h, m] = String(alarm.time || '07:00').split(':').map(Number);
+    const days = Array.isArray(alarm.days) ? alarm.days : [];
+    for (let offset = 0; offset <= 7; offset++) {
+      const candidate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, h, m, 0, 0);
+      if (candidate.getTime() <= now.getTime()) continue;
+      if (days.length === 0 || days.includes(candidate.getDay())) {
+        return candidate;
+      }
+    }
+    return null;
+  }
+
+  function formatCountdownMs(ms) {
+    const totalMin = Math.max(1, Math.ceil(ms / 60000));
+    const days = Math.floor(totalMin / 1440);
+    const hrs = Math.floor((totalMin % 1440) / 60);
+    const mins = totalMin % 60;
+    if (days > 0) return `In ${days}d ${hrs}h ${mins}m`;
+    if (hrs > 0) return `In ${hrs}h ${mins}m`;
+    return `In ${mins} min`;
+  }
+
+  function updateNextAlarmHero(now = new Date()) {
+    if (!els.nextAlarmTime) return;
+    const enabledCount = (state.alarms || []).filter((a) => a.enabled).length;
+    if (els.alarmBadge) {
+      els.alarmBadge.textContent = String(enabledCount + (snoozedAlarm ? 1 : 0));
+      els.alarmBadge.classList.toggle('hidden', enabledCount === 0 && !snoozedAlarm);
+    }
+    if (els.alarmCountLabel) {
+      els.alarmCountLabel.textContent = `${enabledCount} active`;
+    }
+
+    let best = null;
+    if (snoozedAlarm && snoozedAlarm.wakeAt > now.getTime()) {
+      best = {
+        date: new Date(snoozedAlarm.wakeAt),
+        label: `${snoozedAlarm.label || 'Alarm'} (Snoozed)`,
+        sound: snoozedAlarm.sound
+      };
+    }
+    (state.alarms || []).forEach((alarm) => {
+      const d = getNextTriggerDateForAlarm(alarm, now);
+      if (d && (!best || d.getTime() < best.date.getTime())) {
+        best = { date: d, label: alarm.label || 'Alarm', sound: alarm.sound };
+      }
+    });
+
+    if (!best) {
+      els.nextAlarmTime.textContent = '--:--';
+      els.nextAlarmMeta.textContent = 'No alarms armed';
+      els.nextAlarmCountdown.textContent = 'Add an alarm below for gentle, dog-safe wake-ups';
+      return;
+    }
+
+    const hhmm = `${pad2(best.date.getHours())}:${pad2(best.date.getMinutes())}`;
+    const dayLabel = best.date.toDateString() === now.toDateString()
+      ? 'Today'
+      : DAY_SHORT[best.date.getDay()];
+    els.nextAlarmTime.textContent = formatAlarmTime(hhmm);
+    els.nextAlarmMeta.textContent = `${dayLabel} · ${best.label} · ${getSoundLabel(best.sound)}`;
+    els.nextAlarmCountdown.textContent = formatCountdownMs(best.date.getTime() - now.getTime());
+  }
+
+  function renderAlarms() {
+    if (!els.alarmList) return;
+    const list = [...(state.alarms || [])].sort((a, b) => String(a.time).localeCompare(String(b.time)));
+    if (!list.length) {
+      els.alarmList.innerHTML = '<div class="empty-state">No alarms yet. Create a gentle wake-up or daily reminder on the left.</div>';
+      updateNextAlarmHero();
+      return;
+    }
+
+    els.alarmList.innerHTML = list.map((a) => {
+      const isRinging = activeRingingAlarm && activeRingingAlarm.alarmId === a.id;
+      return `
+        <div class="alarm-card ${a.enabled ? '' : 'disabled'} ${isRinging ? 'ringing' : ''}">
+          <div class="alarm-card-main">
+            <div class="alarm-card-time">${formatAlarmTime(a.time)}</div>
+            <div class="alarm-card-label">${a.label || 'Alarm'}</div>
+            <div class="alarm-card-tags">
+              <span class="alarm-tag">${formatRepeatDays(a.days)}</span>
+              <span class="alarm-tag">${getSoundLabel(a.sound)}</span>
+              ${a.fadeIn ? '<span class="alarm-tag soft">Gentle Fade</span>' : ''}
+              <span class="alarm-tag">Snooze ${a.snoozeMin || 9}m</span>
+            </div>
+          </div>
+          <div class="alarm-card-actions">
+            <button class="icon-btn subtle" data-preview-alarm="${a.id}" title="Preview sound">▶</button>
+            <label class="alarm-switch" title="${a.enabled ? 'Disable alarm' : 'Enable alarm'}">
+              <input type="checkbox" data-toggle-alarm="${a.id}" ${a.enabled ? 'checked' : ''} />
+              <span class="alarm-slider"></span>
+            </label>
+            <button class="icon-btn subtle" data-del-alarm="${a.id}" title="Delete alarm">✕</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    updateNextAlarmHero();
+  }
+
+  function addAlarm({ time, label, days, sound, fadeIn, snoozeMin }) {
+    if (!Array.isArray(state.alarms)) state.alarms = [];
+    const alarm = {
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      time: time || '07:00',
+      label: (label || '').trim() || 'Alarm',
+      days: Array.isArray(days) ? days : [],
+      sound: sound || 'rhodes-dawn',
+      fadeIn: fadeIn !== false,
+      snoozeMin: Number(snoozeMin) || 9,
+      enabled: true,
+      lastTriggeredKey: ''
+    };
+    state.alarms.push(alarm);
+    saveState();
+    renderAlarms();
+    showToast(`Alarm set for ${formatAlarmTime(alarm.time)}`);
+  }
+
+  function checkAlarms(now) {
+    // Check snoozed alarm first
+    if (snoozedAlarm && now.getTime() >= snoozedAlarm.wakeAt) {
+      const fired = snoozedAlarm;
+      snoozedAlarm = null;
+      triggerAlarmBanner(`${fired.label} (Snooze)`, {
+        kind: 'alarm',
+        alarmId: fired.alarmId,
+        sound: fired.sound,
+        fadeIn: fired.fadeIn,
+        snoozeMin: fired.snoozeMin,
+        timeText: formatAlarmTime(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`)
+      });
+      return;
+    }
+
+    const hhmm = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+    const triggerKey = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} ${hhmm}`;
+    const todayDow = now.getDay();
+    let changed = false;
+
+    (state.alarms || []).forEach((alarm) => {
+      if (!alarm.enabled) return;
+      if (alarm.time !== hhmm) return;
+      if (alarm.lastTriggeredKey === triggerKey) return;
+      const days = Array.isArray(alarm.days) ? alarm.days : [];
+      if (days.length > 0 && !days.includes(todayDow)) return;
+
+      alarm.lastTriggeredKey = triggerKey;
+      if (days.length === 0) {
+        alarm.enabled = false;
+      }
+      changed = true;
+
+      triggerAlarmBanner(alarm.label || 'Alarm', {
+        kind: 'alarm',
+        alarmId: alarm.id,
+        sound: alarm.sound || 'rhodes-dawn',
+        fadeIn: alarm.fadeIn !== false,
+        snoozeMin: alarm.snoozeMin || 9,
+        timeText: formatAlarmTime(alarm.time)
+      });
+    });
+
+    if (changed) {
+      saveState();
+      renderAlarms();
+    }
+  }
+
   // ==================== MASTER 60FPS CLOCK LOOP ====================
   let lastSecond = -1;
   let lastMinute = -1;
@@ -1839,9 +2415,13 @@
       els.edSeconds.textContent = state.showSeconds ? sStr : '';
       els.edAmPm.textContent = state.is24h ? '24H' : ampm;
 
-      // Micro Pill: if a timer is actively running, show the timer countdown in micro pill!
+      // Micro Pill: show ringing alarm, or running timer countdown, or live clock
       const runningTimer = timers.find((t) => t.running);
-      if (runningTimer) {
+      if (activeRingingAlarm) {
+        els.microTime.textContent = activeRingingAlarm.label.slice(0, 12).toUpperCase();
+        els.microTimerLabel.textContent = 'ALARM';
+        els.microTimerLabel.classList.remove('hidden');
+      } else if (runningTimer) {
         els.microTime.textContent = formatDuration(runningTimer.remainingMs);
         els.microTimerLabel.textContent = runningTimer.name.slice(0, 10).toUpperCase();
         els.microTimerLabel.classList.remove('hidden');
@@ -1857,6 +2437,10 @@
       els.subdialPct.textContent = `${Math.round(dayPct * 100)}%`;
 
       tickTimers();
+      checkAlarms(now);
+      if (state.face === 'sundial' && state.mode === 'clock') {
+        updateSundial(now);
+      }
     }
 
     // Per-minute updates
@@ -1880,6 +2464,7 @@
       updateWordMatrix(now);
       renderLunarCycle(now);
       renderSeason(now);
+      updateNextAlarmHero(now);
       if (state.mode === 'world') renderWorldClock();
       if (state.mode === 'sky') renderNightSky();
 
@@ -2104,6 +2689,11 @@
     state.face = face;
     els.faceChips.forEach((c) => c.classList.toggle('active', c.dataset.face === face));
     els.clockFaces.forEach((f) => f.classList.toggle('active', f.id === `face-${face}`));
+    if (face === 'sundial') {
+      const sd3 = ensureSundial3D();
+      updateSundial();
+      if (sd3) setTimeout(() => sd3.resize(), 30);
+    }
     saveState();
   }
 
@@ -2111,6 +2701,7 @@
     state.mode = mode;
     els.modeBtns.forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
     els.views.forEach((v) => v.classList.toggle('active', v.id === `view-${mode}`));
+    if (mode === 'alarms') renderAlarms();
     if (mode === 'world') renderWorldClock();
     if (mode === 'sky') renderNightSky();
     saveState();
@@ -2126,6 +2717,69 @@
     els.gfDialBtns.forEach((b) => b.addEventListener('click', () => {
       applyGrandfatherDial(b.dataset.gfDial);
     }));
+
+    // Sundial & Lunar Moondial Controls
+    els.sdModeBtns?.forEach((b) => b.addEventListener('click', () => {
+      stopSdPlay();
+      const nextView = b.dataset.sdView || 'auto';
+      state.sundialView = nextView;
+      els.sdModeBtns.forEach((x) => x.classList.toggle('active', x === b));
+
+      // If user clicks "Solar" after sunset while on Live time, jump to 2:00 PM daylight preview so the gnomon shadow is immediately visible!
+      if (nextView === 'solar' && sdOffsetMin === 0) {
+        const now = new Date();
+        const loc = getSundialLocation();
+        const sunEq = approxSunRaDec(now);
+        const sunHor = raDecToAltAz(sunEq.ra, sunEq.dec, loc.lat, computeLSTHours(now, loc.lon));
+        if (sunHor.altDeg <= 0) {
+          const target2pm = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 14, 0, 0);
+          sdOffsetMin = Math.max(-720, Math.min(720, Math.round((target2pm.getTime() - now.getTime()) / 60000)));
+          if (els.sdTimeScrub) els.sdTimeScrub.value = String(sdOffsetMin);
+          els.btnSdScrubReset?.classList.remove('hidden');
+          showToast('After sunset — previewing 2:00 PM daylight shadow (click Live to reset)');
+        }
+      } else if (nextView === 'auto' && sdOffsetMin !== 0) {
+        sdOffsetMin = 0;
+        if (els.sdTimeScrub) els.sdTimeScrub.value = '0';
+        els.btnSdScrubReset?.classList.add('hidden');
+      }
+
+      saveState();
+      updateSundial();
+    }));
+    els.btnSdOrbit?.addEventListener('click', () => {
+      const sd3 = ensureSundial3D();
+      if (!sd3) return;
+      const next = !sd3.autoOrbit;
+      sd3.setAutoOrbit(next);
+      els.btnSdOrbit.classList.toggle('active', next);
+      showToast(next ? '3D Auto-Orbit enabled' : '3D Auto-Orbit paused');
+    });
+    els.sundial3dViewport?.addEventListener('dblclick', () => {
+      sundial3d?.resetCamera();
+      showToast('3D Camera reset');
+    });
+    els.btnSdLocation?.addEventListener('click', () => {
+      state.sundialUseSanMarcos = state.sundialUseSanMarcos === false;
+      saveState();
+      updateSundial();
+      const loc = getSundialLocation();
+      showToast(`3D Sundial location: ${loc.name}`);
+    });
+    els.btnSdPlay?.addEventListener('click', toggleSdPlay);
+    els.sdTimeScrub?.addEventListener('input', (e) => {
+      stopSdPlay();
+      sdOffsetMin = Number(e.target.value) || 0;
+      els.btnSdScrubReset?.classList.toggle('hidden', sdOffsetMin === 0);
+      updateSundial();
+    });
+    els.btnSdScrubReset?.addEventListener('click', () => {
+      stopSdPlay();
+      sdOffsetMin = 0;
+      if (els.sdTimeScrub) els.sdTimeScrub.value = 0;
+      els.btnSdScrubReset.classList.add('hidden');
+      updateSundial();
+    });
 
     // Collapsible Telemetry Info Dock
     els.btnDockToggle?.addEventListener('click', () => {
@@ -2306,6 +2960,8 @@
       saveState();
       lastSecond = -1;
       renderWorldClock();
+      renderAlarms();
+      updateSundial();
     });
     els.chkSweep.addEventListener('change', (e) => {
       state.sweep = e.target.checked;
@@ -2341,12 +2997,11 @@
       saveState();
     });
     els.btnPreviewQuarter?.addEventListener('click', () => {
-      const style = GRANDFATHER_STYLES.has(state.chimeType) ? state.chimeType : 'westminster-soft';
-      playGrandfatherChime(style, 1, 0);
-      showToast('Previewing Grandfather Quarter Chime');
+      playChime(state.chimeType, { strikeHours: 0 });
+      showToast(`Previewing: ${getSoundLabel(state.chimeType)}`);
     });
     els.btnPreviewHour?.addEventListener('click', () => {
-      const style = GRANDFATHER_STYLES.has(state.chimeType) ? state.chimeType : 'westminster-soft';
+      const style = GRANDFATHER_STYLES.has(state.chimeType) ? state.chimeType : 'abbey-mellow';
       playGrandfatherChime(style, 2, 3);
       showToast('Previewing Grandfather Hour + 3 Bongs');
     });
@@ -2372,7 +3027,21 @@
     els.chimeSelect.addEventListener('change', (e) => {
       state.chimeType = e.target.value;
       saveState();
-      playChime();
+      playChime(state.chimeType);
+    });
+    const syncTimerSound = (val) => {
+      state.timerSound = val;
+      if (els.timerSoundSelect) els.timerSoundSelect.value = val;
+      if (els.timerSoundQuick) els.timerSoundQuick.value = val;
+      saveState();
+      playChime(val);
+    };
+    els.timerSoundSelect?.addEventListener('change', (e) => syncTimerSound(e.target.value));
+    els.timerSoundQuick?.addEventListener('change', (e) => syncTimerSound(e.target.value));
+    els.chkGentleFade?.addEventListener('change', (e) => {
+      state.gentleFade = e.target.checked;
+      saveState();
+      showToast(state.gentleFade ? 'Gentle Fade-In enabled (dog-safe ramp)' : 'Gentle Fade-In disabled');
     });
 
     // Weather unit & city search
@@ -2430,8 +3099,75 @@
         updateHeroTimer();
       }
     });
-    els.btnTestChime.addEventListener('click', () => playChime());
+    els.btnTestChime.addEventListener('click', () => playChime(state.timerSound || 'felt-piano'));
+    els.btnSnoozeAlarm?.addEventListener('click', snoozeActiveAlarm);
     els.btnDismissAlarm.addEventListener('click', dismissAlarm);
+
+    // Alarm Clock UI Events
+    els.alarmDayPills?.forEach((pill) => {
+      pill.addEventListener('click', () => pill.classList.toggle('active'));
+    });
+    els.alarmDayPresets?.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = btn.dataset.dayPreset;
+        els.alarmDayPills.forEach((pill) => {
+          const d = Number(pill.dataset.day);
+          if (preset === 'once') pill.classList.remove('active');
+          else if (preset === 'weekdays') pill.classList.toggle('active', d >= 1 && d <= 5);
+          else if (preset === 'daily') pill.classList.add('active');
+        });
+      });
+    });
+    els.btnPreviewAlarmSound?.addEventListener('click', () => {
+      const snd = els.alarmSoundSelect?.value || 'rhodes-dawn';
+      const fade = els.alarmFadeInput ? els.alarmFadeInput.checked : true;
+      playChime(snd, { fadeIn: fade });
+    });
+    els.alarmCreateForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      ensureAudio();
+      const days = [];
+      els.alarmDayPills.forEach((p) => {
+        if (p.classList.contains('active')) days.push(Number(p.dataset.day));
+      });
+      addAlarm({
+        time: els.alarmTimeInput?.value || '07:00',
+        label: els.alarmLabelInput?.value || '',
+        days,
+        sound: els.alarmSoundSelect?.value || 'rhodes-dawn',
+        fadeIn: els.alarmFadeInput ? els.alarmFadeInput.checked : true,
+        snoozeMin: Number(els.alarmSnoozeInput?.value) || 9
+      });
+      if (els.alarmLabelInput) els.alarmLabelInput.value = '';
+    });
+    els.alarmList?.addEventListener('click', (e) => {
+      const del = e.target.closest('[data-del-alarm]');
+      if (del) {
+        const id = Number(del.dataset.delAlarm);
+        state.alarms = (state.alarms || []).filter((a) => a.id !== id);
+        saveState();
+        renderAlarms();
+        showToast('Alarm deleted');
+        return;
+      }
+      const prev = e.target.closest('[data-preview-alarm]');
+      if (prev) {
+        const id = Number(prev.dataset.previewAlarm);
+        const alarm = (state.alarms || []).find((a) => a.id === id);
+        if (alarm) playChime(alarm.sound, { fadeIn: alarm.fadeIn !== false });
+      }
+    });
+    els.alarmList?.addEventListener('change', (e) => {
+      const tog = e.target.closest('[data-toggle-alarm]');
+      if (!tog) return;
+      const id = Number(tog.dataset.toggleAlarm);
+      const alarm = (state.alarms || []).find((a) => a.id === id);
+      if (!alarm) return;
+      alarm.enabled = tog.checked;
+      saveState();
+      renderAlarms();
+      showToast(alarm.enabled ? `Armed ${formatAlarmTime(alarm.time)}` : `Paused ${formatAlarmTime(alarm.time)}`);
+    });
 
     // Stopwatch
     els.btnSwStart.addEventListener('click', () => {
@@ -2558,12 +3294,13 @@
         return;
       }
       if (k === '1') applyMode('clock');
-      else if (k === '2') applyMode('timers');
-      else if (k === '3') applyMode('stopwatch');
-      else if (k === '4') applyMode('world');
-      else if (k === '5') applyMode('sky');
+      else if (k === '2' || k === 'a') applyMode('alarms');
+      else if (k === '3') applyMode('timers');
+      else if (k === '4') applyMode('stopwatch');
+      else if (k === '5') applyMode('world');
+      else if (k === '6') applyMode('sky');
       else if (k === 'f') {
-        const faces = ['chrono', 'flip', 'orbital', 'editorial', 'word', 'grandfather'];
+        const faces = ['chrono', 'flip', 'orbital', 'editorial', 'word', 'grandfather', 'sundial'];
         applyFace(faces[(faces.indexOf(state.face) + 1) % faces.length]);
       } else if (k === 'g') {
         const dials = Object.keys(GRANDFATHER_DIALS);
@@ -2610,8 +3347,10 @@
     buildWordMatrix();
     buildWorldMapGrid();
     populateWorldCitySelect();
+    populateSoundSelects();
     renderTimerList();
     updateHeroTimer();
+    renderAlarms();
 
     // Hydrate UI from saved state
     els.chk24h.checked = state.is24h;
@@ -2621,11 +3360,15 @@
     if (els.chkQuarterChime) els.chkQuarterChime.checked = Boolean(state.quarterChime);
     if (els.chkHourStrikes) els.chkHourStrikes.checked = state.hourStrikes !== false;
     if (els.chkQuietHours) els.chkQuietHours.checked = Boolean(state.quietHours);
+    if (els.chkGentleFade) els.chkGentleFade.checked = state.gentleFade !== false;
     if (els.chimeVolSlider) {
       els.chimeVolSlider.value = state.chimeVolume ?? 80;
       els.chimeVolVal.textContent = `${state.chimeVolume ?? 80}%`;
     }
-    els.chimeSelect.value = state.chimeType;
+    if (els.chimeSelect) els.chimeSelect.value = SOUND_FILES[state.chimeType] ? state.chimeType : 'abbey-mellow';
+    if (els.timerSoundSelect) els.timerSoundSelect.value = SOUND_FILES[state.timerSound] ? state.timerSound : 'felt-piano';
+    if (els.timerSoundQuick) els.timerSoundQuick.value = SOUND_FILES[state.timerSound] ? state.timerSound : 'felt-piano';
+    els.sdModeBtns?.forEach((b) => b.classList.toggle('active', b.dataset.sdView === (state.sundialView || 'auto')));
     els.dialCaliber.textContent = state.sweep ? 'HI-BEAT 60FPS' : 'QUARTZ 1HZ';
 
     applyTheme(state.theme);
@@ -2635,6 +3378,7 @@
     applyGrandfatherDial(state.grandfatherDial);
     applyFace(state.face);
     applyMode(state.mode);
+    updateSundial();
     applySize(state.size);
     applyOpacity(state.opacity);
     applyOnTop(state.onTop);
