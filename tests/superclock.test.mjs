@@ -18,7 +18,7 @@ const appJs = fs.readFileSync(path.join(APP_DIR, 'app.js'), 'utf8');
 // ==================== STATIC & INTEGRITY TESTS ====================
 
 test('all JavaScript files pass node --check syntax validation', () => {
-  for (const rel of ['app/core.js', 'app/app.js', 'app/sundial3d.js', 'electron/main.js', 'electron/preload.js']) {
+  for (const rel of ['app/core.js', 'app/app.js', 'app/world-map-data.js', 'app/sundial3d.js', 'electron/main.js', 'electron/preload.js']) {
     execFileSync(process.execPath, ['--check', path.join(ROOT, rel)]);
   }
 });
@@ -190,4 +190,10 @@ test('parseQuickAlarmQuery parses natural-language 12h/24h alarms and rejects in
   assert.equal(Core.parseQuickAlarmQuery('alarm 25:00'), null);
   assert.equal(Core.parseQuickAlarmQuery('alarm 13pm'), null);
   assert.equal(Core.parseQuickAlarmQuery('5m tea'), null);
+});
+
+test('World Map matches cities by exact or base name before timezone fallback (Austin != Chicago)', () => {
+  assert.match(appJs, /normCity\(c\.name\)\.split\('\,'\)\[0\]/);
+  assert.doesNotMatch(appJs, /c\.name\s*===\s*city\.name\s*\|\|\s*c\.tz\s*===\s*city\.tz/);
+  assert.ok(fs.existsSync(path.join(APP_DIR, 'world-map-data.js')), 'Natural Earth world-map-data.js must exist');
 });

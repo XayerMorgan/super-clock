@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=1.2.3" />
+  <link rel="stylesheet" href="styles.css?v=1.2.5" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -652,64 +652,47 @@
 
           <!-- Interactive World Map with Live Follow-the-Sun Solar Terminator -->
           <div class="world-map-card" id="worldMapCard">
-            <svg class="world-map-svg" id="worldMapSvg" viewBox="0 0 720 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World Map with Live Solar Terminator">
+            <svg class="world-map-svg" id="worldMapSvg" viewBox="0 0 720 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World Map with Live Solar Terminator">
               <defs>
                 <radialGradient id="sunGlowGrad" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stop-color="#fde047" stop-opacity="0.95" />
                   <stop offset="35%" stop-color="#f59e0b" stop-opacity="0.45" />
                   <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
                 </radialGradient>
-                <linearGradient id="oceanGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="var(--dial-center)" stop-opacity="0.9" />
-                  <stop offset="100%" stop-color="var(--dial-edge)" stop-opacity="0.95" />
+                <radialGradient id="oceanGrad" cx="50%" cy="46%" r="72%">
+                  <stop offset="0%" stop-color="var(--dial-center)" stop-opacity="0.96" />
+                  <stop offset="100%" stop-color="var(--dial-edge)" stop-opacity="1" />
+                </radialGradient>
+                <linearGradient id="landGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="var(--bezel-light)" stop-opacity="0.72" />
+                  <stop offset="100%" stop-color="var(--bezel-mid)" stop-opacity="0.58" />
                 </linearGradient>
                 <clipPath id="mapClip">
-                  <rect x="0" y="0" width="720" height="320" rx="12" />
+                  <rect x="0" y="0" width="720" height="360" rx="12" />
                 </clipPath>
               </defs>
 
               <g clip-path="url(#mapClip)">
                 <!-- Ocean backdrop -->
-                <rect x="0" y="0" width="720" height="320" fill="url(#oceanGrad)" />
+                <rect x="0" y="0" width="720" height="360" fill="url(#oceanGrad)" />
                 <!-- Graticule Grid (injected by JS) -->
-                <g id="mapGrid" opacity="0.22"></g>
-                <!-- Stylized Continents (Equirectangular 720x320) -->
-                <g id="mapContinents" fill="var(--bezel-light)" fill-opacity="0.42" stroke="var(--dial-ring)" stroke-width="0.9">
-                  <!-- North America -->
-                  <path d="M56,42 L118,32 L176,34 L218,52 L226,76 L204,96 L192,118 L174,132 L152,134 L144,152 L162,162 L150,170 L132,158 L114,142 L96,122 L84,96 L64,74 Z" />
-                  <!-- Greenland -->
-                  <path d="M232,20 L276,18 L292,38 L272,62 L248,58 L234,38 Z" />
-                  <!-- South America -->
-                  <path d="M168,168 L198,166 L226,188 L244,208 L232,238 L212,268 L194,292 L182,294 L178,262 L172,226 L160,196 Z" />
-                  <!-- Europe -->
-                  <path d="M326,48 L364,36 L404,38 L428,52 L420,76 L396,86 L372,94 L350,96 L332,88 L322,70 Z" />
-                  <!-- Africa -->
-                  <path d="M326,108 L366,102 L404,112 L428,136 L444,162 L434,196 L418,232 L396,258 L376,256 L362,226 L354,190 L332,166 L316,138 Z" />
-                  <!-- Madagascar -->
-                  <path d="M446,210 L456,214 L452,236 L442,232 Z" />
-                  <!-- Asia -->
-                  <path d="M424,42 L494,32 L578,36 L648,54 L658,76 L628,94 L610,118 L584,142 L562,156 L538,144 L518,168 L502,152 L486,128 L462,136 L444,122 L432,102 L416,84 Z" />
-                  <!-- Japan -->
-                  <path d="M622,88 L634,94 L628,114 L616,108 Z" />
-                  <!-- SE Asia / Indonesia -->
-                  <path d="M556,166 L584,174 L614,180 L608,190 L574,184 L550,176 Z" />
-                  <!-- Australia -->
-                  <path d="M578,204 L626,198 L656,216 L654,248 L628,264 L594,258 L574,236 Z" />
-                  <!-- New Zealand -->
-                  <path d="M674,256 L686,262 L678,282 L668,276 Z" />
-                </g>
+                <g id="mapGrid" opacity="0.24"></g>
+                <!-- Natural Earth 110m Vector Continents & Countries (Equirectangular 720x360, lazy-loaded) -->
+                <g id="mapContinents" fill="url(#landGrad)" stroke="var(--dial-ring)" stroke-width="0.55" stroke-linejoin="round"></g>
+                <!-- Major Lakes (Great Lakes, Caspian, Victoria, etc.) -->
+                <g id="mapLakes" fill="url(#oceanGrad)" stroke="var(--dial-ring)" stroke-width="0.4" opacity="0.88"></g>
 
                 <!-- Follow-the-Sun Ecliptic Arc -->
-                <path id="sunArcPath" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.65" />
+                <path id="sunArcPath" fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="5 5" opacity="0.6" />
                 <!-- Real-Time Night Terminator Shadow -->
-                <path id="nightTerminator" fill="#030712" fill-opacity="0.58" />
+                <path id="nightTerminator" fill="#030712" fill-opacity="0.56" />
                 <!-- Twilight Terminator Line -->
-                <path id="terminatorLine" fill="none" stroke="var(--accent)" stroke-width="1.2" opacity="0.5" />
+                <path id="terminatorLine" fill="none" stroke="var(--accent)" stroke-width="1.25" opacity="0.58" />
 
                 <!-- Subsolar Point (Live Sun) -->
                 <g id="mapSunGroup">
-                  <circle id="mapSunGlow" cx="360" cy="160" r="34" fill="url(#sunGlowGrad)" />
-                  <circle id="mapSunCore" cx="360" cy="160" r="6.5" fill="#fde047" stroke="#f59e0b" stroke-width="2" />
+                  <circle id="mapSunGlow" cx="360" cy="180" r="34" fill="url(#sunGlowGrad)" />
+                  <circle id="mapSunCore" cx="360" cy="180" r="6" fill="#fde047" stroke="#f59e0b" stroke-width="2" />
                 </g>
 
                 <!-- City Pins (injected by JS) -->
@@ -1137,7 +1120,7 @@
     <div class="win-resize-grip no-drag" id="winResizeGrip" title="Drag to resize window" aria-hidden="true"></div>
   </div>
 
-  <script src="core.js?v=1.2.3"></script>
-  <script src="app.js?v=1.2.3"></script>
+  <script src="core.js?v=1.2.5"></script>
+  <script src="app.js?v=1.2.5"></script>
 </body>
 </html>

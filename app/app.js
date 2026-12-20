@@ -238,6 +238,8 @@
 
     // World Map
     mapGrid: $('mapGrid'),
+    mapContinents: $('mapContinents'),
+    mapLakes: $('mapLakes'),
     sunArcPath: $('sunArcPath'),
     nightTerminator: $('nightTerminator'),
     terminatorLine: $('terminatorLine'),
@@ -1368,40 +1370,85 @@
   }
 
   // ==================== WORLD MAP & FOLLOW-THE-SUN TERMINATOR ====================
+  let worldMapGeometryBuilt = false;
+  let worldMapLoadPromise = null;
+
+  function ensureWorldMapGeometry() {
+    if (worldMapGeometryBuilt || !els.mapContinents) return;
+    if (window.SUPER_WORLD_MAP) {
+      const NS = 'http://www.w3.org/2000/svg';
+      const fragC = document.createDocumentFragment();
+      window.SUPER_WORLD_MAP.countries.forEach((d) => {
+        const p = document.createElementNS(NS, 'path');
+        p.setAttribute('d', d);
+        fragC.appendChild(p);
+      });
+      els.mapContinents.innerHTML = '';
+      els.mapContinents.appendChild(fragC);
+
+      if (els.mapLakes && Array.isArray(window.SUPER_WORLD_MAP.lakes)) {
+        const fragL = document.createDocumentFragment();
+        window.SUPER_WORLD_MAP.lakes.forEach((d) => {
+          const p = document.createElementNS(NS, 'path');
+          p.setAttribute('d', d);
+          fragL.appendChild(p);
+        });
+        els.mapLakes.innerHTML = '';
+        els.mapLakes.appendChild(fragL);
+      }
+      worldMapGeometryBuilt = true;
+      return;
+    }
+    if (!worldMapLoadPromise) {
+      worldMapLoadPromise = loadScriptOnce('world-map-data.js?v=1.2.4')
+        .then(() => {
+          ensureWorldMapGeometry();
+        })
+        .catch(() => {
+          worldMapLoadPromise = null;
+        });
+    }
+  }
+
   function buildWorldMapGrid() {
     if (!els.mapGrid) return;
     const NS = 'http://www.w3.org/2000/svg';
+    const W = 720;
+    const H = 360;
     els.mapGrid.innerHTML = '';
-    // Lat lines (-60, -30, 0, 30, 60)
-    [-60, -30, 0, 30, 60].forEach((lat) => {
-      const y = ((90 - lat) / 180) * 320;
+    // Lat lines (-60, -30, -23.44, 0, 23.44, 30, 60)
+    [-60, -30, -23.44, 0, 23.44, 30, 60].forEach((lat) => {
+      const y = ((90 - lat) / 180) * H;
       const line = document.createElementNS(NS, 'line');
       line.setAttribute('x1', '0');
-      line.setAttribute('x2', '720');
-      line.setAttribute('y1', y);
-      line.setAttribute('y2', y);
+      line.setAttribute('x2', String(W));
+      line.setAttribute('y1', y.toFixed(1));
+      line.setAttribute('y2', y.toFixed(1));
+      const isTropic = Math.abs(Math.abs(lat) - 23.44) < 0.1;
       line.setAttribute('stroke', lat === 0 ? 'var(--accent)' : 'var(--dial-ring)');
-      line.setAttribute('stroke-width', lat === 0 ? '1' : '0.6');
+      line.setAttribute('stroke-width', lat === 0 ? '0.9' : '0.55');
+      if (isTropic) line.setAttribute('stroke-dasharray', '3 4');
       els.mapGrid.appendChild(line);
     });
     // Lon lines every 30 deg
     for (let lon = -150; lon <= 150; lon += 30) {
-      const x = ((lon + 180) / 360) * 720;
+      const x = ((lon + 180) / 360) * W;
       const line = document.createElementNS(NS, 'line');
-      line.setAttribute('x1', x);
-      line.setAttribute('x2', x);
+      line.setAttribute('x1', x.toFixed(1));
+      line.setAttribute('x2', x.toFixed(1));
       line.setAttribute('y1', '0');
-      line.setAttribute('y2', '320');
+      line.setAttribute('y2', String(H));
       line.setAttribute('stroke', 'var(--dial-ring)');
-      line.setAttribute('stroke-width', '0.6');
+      line.setAttribute('stroke-width', '0.55');
       els.mapGrid.appendChild(line);
     }
   }
 
   function renderWorldMap(now) {
     if (!els.nightTerminator) return;
+    ensureWorldMapGeometry();
     const W = 720;
-    const H = 320;
+    const H = 360;
     const RAD = Math.PI / 180;
 
     // Solar declination (deg) & subsolar longitude (deg)
@@ -1454,8 +1501,13 @@
     els.mapCityPins.innerHTML = '';
 
     const pinItems = [];
+    const normCity = (s) => String(s || '').trim().toLowerCase();
     state.worldCities.forEach((city) => {
-      const cat = CITY_CATALOG.find((c) => c.name === city.name || c.tz === city.tz);
+      const targetFull = normCity(city.name);
+      const targetBase = targetFull.split(',')[0].trim();
+      const cat = CITY_CATALOG.find((c) => normCity(c.name) === targetFull)
+        || CITY_CATALOG.find((c) => normCity(c.name).split(',')[0].trim() === targetBase)
+        || CITY_CATALOG.find((c) => c.tz === city.tz);
       if (!cat) return;
       const cx = lonToX(cat.lon);
       const cy = latToY(cat.lat);

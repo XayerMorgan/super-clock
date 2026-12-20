@@ -1716,9 +1716,10 @@ input:focus, select:focus {
 
 .world-map-svg {
   width: 100%;
-  max-height: 300px;
+  max-height: 330px;
   display: block;
   border-radius: 10px;
+  border: 1px solid var(--border-subtle);
 }
 
 .world-map-legend {
