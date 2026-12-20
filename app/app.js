@@ -88,6 +88,7 @@
     { name: 'Anchorage', tz: 'America/Anchorage', lat: 61.22, lon: -149.90 },
     { name: 'Los Angeles', tz: 'America/Los_Angeles', lat: 34.05, lon: -118.24 },
     { name: 'San Francisco', tz: 'America/Los_Angeles', lat: 37.77, lon: -122.42 },
+    { name: 'Phoenix, AZ', tz: 'America/Phoenix', lat: 33.45, lon: -112.07 },
     { name: 'Denver', tz: 'America/Denver', lat: 39.74, lon: -104.99 },
     { name: 'Chicago', tz: 'America/Chicago', lat: 41.88, lon: -87.63 },
     { name: 'Austin, TX', tz: 'America/Chicago', lat: 30.27, lon: -97.74 },
