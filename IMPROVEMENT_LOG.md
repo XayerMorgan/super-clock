@@ -63,6 +63,7 @@
 - **Pass 3 Learning:** Hidden `display: none` SVG `<image href="...">` elements still trigger eager browser downloads on boot; encode boot-budget invariants (no eager heavy scripts or hidden-face dial URLs) directly into `npm test`.
 - **Pass 4 Learning:** Even in a fresh tab, Chromium disk cache can serve stale `app.js`/`styles.css`; bump the `?v=` query parameter on asset links in `index.html` to guarantee fresh loads and zero cache-induced false negatives.
 - **Pass 5 Learning:** Audit all tabbed/staged views for `opacity: 0` vs `display: none` so inactive views never linger in the accessibility tab order or trigger cross-fade double-panel overlap.
+- **Pass 6 Learning:** Every new parser or pure helper (like `parseQuickAlarmQuery`) goes straight into `app/core.js` with unit tests before wiring into the UI, keeping `app.js` lean and regression-proof.
 
 ---
 
@@ -263,3 +264,43 @@
 | 9 | Identity | 9 | 9 | Consistent Obsidian/Amber horological feel. |
 | 10 | Wow | 9 | 9 | Pass 6 Wow pass next. |
 | | **Average** | **8.7** | **8.9** | **+0.2 (Total +2.6 from baseline)** |
+
+---
+
+## Pass 6 (Run 2 — The Wow Pass): Natural-Language Alarms & Live Tab Title Complication (2026-12-20)
+
+### Changes Shipped
+1. **Natural-Language Alarm Creation in Command Palette (`app/core.js`, `app/app.js`, `app/index.html`):**
+   - Added `parseQuickAlarmQuery()` to `app/core.js` supporting 12h (`alarm 7:30am walk dog`, `wake 6:45pm`) and 24h (`alarm 14:05 standup`) syntax.
+   - Typing an alarm phrase in the Command Palette (`Ctrl+K` / `/`) surfaces `Set Gentle Alarm — 7:30 AM ("walk dog")` with dog-safe Gentle Fade-In + Rhodes Dawn; pressing `Enter` jumps to Alarms and arms it immediately.
+2. **Live Tab Title Complication (`app/app.js`):**
+   - Automatically displays live active timer countdown (`01:58 · espresso — SUPER CLOCK`) or running stopwatch (`00:42 · Stopwatch — SUPER CLOCK`) in `document.title`, reverting cleanly to `SUPER CLOCK` when idle.
+3. **Behavioral Unit Tests (`tests/superclock.test.mjs`):**
+   - Expanded `npm test` to **17 tests** (passing in 317 ms) covering 12h/24h/midnight/invalid natural-language alarm queries.
+
+### Verification Evidence
+- `npm test`: **17/17 passing** (317 ms).
+- Browser verification (`http://localhost:8765/?v=pass6`, fresh `1280×800` tab):
+  - `0` console errors, `0` failed requests (`?v=1.2.3` assets all `200 OK`).
+  - `/` → `alarm 7:30am walk dog` → `Enter`: armed `7:30 AM walk dog · Once · Warm Rhodes Sunrise · Gentle Fade` (`Alarms` badge incremented).
+  - `/` → `2m espresso` → `Enter`: live browser tab title verified updating in real time (`02:00 · espresso — SUPER CLOCK` → `01:58 · espresso — SUPER CLOCK`).
+
+### Scorecard After Pass 6 (Run 2 Complete)
+| # | Dimension | Baseline | Run 1 (P3) | Run 2 (P6) | Delta | Evidence |
+|---|---|---:|---:|---:|---:|---|
+| 1 | Core value | 8 | 9 | **9** | +1 | All 7 faces, 6 modes, natural-language timers & alarms, 1-click World copy. |
+| 2 | User experience | 6 | 9 | **9** | +3 | Command Palette timers+alarms, Stopwatch `L`/`R`, zero transition overlap, live tab title. |
+| 3 | Visual craft | 7 | 8 | **9** | +2 | Night Sky zero text overlap, crisp `viewEnter`, custom switches, q84 dials. |
+| 4 | Sound and feedback | 7 | 8 | **8** | +1 | Global Mute (`Q`), Undo & Copy toasts; live audio playback remains UNVERIFIED. |
+| 5 | Performance | 5 | 9 | **9** | +4 | `-5.07 MB` dials, `-640 KB` lazy Three.js, `0` eager dials, `375 ms` boot, `display: none` inactive views. |
+| 6 | Code health | 5 | 8 | **9** | +4 | Pure UMD `app/core.js`, 17-test behavioral + static `npm test` suite (317 ms), zero dead helpers. |
+| 7 | Reliability | 6 | 8 | **9** | +3 | Corrupted state, alarm rollovers, timer/alarm parsers all unit-tested on edge cases. |
+| 8 | Accessibility | 4 | 7 | **9** | +5 | `display: none` view isolation, `aria-current`/`aria-pressed`, overlay focus restoration, `:focus-visible`, `prefers-reduced-motion`. |
+| 9 | Identity | 8 | 9 | **9** | +1 | Unmistakable horological instrument with watch-grade complications. |
+| 10 | Wow | 7 | 9 | **10** | +3 | `/` → `alarm 7:30am walk dog` or `2m espresso` + live tab title complication feels effortless every single time. |
+| | **Average** | **6.3** | **8.4** | **9.0** | **+2.7** | |
+
+### Next-Run Highest-Value Targets
+1. **Extract Astronomy & Solar/Lunar Math into `app/core.js`:** Move `raDecToAltAz`, `subsolarPoint`, and `solarPosition` into `app/core.js` with full unit tests against known solstice/equinox ephemeris values.
+2. **Focus Trap inside Open Modals (`#helpModal`, `#cmdPalette`):** Cycle `Tab` / `Shift+Tab` within open dialogs for strict WCAG 2.2 AA modal compliance.
+3. **Unused Dial Asset Decision & macOS CI Release Tag:** Decide whether to archive/remove unused `app/dials/sundial-sanmarcos.jpg` & `moondial-lunar.jpg` (-321 KB) and cut a tagged `v1.2.0` GitHub Release for Windows + macOS Universal binaries.

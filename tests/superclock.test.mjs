@@ -181,3 +181,13 @@ test('ARIA mode/face state sync and overlay focus restoration are wired', () => 
   assert.match(appJs, /setAttribute\('aria-current',\s*'page'\)/);
   assert.match(appJs, /function restoreOverlayFocus\(/);
 });
+
+test('parseQuickAlarmQuery parses natural-language 12h/24h alarms and rejects invalid times', () => {
+  assert.deepEqual(Core.parseQuickAlarmQuery('alarm 7:30am walk dog'), { time: '07:30', label: 'walk dog' });
+  assert.deepEqual(Core.parseQuickAlarmQuery('wake 6:45pm'), { time: '18:45', label: 'Quick Alarm' });
+  assert.deepEqual(Core.parseQuickAlarmQuery('remind 12am midnight check'), { time: '00:00', label: 'midnight check' });
+  assert.deepEqual(Core.parseQuickAlarmQuery('alarm 14:05 standup'), { time: '14:05', label: 'standup' });
+  assert.equal(Core.parseQuickAlarmQuery('alarm 25:00'), null);
+  assert.equal(Core.parseQuickAlarmQuery('alarm 13pm'), null);
+  assert.equal(Core.parseQuickAlarmQuery('5m tea'), null);
+});

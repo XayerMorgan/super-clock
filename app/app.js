@@ -3484,6 +3484,10 @@
       return Core.parseQuickTimerQuery ? Core.parseQuickTimerQuery(raw) : null;
     }
 
+    function parseQuickAlarmQuery(raw) {
+      return Core.parseQuickAlarmQuery ? Core.parseQuickAlarmQuery(raw) : null;
+    }
+
     function getBaseCommands() {
       const cmds = [
         // Modes
@@ -3536,11 +3540,33 @@
       const ql = q.toLowerCase();
       const base = getBaseCommands();
       const quickTimer = q ? parseQuickTimerQuery(q) : null;
+      const quickAlarm = q ? parseQuickAlarmQuery(q) : null;
       const matched = ql
         ? base.filter((c) => `${c.title} ${c.sub} ${c.cat}`.toLowerCase().includes(ql))
         : base;
 
       cmdCurrentItems = [];
+      if (quickAlarm) {
+        const niceTime = formatAlarmTime(quickAlarm.time);
+        cmdCurrentItems.push({
+          title: `Set Gentle Alarm — ${niceTime} ("${quickAlarm.label}")`,
+          sub: 'Instant dog-safe fade-in alarm (Rhodes Dawn)',
+          cat: 'Quick Alarm',
+          kbd: '↵',
+          run: () => {
+            ensureAudio();
+            applyMode('alarms');
+            addAlarm({
+              time: quickAlarm.time,
+              label: quickAlarm.label,
+              days: [],
+              sound: 'rhodes-dawn',
+              fadeIn: true,
+              snoozeMin: 9
+            });
+          }
+        });
+      }
       if (quickTimer) {
         cmdCurrentItems.push({
           title: `Start ${quickTimer.durText} Timer — "${quickTimer.label}"`,
@@ -3795,6 +3821,22 @@
     bindEvents();
     tryInitialGeolocation();
     setInterval(fetchWeather, 15 * 60 * 1000); // Refresh weather every 15m
+    setInterval(() => {
+      const runningTimer = timers.find((t) => t.running);
+      let nextTitle = 'SUPER CLOCK';
+      if (runningTimer) {
+        const s = Math.ceil(runningTimer.remainingMs / 1000);
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        const fmt = h > 0 ? `${pad2(h)}:${pad2(m)}:${pad2(sec)}` : `${pad2(m)}:${pad2(sec)}`;
+        nextTitle = `${fmt} · ${runningTimer.name} — SUPER CLOCK`;
+      } else if (swRunning) {
+        const totalSec = Math.floor(getSwMs() / 1000);
+        nextTitle = `${pad2(Math.floor(totalSec / 60))}:${pad2(totalSec % 60)} · Stopwatch — SUPER CLOCK`;
+      }
+      if (document.title !== nextTitle) document.title = nextTitle;
+    }, 500);
 
     requestAnimationFrame(renderFrame);
   }

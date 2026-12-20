@@ -70,6 +70,26 @@
     return { totalSec, durText: parts.join(' '), label: label || `${parts.join(' ')} Timer` };
   }
 
+  function parseQuickAlarmQuery(raw) {
+    if (typeof raw !== 'string') return null;
+    const m = raw.trim().match(/^(?:alarm|wake|remind)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?(?:\s+(.*))?$/i);
+    if (!m) return null;
+    let h = Number(m[1]);
+    const min = m[2] !== undefined ? Number(m[2]) : 0;
+    const mer = (m[3] || '').toLowerCase();
+    if (!Number.isInteger(h) || !Number.isInteger(min) || min < 0 || min > 59) return null;
+    if (mer) {
+      if (h < 1 || h > 12) return null;
+      if (mer === 'pm' && h !== 12) h += 12;
+      if (mer === 'am' && h === 12) h = 0;
+    } else if (h < 0 || h > 23) {
+      return null;
+    }
+    const time = `${pad2(h)}:${pad2(min)}`;
+    const label = (m[4] || '').trim() || 'Quick Alarm';
+    return { time, label };
+  }
+
   function formatAlarmTime(hhmm, is24h = false) {
     const [hRaw, mRaw] = String(hhmm || '07:00').split(':').map(Number);
     const h = Number.isFinite(hRaw) ? ((Math.floor(hRaw) % 24) + 24) % 24 : 7;
@@ -196,6 +216,7 @@
     pad2,
     sanitizeState,
     parseQuickTimerQuery,
+    parseQuickAlarmQuery,
     formatAlarmTime,
     formatRepeatDays,
     getNextTriggerDateForAlarm,
