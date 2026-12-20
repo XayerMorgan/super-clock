@@ -2,7 +2,24 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
-## [Unreleased / v1.1.0] — Cross-Platform macOS & Windows Polish, Grandfather Chimes & Desktop Tray
+## [Unreleased / v1.2.0] — 3D Sundial, Dog-Safe Alarms, Command Palette & Performance Overhaul
+
+### Added
+- **3D WebGL Sundial & Lunar Moondial (7th Clock Face):** Interactive brass-gnomon San Marcos, TX sundial & nocturnal moondial with real solar/lunar shadow casting, Auto/Solar/Lunar toggle, drag-to-orbit camera, and `±12h` Play scrubber—lazy-loaded on demand (`vendor/three.min.js` + `sundial3d.js`).
+- **Dog-Safe Alarm Clock Mode (`2` / `A`):** Full alarm workbench with Gentle Fade-In volume ramp, repeat schedules (Once / Weekdays / Daily / custom days), configurable snooze, custom Obsidian/Amber toggle switch, and 3 one-click Gentle Wake presets.
+- **Horological Command Palette (`Ctrl+K` / `Cmd+K` / `/`):** Frosted-glass spotlight palette for instant fuzzy navigation across all 7 faces, 7 heritage dials, 6 modes, 5 themes, and settings—plus natural-language quick timers (e.g. `5m tea` → `Enter`).
+- **20 Bundled Studio Offline Sounds & Global Mute (`Q`):** Expanded audio library (Abbey Mellow, Rhodes Dawn, Felt Piano, San Marcos Creek, Kalimba Lullaby, Harp Breeze, Bamboo Wind, Raindrop Marimba, Acoustic Harmonics, Mantel Velvet Bong) plus instant Global Mute (`Q`) with clickable `MUTED` topbar pill.
+- **Non-Destructive Undo Toasts:** Deleting an alarm, timer, or world city offers a 5-second `Undo` action in the toast.
+- **Accessibility Core & Automated Test Suite (`npm test`):** Added `:focus-visible` amber focus rings, `@media (prefers-reduced-motion: reduce)`, ARIA labels/live regions, corrupted `localStorage` sanitization, and a 9-test zero-dependency Node test suite (`tests/superclock.test.mjs`).
+
+### Fixed & Optimized
+- **77% Faster Boot & 5.07 MB Smaller Bundle:** Optimized all 9 dial JPEGs (`6.89 MB → 1.82 MB`, `-73.5%`), lazy-loaded Three.js + Sundial3D (`-640 KB` on boot), and deferred Grandfather dial image fetches until active (`1,660 ms → 375 ms` local load).
+- **Mobile `390×844` Header & Iconography:** Fixed narrow-viewport topbar overflow with superscript corner badges and compact controls, and replaced the Timers icon with a distinct hourglass SVG.
+- **Keyboard Shortcuts:** Fixed `Escape` closing Help Center & Settings even when a search input is focused, and ignored `Ctrl`/`Meta`/`Alt` combos so browser shortcuts are never hijacked.
+
+---
+
+## [v1.1.0] — Cross-Platform macOS & Windows Polish, Grandfather Chimes & Desktop Tray
 
 ### Added
 - **Grandfather / Heritage Clock Face (7 Bundled Offline Dials + `G` Shortcut):** Added 6 English & magical dials (**Westminster Big Ben**, **Royal Astronomer's Orrery**, **Tudor Manor Brass**, **Enchanted Fae Forest**, **Royal Kensington Porcelain**, **Gothic Cathedral Alchemy**) plus the **Aztec / Mayan Sun Stone** dial, all paired with live 60fps SVG filigree spade/lancet hands and adaptive light/dark/turquoise hand palettes.

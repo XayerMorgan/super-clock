@@ -36,7 +36,9 @@ Most desktop clocks are cluttered, dated, ad-ridden, or locked behind cloud acco
 - **Built for Both Mac & PC:** One unified codebase engineered with native OS craftsmanship for **Windows 10/11** (`SuperClock-Windows-Portable.exe`) and **macOS Apple Silicon + Intel Universal** (`SuperClock-macOS-universal.dmg`), plus zero-install **HTML-first** browser execution.
 - **Zero clutter when you want focus:** Press **`I`** (or click **Hide Info**) to collapse all 6 telemetry cards into a sleek single-line summary pill and maximize the clock dial.
 - **Float it anywhere:** Pin it **Always on Top** (`P`) across Windows apps or all **macOS Spaces & full-screen workspaces**, prevent display sleep with **Keep Awake** (`K`), fade opacity (`35%`–`100%`), shrink it to a crisp capsule-clipped **Micro Pill** (`336×76`) floating HUD that automatically shows active countdown timers + live weather, or keep it tucked in the **System Tray / Menu Bar** with **Run on Startup**.
-- **Studio-Grade Offline Grandfather Clock Chimes:** 8 bundled local MP3 chimes—including Warm Parlor Westminster, Soft Cathedral Winchester, bold Big Ben / Winchester variants, Zen Singing Bowl, Crystal Chime, Horological Bell, and Modern Pulse—with quarter-hour melodies (`:15`, `:30`, `:45`), 1–12 hour bongs, volume control, and Quiet Hours.
+- **Studio-Grade Offline Audio & Dog-Safe Alarms:** 20 bundled local MP3 sounds—including Warm Parlor Westminster, Soft Cathedral Winchester, Abbey Mellow, Rhodes Dawn, Felt Piano, San Marcos Creek, Kalimba Lullaby, Harp Breeze, and cathedral hour bongs—with Gentle Fade-In wake-ups, 1-click Gentle Wake presets, quarter-hour melodies (`:15`, `:30`, `:45`), Quiet Hours, and instant Global Mute (`Q`).
+- **Horological Command Palette (`Ctrl+K` / `/`):** Jump instantaneously to any clock face, heritage dial, theme, or mode—or type natural-language timers like `5m tea` or `25m focus` and press `Enter` to start counting down immediately.
+- **Fast, Lightweight & Accessible:** Lazy-loads Three.js (`vendor/three.min.js`) and heritage dial artwork on demand for sub-400 ms boot, supports full keyboard focus (`:focus-visible`) and `prefers-reduced-motion`, and includes non-destructive **Undo** toasts when deleting alarms, timers, or world cities.
 - **100% local & private:** Everything runs locally on your machine. Custom photo backgrounds never leave your device. Live weather, cloud cover, AQI, UV, and pollen come straight from [Open-Meteo](https://open-meteo.com/) with **zero API keys** and **zero tracking**.
 
 ---
@@ -53,7 +55,7 @@ SUPER CLOCK is engineered as a **multi-system desktop instrument** with platform
 | **Keep Screen Awake (`K`)** | Native `powerSaveBlocker('prevent-display-sleep')` | Native `powerSaveBlocker('prevent-display-sleep')` | Screen Wake Lock API |
 | **Run on Startup** | Persists real portable `.exe` path (`PORTABLE_EXECUTABLE_FILE`) | Native macOS Login Items (`app.setLoginItemSettings`) | — |
 | **System Tray / Menu Bar** | Taskbar tray icon with left-click toggle & right-click quick menu | Menu Bar icon + Dock icon with quick mode/pin/quit controls | — |
-| **Grandfather Clock Chimes** | 8 offline MP3 chimes, auto-play enabled without prior click | 8 offline MP3 chimes, auto-play enabled without prior click | 8 offline MP3 chimes (after first click) |
+| **Studio Audio & Chimes** | 20 offline MP3 chimes & gentle alarm tones, auto-play enabled + Global Mute (`Q`) | 20 offline MP3 chimes & gentle alarm tones, auto-play enabled + Global Mute (`Q`) | 20 offline MP3 chimes (after first click) + Global Mute (`Q`) |
 | **Clock, Timers, World & Night Sky** | 100% local offline engine + Open-Meteo telemetry | 100% local offline engine + Open-Meteo telemetry | 100% local offline engine + Open-Meteo telemetry |
 
 ---
@@ -128,13 +130,14 @@ SUPER CLOCK is engineered as a **multi-system desktop instrument** with platform
 
 ## Feature Highlights
 
-### 6 Precision Clock Faces (`F` to cycle)
+### 7 Precision Clock Faces (`F` to cycle)
 1. **Chronograph** — Swiss-inspired SVG dial with 60fps Hi-Beat sweep (or 1Hz quartz toggle), luminous indices, date aperture, and a live **Day-Progress** subdial.
 2. **Kinetic Flip** — Mechanical split-flap flip cards with animated digit flips.
 3. **Orbital Solar** — Concentric glowing hour, minute, and second arcs.
 4. **Editorial** — Architectural big-type display with ISO week number and seconds progress bar.
 5. **Word Matrix** — Illuminated 11×10 typographic word clock that scales proportionally to any window aspect ratio.
 6. **Grandfather (`G` to cycle 7 dials)** — Seven museum-grade heritage dials (**Westminster Big Ben**, **Royal Astronomer's Orrery**, **Tudor Manor Brass**, **Enchanted Fae Forest**, **Royal Kensington Porcelain**, **Gothic Cathedral Alchemy**, and **Aztec / Mayan Sun Stone**) with live 60fps SVG filigree spade/lancet hands and adaptive light/dark contrast.
+7. **3D Sundial & Lunar Moondial** — Interactive WebGL brass-gnomon San Marcos sundial & nocturnal moondial (lazy-loaded on demand) with real-time solar/lunar shadow casting, Auto/Solar/Lunar toggle, drag-to-orbit camera, and `±12h` Play scrubber.
 
 ### 5 Handcrafted Themes (`T` to cycle) + Custom Photo Backgrounds
 - Themes: **Obsidian**, **Braun**, **Cyber HUD**, **Solaris VFD**, and **Arctic**.
@@ -148,11 +151,12 @@ SUPER CLOCK is engineered as a **multi-system desktop instrument** with platform
 - **Season:** Hemisphere-aware (Northern/Southern) season progress bar and countdown to the next Solstice or Equinox.
 - **Allergy & Air Quality:** Live pollen risk (**Grass, Ragweed, Birch, Alder, Mugwort, Olive**) with Low/Moderate/High badge, **US AQI**, and **UV Index**.
 
-### World Clock, Night Sky, Timers, Chimes & Stopwatch
-- **World Clock (`4`):** 40+ global cities (including **Austin, TX**, New York, London, Tokyo, Sydney out of the box), live 24h daylight strips, real-time **Follow-the-Sun Solar Terminator Map** with 16-slot anti-overlap pin placement + leader lines, and a `±12h` **Time Scrubber**.
-- **Night Sky Planisphere (`5`):** Real-time overhead star dome for your weather location's exact `lat/lon` and **Local Sidereal Time (LST)**, 65 bright stars, 14 constellations, live Moon/Sun altitude, Open-Meteo cloud cover viewing score, and Sky Time Scrubber.
-- **Multi-Timers & Grandfather Clock Chimes (`2` & `S`):** Simultaneous named timers, quick presets (`1m`–`1h`, Pomodoro), custom `H:M:S`, plus **8 bundled offline studio-grade MP3 chimes** (*Warm Parlor Westminster Soft, Soft Cathedral Winchester Mellow, Winchester Grandfather Bold, Westminster Big Ben Bold, Zen Singing Bowl, Crystal Chime, Horological Bell, Modern Pulse*), quarter-hour melodies (`:15`, `:30`, `:45`), 1–12 hour bongs, volume control, and Quiet Hours (10 PM – 7 AM).
-- **Stopwatch (`3`):** Millisecond precision (`performance.now()`) with laps/splits, fastest/slowest lap highlighting, and one-click copy.
+### Alarms, World Clock, Night Sky, Timers, Chimes & Stopwatch
+- **Alarm Clock (`2` / `A`):** Gentle, dog-safe wake-ups with volume fade-in ramp, repeat day schedules, configurable snooze, 1-click Gentle Wake presets, and Undo recovery on delete.
+- **Multi-Timers & Studio Audio (`3` & `S`):** Simultaneous named timers, quick presets (`1m`–`1h`, Pomodoro), custom `H:M:S`, natural-language quick timers via Command Palette (`Ctrl+K` / `/`), plus **20 bundled offline studio-grade MP3 chimes & wake-up tones**, quarter-hour melodies (`:15`, `:30`, `:45`), 1–12 hour bongs, Global Mute (`Q`), volume control, and Quiet Hours (10 PM – 7 AM).
+- **Stopwatch (`4`):** Millisecond precision (`performance.now()`) with laps/splits, fastest/slowest lap highlighting, and one-click copy.
+- **World Clock (`5`):** 40+ global cities (including **Austin, TX**, New York, London, Tokyo, Sydney out of the box), live 24h daylight strips, real-time **Follow-the-Sun Solar Terminator Map** with 16-slot anti-overlap pin placement + leader lines, Undo on remove, and a `±12h` **Time Scrubber**.
+- **Night Sky Planisphere (`6`):** Real-time overhead star dome for your weather location's exact `lat/lon` and **Local Sidereal Time (LST)**, 65 bright stars, 14 constellations, live Moon/Sun altitude, Open-Meteo cloud cover viewing score, and Sky Time Scrubber.
 - **In-App Searchable Help Center (`?` / `H` / `F1`):** Built-in tabbed guide with instant search and one-click preference reset.
 
 ---
@@ -202,16 +206,19 @@ cd super-clock
 # 2. Install Electron & electron-builder
 npm install
 
-# 3. Run the desktop app in development mode (Windows or macOS)
+# 3. Run automated verification tests
+npm test
+
+# 4. Run the desktop app in development mode (Windows or macOS)
 npm start
 
-# 4a. Build Windows Installer + Portable .exe (run on Windows)
+# 5a. Build Windows Installer + Standalone Portable .exe (run on Windows)
 npm run build:win
 # Or build individually:
 # npm run build:win:installer   -> dist/SuperClock-Windows-Setup.exe
 # npm run build:win:portable    -> dist/SuperClock-Windows-Portable.exe
 
-# 4b. Build standalone Universal macOS .app / .dmg / .zip (run on macOS)
+# 5b. Build standalone Universal macOS .app / .dmg / .zip (run on macOS)
 npm run build:mac
 ```
 
@@ -232,18 +239,21 @@ dist/mac-universal/Super Clock.app        # Unpacked macOS standalone app bundle
 
 | Key | Action |
 | --- | --- |
-| `1` – `5` | Switch Mode (**Clock**, **Timers**, **Stopwatch**, **World**, **Sky**) |
-| `F` | Cycle Clock Face (Chronograph, Kinetic Flip, Orbital, Editorial, Word Matrix, Grandfather) |
+| `Ctrl+K` / `Cmd+K` / `/` | Open **Horological Command Palette** (fuzzy jump anywhere or type `5m tea` for an instant timer) |
+| `1` – `6` | Switch Mode (**Clock**, **Alarms**, **Timers**, **Stopwatch**, **World**, **Sky**) |
+| `A` | Jump directly to **Alarm Clock** |
+| `F` | Cycle Clock Face (Chronograph, Kinetic Flip, Orbital, Editorial, Word Matrix, Grandfather, 3D Sundial) |
 | `G` | Cycle **Grandfather / Heritage** Dial (7 dials including Westminster Big Ben &amp; Aztec Sun Stone) |
 | `T` | Cycle Theme Palette |
 | `I` | Collapse / Expand Info Cards (Maximize Clock) |
+| `Q` | Mute / Unmute all audio (clickable `MUTED` topbar pill) |
 | `M` | Cycle Window Size (**Micro Pill** / **Compact** / **Standard** / **Zen**) |
 | `P` | Toggle **Always on Top** (Windows topmost / macOS all Spaces) |
 | `K` | Toggle **Keep Screen Awake** |
 | `S` | Open / Close **Settings** Drawer |
 | `H` / `?` / `F1` | Open / Close built-in **Help Center** |
 | `Space` | Start / Pause active Timer or Stopwatch |
-| `Esc` | Dismiss Alarm, close Help/Settings, or exit Zen Fullscreen |
+| `Esc` | Dismiss Alarm, close Command Palette / Help / Settings, or exit Zen Fullscreen |
 
 ---
 
@@ -255,15 +265,19 @@ super-clock/
 │   └── workflows/
 │       └── build.yml       # Automated Windows Portable + macOS Universal CI/Release pipeline
 ├── app/
-│   ├── index.html          # Standalone HTML-first application shell & Help Center
-│   ├── styles.css          # 5 luxury themes, responsive layout, 3D flip & overlay styles
-│   ├── app.js              # Horology, timers, chimes, Open-Meteo, World Map & Night Sky engine
-│   ├── dials/              # 7 bundled offline heritage clock dials (Westminster, Aztec Sun, etc.)
-│   ├── sounds/             # 10 bundled offline MP3 Grandfather Clock & alarm chimes
+│   ├── index.html          # Standalone HTML-first application shell, Command Palette & Help Center
+│   ├── styles.css          # 5 luxury themes, responsive mobile layout, a11y, 3D flip & overlay styles
+│   ├── app.js              # Horology, alarms, timers, chimes, Open-Meteo, World Map & Night Sky engine
+│   ├── sundial3d.js        # Lazy-loaded 3D WebGL San Marcos Sundial & Lunar Moondial engine
+│   ├── vendor/three.min.js # Local offline Three.js bundle (loaded on demand for 3D Sundial)
+│   ├── dials/              # Optimized offline heritage clock dials (Westminster, Aztec Sun, etc.)
+│   ├── sounds/             # 20 bundled offline studio MP3 chimes & gentle alarm tones
 │   └── icon.png            # 256×256 Chronograph app & favicon icon
 ├── electron/
 │   ├── main.js             # Cross-platform Electron shell (Win32 shape clipping, macOS Spaces, Startup & Tray)
 │   └── preload.js          # Secure IPC contextBridge
+├── tests/
+│   └── superclock.test.mjs # Zero-dependency Node test suite (`npm test`)
 ├── build/
 │   ├── icon.ico            # Multi-resolution Windows .exe icon (16–256px)
 │   └── icon.icns           # Multi-resolution macOS .app icon bundle
@@ -271,8 +285,9 @@ super-clock/
 ├── HELP.md                 # Complete Windows, macOS & Web User Manual
 ├── FAQ.md                  # Frequently Asked Questions
 ├── CHANGELOG.md            # Release history & engineering highlights
+├── IMPROVEMENT_LOG.md      # Recursive self-improvement audit log & scorecard
 ├── LICENSE                 # MIT License
-└── package.json            # Electron & Windows/macOS Universal build configuration
+└── package.json            # Electron, test runner & Windows/macOS Universal build configuration
 ```
 
 ---
