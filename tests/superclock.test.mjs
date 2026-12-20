@@ -227,3 +227,14 @@ test('astronomy ephemeris math: solstices, equinox, Polaris altitude, and lunar 
   const moon = Core.approxMoonRaDec(new Date(Date.UTC(2026, 11, 20, 12, 0, 0)));
   assert.ok(moon.ra >= 0 && moon.ra < 24 && moon.dec >= -30 && moon.dec <= 30);
 });
+
+test('escapeHtml neutralizes XSS / HTML injection characters cleanly', () => {
+  assert.equal(Core.escapeHtml('<img src=x onerror="alert(1)">'), '&lt;img src=x onerror=&quot;alert(1)&quot;&gt;');
+  assert.equal(Core.escapeHtml("Tea & 'Honey'"), 'Tea &amp; &#39;Honey&#39;');
+  assert.equal(Core.escapeHtml(null), '');
+});
+
+test('WCAG modal focus trap and World Clock empty-state recovery are wired', () => {
+  assert.match(appJs, /function trapDialogFocus\(/);
+  assert.match(appJs, /btnRestoreDefaultCities/);
+});

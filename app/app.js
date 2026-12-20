@@ -59,6 +59,7 @@
   };
 
   const Core = window.SuperClockCore || {};
+  const esc = (s) => (Core.escapeHtml ? Core.escapeHtml(s) : String(s ?? ''));
 
   function sanitizeState(rawObj) {
     return Core.sanitizeState ? Core.sanitizeState(rawObj, DEFAULT_STATE) : { ...structuredClone(DEFAULT_STATE), ...(rawObj || {}) };
@@ -1298,7 +1299,7 @@
     els.timerList.innerHTML = timers.map((t) => `
       <div class="timer-item ${t.id === selectedTimerId ? 'selected' : ''} ${t.done ? 'done' : ''}" data-select-timer="${t.id}">
         <div class="timer-item-info">
-          <span class="timer-item-name">${t.name}</span>
+          <span class="timer-item-name">${esc(t.name)}</span>
           <span class="timer-item-sub">${t.running ? 'Running' : t.done ? 'Finished!' : 'Paused'}</span>
         </div>
         <div class="timer-item-time" data-timer-time="${t.id}">${formatDuration(t.remainingMs)}</div>
@@ -2015,6 +2016,16 @@
     const localDay = now.getDate();
     renderWorldMap(now);
 
+    if (!state.worldCities.length) {
+      els.worldGrid.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:12px;padding:32px 16px;">
+          <div>No world cities pinned yet. Add a city above or restore the default global set.</div>
+          <button type="button" class="btn secondary" id="btnRestoreDefaultCities">Restore Default Cities</button>
+        </div>
+      `;
+      return;
+    }
+
     els.worldGrid.innerHTML = state.worldCities.map((city, idx) => {
       const parts = new Intl.DateTimeFormat('en-US', {
         timeZone: city.tz,
@@ -2034,14 +2045,16 @@
       const dayDiff = cityDay === localDay ? 'Today' : (cityDay > localDay || (localDay > 25 && cityDay === 1)) ? 'Tomorrow' : 'Yesterday';
 
       const timeStr = `${getP('hour')}:${getP('minute')}${!state.is24h ? ` ${getP('dayPeriod')}` : ''}`;
+      const safeName = esc(city.name);
+      const safeMeta = esc(`${getP('weekday')}, ${city.tz.replace('_', ' ')}`);
       return `
-        <div class="world-card" data-copy-city="${city.name}" data-copy-time="${timeStr}" data-copy-meta="${getP('weekday')}, ${city.tz.replace('_', ' ')}" title="Click to copy ${city.name} time">
+        <div class="world-card" data-copy-city="${safeName}" data-copy-time="${esc(timeStr)}" data-copy-meta="${safeMeta}" title="Click to copy ${safeName} time">
           <div class="world-card-top">
             <div>
-              <div class="world-city">${isDay ? '☀️' : '🌙'} ${city.name}</div>
-              <div class="world-meta">${getP('weekday')} · ${dayDiff} · ${city.tz.replace('_', ' ')}</div>
+              <div class="world-city">${isDay ? '☀️' : '🌙'} ${safeName}</div>
+              <div class="world-meta">${esc(getP('weekday'))} · ${dayDiff} · ${esc(city.tz.replace('_', ' '))}</div>
             </div>
-            <button class="icon-btn subtle world-remove" data-remove-city="${idx}" title="Remove city" aria-label="Remove ${city.name}">✕</button>
+            <button class="icon-btn subtle world-remove" data-remove-city="${idx}" title="Remove city" aria-label="Remove ${safeName}">✕</button>
           </div>
           <div class="world-time">
             ${getP('hour')}:${getP('minute')}${!state.is24h ? `<span class="world-ampm">${getP('dayPeriod')}</span>` : ''}
@@ -2361,10 +2374,10 @@
         <div class="alarm-card ${a.enabled ? '' : 'disabled'} ${isRinging ? 'ringing' : ''}">
           <div class="alarm-card-main">
             <div class="alarm-card-time">${formatAlarmTime(a.time)}</div>
-            <div class="alarm-card-label">${a.label || 'Alarm'}</div>
+            <div class="alarm-card-label">${esc(a.label || 'Alarm')}</div>
             <div class="alarm-card-tags">
-              <span class="alarm-tag">${formatRepeatDays(a.days)}</span>
-              <span class="alarm-tag">${getSoundLabel(a.sound)}</span>
+              <span class="alarm-tag">${esc(formatRepeatDays(a.days))}</span>
+              <span class="alarm-tag">${esc(getSoundLabel(a.sound))}</span>
               ${a.fadeIn ? '<span class="alarm-tag soft">Gentle Fade</span>' : ''}
               <span class="alarm-tag">Snooze ${a.snoozeMin || 9}m</span>
             </div>
@@ -3447,6 +3460,13 @@
       showToast(`Added ${name}`);
     });
     els.worldGrid.addEventListener('click', (e) => {
+      if (e.target.closest('#btnRestoreDefaultCities')) {
+        state.worldCities = structuredClone(DEFAULT_STATE.worldCities);
+        saveState();
+        renderWorldClock();
+        showToast('Default world cities restored');
+        return;
+      }
       const btn = e.target.closest('[data-remove-city]');
       if (btn) {
         const idx = Number(btn.dataset.removeCity);
@@ -3654,12 +3674,12 @@
       els.cmdList.innerHTML = cmdCurrentItems.map((c, idx) => `
         <button type="button" class="cmd-item ${idx === cmdSelectedIdx ? 'selected' : ''}" data-cmd-idx="${idx}" role="option" aria-selected="${idx === cmdSelectedIdx}">
           <div class="cmd-item-main">
-            <span class="cmd-item-title">${c.title}</span>
-            <span class="cmd-item-sub">${c.sub}</span>
+            <span class="cmd-item-title">${esc(c.title)}</span>
+            <span class="cmd-item-sub">${esc(c.sub)}</span>
           </div>
           <div class="cmd-item-right">
-            <span class="cmd-badge">${c.cat}</span>
-            ${c.kbd ? `<kbd class="cmd-esc-hint">${c.kbd}</kbd>` : ''}
+            <span class="cmd-badge">${esc(c.cat)}</span>
+            ${c.kbd ? `<kbd class="cmd-esc-hint">${esc(c.kbd)}</kbd>` : ''}
           </div>
         </button>
       `).join('');
@@ -3719,8 +3739,40 @@
       if (btn) executeCommand(Number(btn.dataset.cmdIdx));
     });
 
+    function trapDialogFocus(e, container) {
+      if (!container) return;
+      const focusables = [...container.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        .filter((el) => el.offsetParent !== null);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !container.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last || !container.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
     // Global Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        if (els.cmdPalette && !els.cmdPalette.classList.contains('hidden')) {
+          trapDialogFocus(e, els.cmdPalette);
+          return;
+        }
+        if (els.helpModal && !els.helpModal.classList.contains('hidden')) {
+          trapDialogFocus(e, els.helpModal);
+          return;
+        }
+        if (els.drawer && els.drawer.classList.contains('open')) {
+          trapDialogFocus(e, els.drawer);
+          return;
+        }
+      }
       const k = e.key.toLowerCase();
       // Ctrl+K / Cmd+K opens Horological Command Palette from anywhere
       if ((e.ctrlKey || e.metaKey) && !e.altKey && k === 'k') {

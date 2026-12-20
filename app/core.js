@@ -12,6 +12,15 @@
 
   const pad2 = (n) => String(Math.floor(n)).padStart(2, '0');
 
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function sanitizeState(rawObj, defaultState) {
     const base = structuredClone(defaultState);
     if (!rawObj || typeof rawObj !== 'object' || Array.isArray(rawObj)) return base;
@@ -273,6 +282,7 @@
     VALID_SIZES,
     DAY_SHORT,
     pad2,
+    escapeHtml,
     sanitizeState,
     parseQuickTimerQuery,
     parseQuickAlarmQuery,
