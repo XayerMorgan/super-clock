@@ -171,3 +171,13 @@ test('nudgeLabelPosition prevents Night Sky label collisions', () => {
   const b = Core.nudgeLabelPosition(200, 200, 50, 11, 'center', placed, 200, 200, 180);
   assert.equal(Core.boxesOverlap(a.box, b.box), false, 'Second overlapping label should be nudged away');
 });
+
+test('inactive .view panels use display: none (zero invisible tab stops or transition overlap)', () => {
+  const viewBlock = css.slice(css.indexOf('.view {'), css.indexOf('.view.active {'));
+  assert.match(viewBlock, /display:\s*none;/);
+});
+
+test('ARIA mode/face state sync and overlay focus restoration are wired', () => {
+  assert.match(appJs, /setAttribute\('aria-current',\s*'page'\)/);
+  assert.match(appJs, /function restoreOverlayFocus\(/);
+});

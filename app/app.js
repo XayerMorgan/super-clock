@@ -2008,14 +2008,15 @@
       const cityDay = Number(getP('day'));
       const dayDiff = cityDay === localDay ? 'Today' : (cityDay > localDay || (localDay > 25 && cityDay === 1)) ? 'Tomorrow' : 'Yesterday';
 
+      const timeStr = `${getP('hour')}:${getP('minute')}${!state.is24h ? ` ${getP('dayPeriod')}` : ''}`;
       return `
-        <div class="world-card">
+        <div class="world-card" data-copy-city="${city.name}" data-copy-time="${timeStr}" data-copy-meta="${getP('weekday')}, ${city.tz.replace('_', ' ')}" title="Click to copy ${city.name} time">
           <div class="world-card-top">
             <div>
               <div class="world-city">${isDay ? '☀️' : '🌙'} ${city.name}</div>
               <div class="world-meta">${getP('weekday')} · ${dayDiff} · ${city.tz.replace('_', ' ')}</div>
             </div>
-            <button class="icon-btn subtle world-remove" data-remove-city="${idx}" title="Remove city">✕</button>
+            <button class="icon-btn subtle world-remove" data-remove-city="${idx}" title="Remove city" aria-label="Remove ${city.name}">✕</button>
           </div>
           <div class="world-time">
             ${getP('hour')}:${getP('minute')}${!state.is24h ? `<span class="world-ampm">${getP('dayPeriod')}</span>` : ''}
@@ -2632,22 +2633,43 @@
   }
 
   const SIZE_ORDER = ['micro', 'compact', 'standard', 'zen'];
+  let lastFocusBeforeOverlay = null;
+  function rememberOverlayFocus() {
+    if (document.activeElement && document.activeElement !== document.body) {
+      lastFocusBeforeOverlay = document.activeElement;
+    }
+  }
+  function restoreOverlayFocus() {
+    const el = lastFocusBeforeOverlay;
+    lastFocusBeforeOverlay = null;
+    if (el && typeof el.focus === 'function' && document.contains(el)) {
+      el.focus();
+    }
+  }
+
   function setDrawerOpen(open) {
+    if (open) rememberOverlayFocus();
     els.drawer.classList.toggle('open', open);
     els.drawer.setAttribute('aria-hidden', String(!open));
     els.btnSettings.classList.toggle('active', open);
     els.btnSettings.setAttribute('aria-expanded', String(open));
+    if (!open) restoreOverlayFocus();
   }
 
   function setHelpOpen(open) {
+    if (open) rememberOverlayFocus();
     els.helpModal.classList.toggle('hidden', !open);
     els.helpModal.setAttribute('aria-hidden', String(!open));
     els.btnHelp?.classList.toggle('active', open);
     if (open) {
-      setDrawerOpen(false);
+      els.drawer.classList.remove('open');
+      els.drawer.setAttribute('aria-hidden', 'true');
+      els.btnSettings.classList.remove('active');
       els.helpSearchInput.value = '';
       filterHelp('');
       setTimeout(() => els.helpSearchInput.focus(), 60);
+    } else {
+      restoreOverlayFocus();
     }
   }
 
@@ -2778,13 +2800,21 @@
     if (els.gfDialImg && state.face === 'grandfather') {
       els.gfDialImg.setAttribute('href', dial.img);
     }
-    els.gfDialBtns.forEach((b) => b.classList.toggle('active', b.dataset.gfDial === key));
+    els.gfDialBtns.forEach((b) => {
+      const isAct = b.dataset.gfDial === key;
+      b.classList.toggle('active', isAct);
+      b.setAttribute('aria-pressed', String(isAct));
+    });
     saveState();
   }
 
   function applyFace(face) {
     state.face = face;
-    els.faceChips.forEach((c) => c.classList.toggle('active', c.dataset.face === face));
+    els.faceChips.forEach((c) => {
+      const isAct = c.dataset.face === face;
+      c.classList.toggle('active', isAct);
+      c.setAttribute('aria-pressed', String(isAct));
+    });
     els.clockFaces.forEach((f) => f.classList.toggle('active', f.id === `face-${face}`));
     if (face === 'grandfather' && els.gfDialImg) {
       const dial = GRANDFATHER_DIALS[state.grandfatherDial] || GRANDFATHER_DIALS.westminster;
@@ -2809,7 +2839,12 @@
 
   function applyMode(mode) {
     state.mode = mode;
-    els.modeBtns.forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+    els.modeBtns.forEach((b) => {
+      const isAct = b.dataset.mode === mode;
+      b.classList.toggle('active', isAct);
+      if (isAct) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
     els.views.forEach((v) => v.classList.toggle('active', v.id === `view-${mode}`));
     if (mode === 'alarms') renderAlarms();
     if (mode === 'world') renderWorldClock();
@@ -3388,22 +3423,31 @@
     });
     els.worldGrid.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-remove-city]');
-      if (!btn) return;
-      const idx = Number(btn.dataset.removeCity);
-      const removed = state.worldCities[idx];
-      if (!removed) return;
-      state.worldCities.splice(idx, 1);
-      saveState();
-      renderWorldClock();
-      showToast(`Removed ${removed.name}`, {
-        actionLabel: 'Undo',
-        onAction: () => {
-          state.worldCities.splice(Math.min(idx, state.worldCities.length), 0, removed);
-          saveState();
-          renderWorldClock();
-          showToast(`Restored ${removed.name}`);
-        }
-      });
+      if (btn) {
+        const idx = Number(btn.dataset.removeCity);
+        const removed = state.worldCities[idx];
+        if (!removed) return;
+        state.worldCities.splice(idx, 1);
+        saveState();
+        renderWorldClock();
+        showToast(`Removed ${removed.name}`, {
+          actionLabel: 'Undo',
+          onAction: () => {
+            state.worldCities.splice(Math.min(idx, state.worldCities.length), 0, removed);
+            saveState();
+            renderWorldClock();
+            showToast(`Restored ${removed.name}`);
+          }
+        });
+        return;
+      }
+      const card = e.target.closest('[data-copy-city]');
+      if (card) {
+        const { copyCity, copyTime, copyMeta } = card.dataset;
+        const text = `${copyCity}: ${copyTime} (${copyMeta})`;
+        navigator.clipboard?.writeText(text).catch(() => {});
+        showToast(`Copied ${copyCity}: ${copyTime}`);
+      }
     });
 
     // Night Sky Scrubber & Toggles
@@ -3535,6 +3579,7 @@
 
     function setCmdPaletteOpen(open) {
       if (!els.cmdPalette) return;
+      if (open) rememberOverlayFocus();
       els.cmdPalette.classList.toggle('hidden', !open);
       els.cmdPalette.setAttribute('aria-hidden', String(!open));
       if (open) {
@@ -3542,6 +3587,8 @@
         cmdSelectedIdx = 0;
         renderCommandPalette();
         setTimeout(() => els.cmdInput?.focus(), 20);
+      } else {
+        restoreOverlayFocus();
       }
     }
 

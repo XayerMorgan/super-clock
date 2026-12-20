@@ -62,6 +62,7 @@
 - **Pass 2 Learning:** Run `npm test` before every browser pass to catch unreferenced assets or broken DOM IDs in <500 ms, and audit the full initial network request list to spot eager hidden-view image/script fetches.
 - **Pass 3 Learning:** Hidden `display: none` SVG `<image href="...">` elements still trigger eager browser downloads on boot; encode boot-budget invariants (no eager heavy scripts or hidden-face dial URLs) directly into `npm test`.
 - **Pass 4 Learning:** Even in a fresh tab, Chromium disk cache can serve stale `app.js`/`styles.css`; bump the `?v=` query parameter on asset links in `index.html` to guarantee fresh loads and zero cache-induced false negatives.
+- **Pass 5 Learning:** Audit all tabbed/staged views for `opacity: 0` vs `display: none` so inactive views never linger in the accessibility tab order or trigger cross-fade double-panel overlap.
 
 ---
 
@@ -224,3 +225,41 @@
 | 9 | Identity | 9 | 9 | Cohesive horological & astronomical craft. |
 | 10 | Wow | 9 | 9 | Pass 6 Wow upgrade coming next. |
 | | **Average** | **8.4** | **8.7** | **+0.3 (Total +2.4 from baseline)** |
+
+---
+
+## Pass 5 (Run 2): View Isolation, ARIA/Focus Restoration & World Clock Copy-Time (2026-12-20)
+
+### Changes Shipped
+1. **Clean View Isolation (`app/styles.css`):**
+   - Replaced `.view { opacity: 0; pointer-events: none; }` with `display: none` + a crisp 180ms `viewEnter` animation on `.view.active`, completely eliminating double-panel overlap during rapid mode switching and removing invisible keyboard focus stops in inactive tabs.
+2. **Accessibility State Sync & Focus Restoration (`app/app.js`):**
+   - Wired `aria-current="page"` on active mode tabs and `aria-pressed` on face switcher & Grandfather dial buttons.
+   - Added `rememberOverlayFocus()` / `restoreOverlayFocus()` across Settings Drawer, Help Center, and Command Palette so closing with `Escape` restores focus to the exact trigger element.
+3. **World Clock 1-Click Copy Local Time & Stopwatch Hints (`app/app.js`, `app/index.html`, `app/styles.css`):**
+   - Clicking any World Clock city card copies `<City>: <Time> (<Weekday>, <Timezone>)` to clipboard with instant toast confirmation.
+   - Added keyboard shortcut tooltips on Stopwatch `Lap (L)` and `Reset (R)` buttons.
+   - Expanded `npm test` to **16 tests** (all passing in 278 ms).
+
+### Verification Evidence
+- `npm test`: **16/16 passing** (278 ms).
+- Browser verification (`http://localhost:8765/?v=pass5`, fresh `1280×800` tab):
+  - `0` console errors, `0` failed requests (`?v=1.2.2` assets all `200 OK`).
+  - Rapid mode switches (`2 → 5 → 6 → 3 → 1`): strictly `1` visible `.view` and `1` `aria-current="page"` at every step.
+  - World Clock city card click displayed `"Copied New York: 08:36 AM"`.
+  - `#btnHelp` → `Escape` closed `#helpModal` cleanly.
+
+### Scorecard After Pass 5
+| # | Dimension | Pass 4 | Pass 5 | Evidence |
+|---|---|---|---|---|
+| 1 | Core value | 9 | 9 | All 7 faces, 6 modes, and 1-click World Clock copy verified. |
+| 2 | User experience | 9 | 9 | Zero mode-transition overlap; 1-click World Clock copy; Stopwatch shortcut tooltips. |
+| 3 | Visual craft | 9 | 9 | Crisp 180ms `viewEnter` transition with zero cross-fade bleed. |
+| 4 | Sound and feedback | 8 | 8 | Copy-time toast feedback; live audio output remains UNVERIFIED. |
+| 5 | Performance | 9 | 9 | Inactive views removed from layout tree via `display: none`. |
+| 6 | Code health | 9 | 9 | 16/16 tests passing in 278 ms. |
+| 7 | Reliability | 9 | 9 | Zero regressions across rapid switching & overlays. |
+| 8 | Accessibility | 7 | 9 | `aria-current="page"`, `aria-pressed`, overlay focus restoration, zero invisible tab stops, `:focus-visible`, `prefers-reduced-motion`. |
+| 9 | Identity | 9 | 9 | Consistent Obsidian/Amber horological feel. |
+| 10 | Wow | 9 | 9 | Pass 6 Wow pass next. |
+| | **Average** | **8.7** | **8.9** | **+0.2 (Total +2.6 from baseline)** |
