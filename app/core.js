@@ -207,6 +207,65 @@
     return { x, y, box: fallbackBox };
   }
 
+  function computeLSTHours(date, lonDeg) {
+    const jd = date.getTime() / 86400000 + 2440587.5;
+    const d = jd - 2451545.0;
+    const gmst = (18.697374558 + 24.06570982441908 * d) % 24;
+    return (((gmst + lonDeg / 15) % 24) + 24) % 24;
+  }
+
+  function raDecToAltAz(raHours, decDeg, latDeg, lstHours) {
+    const RAD = Math.PI / 180;
+    const haRad = ((lstHours - raHours) * 15) * RAD;
+    const decRad = decDeg * RAD;
+    const latRad = latDeg * RAD;
+
+    const sinAlt = Math.sin(decRad) * Math.sin(latRad) + Math.cos(decRad) * Math.cos(latRad) * Math.cos(haRad);
+    const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+    const cosAz = (Math.sin(decRad) - Math.sin(alt) * Math.sin(latRad)) / (Math.cos(alt) * Math.cos(latRad) || 1e-6);
+    let az = Math.acos(Math.max(-1, Math.min(1, cosAz)));
+    if (Math.sin(haRad) > 0) az = 2 * Math.PI - az;
+
+    return { altDeg: alt / RAD, azDeg: az / RAD };
+  }
+
+  function approxSunRaDec(date) {
+    const jd = date.getTime() / 86400000 + 2440587.5;
+    const n = jd - 2451545.0;
+    const L = (280.460 + 0.9856474 * n) % 360;
+    const g = ((357.528 + 0.9856003 * n) % 360) * (Math.PI / 180);
+    const lam = (L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * (Math.PI / 180);
+    const eps = 23.439 * (Math.PI / 180);
+    const ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam)) * (12 / Math.PI);
+    const dec = Math.asin(Math.sin(eps) * Math.sin(lam)) * (180 / Math.PI);
+    return { ra: ((ra % 24) + 24) % 24, dec };
+  }
+
+  function approxMoonRaDec(date) {
+    const jd = date.getTime() / 86400000 + 2440587.5;
+    const d = jd - 2451545.0;
+    const L = (218.316 + 13.176396 * d) * (Math.PI / 180);
+    const M = (134.963 + 13.064993 * d) * (Math.PI / 180);
+    const F = (93.272 + 13.229350 * d) * (Math.PI / 180);
+    const lon = L + (6.289 * Math.PI / 180) * Math.sin(M);
+    const lat = (5.128 * Math.PI / 180) * Math.sin(F);
+    const eps = 23.439 * (Math.PI / 180);
+    const ra = Math.atan2(Math.sin(lon) * Math.cos(eps) - Math.tan(lat) * Math.sin(eps), Math.cos(lon)) * (12 / Math.PI);
+    const dec = Math.asin(Math.sin(lat) * Math.cos(eps) + Math.cos(lat) * Math.sin(eps) * Math.sin(lon)) * (180 / Math.PI);
+    return { ra: ((ra % 24) + 24) % 24, dec };
+  }
+
+  function findCityInCatalog(city, catalog) {
+    if (!city || !Array.isArray(catalog)) return null;
+    const norm = (s) => String(s || '').trim().toLowerCase();
+    const targetFull = norm(city.name);
+    const targetBase = targetFull.split(',')[0].trim();
+    return catalog.find((c) => norm(c.name) === targetFull)
+      || catalog.find((c) => norm(c.name).split(',')[0].trim() === targetBase)
+      || catalog.find((c) => c.tz === city.tz)
+      || null;
+  }
+
   const api = {
     VALID_THEMES,
     VALID_FACES,
@@ -222,6 +281,11 @@
     getNextTriggerDateForAlarm,
     formatCountdownMs,
     computeLunarInfo,
+    computeLSTHours,
+    raDecToAltAz,
+    approxSunRaDec,
+    approxMoonRaDec,
+    findCityInCatalog,
     boxesOverlap,
     nudgeLabelPosition
   };

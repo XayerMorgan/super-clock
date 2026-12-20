@@ -1502,19 +1502,14 @@
     els.mapCityPins.innerHTML = '';
 
     const pinItems = [];
-    const normCity = (s) => String(s || '').trim().toLowerCase();
     state.worldCities.forEach((city) => {
-      const targetFull = normCity(city.name);
-      const targetBase = targetFull.split(',')[0].trim();
-      const cat = CITY_CATALOG.find((c) => normCity(c.name) === targetFull)
-        || CITY_CATALOG.find((c) => normCity(c.name).split(',')[0].trim() === targetBase)
-        || CITY_CATALOG.find((c) => c.tz === city.tz);
+      const cat = Core.findCityInCatalog(city, CITY_CATALOG);
       if (!cat) return;
       const cx = lonToX(cat.lon);
       const cy = latToY(cat.lat);
       const sinAlt = Math.sin(cat.lat * RAD) * Math.sin(declRad) +
         Math.cos(cat.lat * RAD) * Math.cos(declRad) * Math.cos((cat.lon - subLon) * RAD);
-      pinItems.push({ name: city.name, cx, cy, isDay: sinAlt > 0 });
+      pinItems.push({ name: city.name, tz: city.tz, cx, cy, isDay: sinAlt > 0 });
     });
 
     // Reserve every pin dot box first so no label can ever cover another city's dot
@@ -1527,6 +1522,14 @@
     // Draw all dots first, then place non-overlapping labels
     const labelGroup = document.createElementNS(NS, 'g');
     pinItems.forEach((p) => {
+      const pinG = document.createElementNS(NS, 'g');
+      pinG.setAttribute('class', 'map-pin-hit');
+      pinG.setAttribute('data-map-city', p.name);
+      pinG.setAttribute('data-map-tz', p.tz || 'UTC');
+      const titleEl = document.createElementNS(NS, 'title');
+      titleEl.textContent = `${p.name} — Click to copy local time`;
+      pinG.appendChild(titleEl);
+
       const halo = document.createElementNS(NS, 'circle');
       halo.setAttribute('cx', p.cx.toFixed(1));
       halo.setAttribute('cy', p.cy.toFixed(1));
@@ -1542,8 +1545,9 @@
       dot.setAttribute('stroke', '#090b10');
       dot.setAttribute('stroke-width', '1');
 
-      els.mapCityPins.appendChild(halo);
-      els.mapCityPins.appendChild(dot);
+      pinG.appendChild(halo);
+      pinG.appendChild(dot);
+      els.mapCityPins.appendChild(pinG);
 
       const estW = p.name.length * 5.8 + 8;
       const estH = 13;
@@ -1730,51 +1734,19 @@
   });
 
   function computeLSTHours(date, lonDeg) {
-    const jd = date.getTime() / 86400000 + 2440587.5;
-    const d = jd - 2451545.0;
-    const gmst = (18.697374558 + 24.06570982441908 * d) % 24;
-    return (((gmst + lonDeg / 15) % 24) + 24) % 24;
+    return Core.computeLSTHours(date, lonDeg);
   }
 
   function raDecToAltAz(raHours, decDeg, latDeg, lstHours) {
-    const RAD = Math.PI / 180;
-    const haRad = ((lstHours - raHours) * 15) * RAD;
-    const decRad = decDeg * RAD;
-    const latRad = latDeg * RAD;
-
-    const sinAlt = Math.sin(decRad) * Math.sin(latRad) + Math.cos(decRad) * Math.cos(latRad) * Math.cos(haRad);
-    const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
-    const cosAz = (Math.sin(decRad) - Math.sin(alt) * Math.sin(latRad)) / (Math.cos(alt) * Math.cos(latRad) || 1e-6);
-    let az = Math.acos(Math.max(-1, Math.min(1, cosAz)));
-    if (Math.sin(haRad) > 0) az = 2 * Math.PI - az;
-
-    return { altDeg: alt / RAD, azDeg: az / RAD };
+    return Core.raDecToAltAz(raHours, decDeg, latDeg, lstHours);
   }
 
   function approxSunRaDec(date) {
-    const jd = date.getTime() / 86400000 + 2440587.5;
-    const n = jd - 2451545.0;
-    const L = (280.460 + 0.9856474 * n) % 360;
-    const g = ((357.528 + 0.9856003 * n) % 360) * (Math.PI / 180);
-    const lam = (L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * (Math.PI / 180);
-    const eps = 23.439 * (Math.PI / 180);
-    const ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam)) * (12 / Math.PI);
-    const dec = Math.asin(Math.sin(eps) * Math.sin(lam)) * (180 / Math.PI);
-    return { ra: ((ra % 24) + 24) % 24, dec };
+    return Core.approxSunRaDec(date);
   }
 
   function approxMoonRaDec(date) {
-    const jd = date.getTime() / 86400000 + 2440587.5;
-    const d = jd - 2451545.0;
-    const L = (218.316 + 13.176396 * d) * (Math.PI / 180);
-    const M = (134.963 + 13.064993 * d) * (Math.PI / 180);
-    const F = (93.272 + 13.229350 * d) * (Math.PI / 180);
-    const lon = L + (6.289 * Math.PI / 180) * Math.sin(M);
-    const lat = (5.128 * Math.PI / 180) * Math.sin(F);
-    const eps = 23.439 * (Math.PI / 180);
-    const ra = Math.atan2(Math.sin(lon) * Math.cos(eps) - Math.tan(lat) * Math.sin(eps), Math.cos(lon)) * (12 / Math.PI);
-    const dec = Math.asin(Math.sin(lat) * Math.cos(eps) + Math.cos(lat) * Math.sin(eps) * Math.sin(lon)) * (180 / Math.PI);
-    return { ra: ((ra % 24) + 24) % 24, dec };
+    return Core.approxMoonRaDec(date);
   }
 
   function renderNightSky() {
@@ -3503,6 +3475,22 @@
       }
     });
 
+    els.mapCityPins?.addEventListener('click', (e) => {
+      const pin = e.target.closest('.map-pin-hit');
+      if (!pin) return;
+      const name = pin.getAttribute('data-map-city');
+      const tz = pin.getAttribute('data-map-tz') || 'UTC';
+      const now = new Date(Date.now() + worldOffsetMin * 60000);
+      const timeStr = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: !state.is24h
+      }).format(now);
+      navigator.clipboard?.writeText(`${name}: ${timeStr} (${tz.replace('_', ' ')})`).catch(() => {});
+      showToast(`Copied ${name}: ${timeStr}`);
+    });
+
     // Night Sky Scrubber & Toggles
     els.skyScrubber.addEventListener('input', (e) => {
       skyOffsetMin = Number(e.target.value);
@@ -3632,6 +3620,27 @@
             addTimer(quickTimer.label, quickTimer.totalSec, true);
             showToast(`Started ${quickTimer.durText} timer: ${quickTimer.label}`);
           }
+        });
+      }
+      // Dynamic World City Quick-Add (e.g. "add phoenix" or typing a city name)
+      const cityQuery = ql.replace(/^add\s+/, '').trim();
+      if (cityQuery.length >= 2) {
+        const cityMatches = CITY_CATALOG.filter((c) =>
+          c.name.toLowerCase().includes(cityQuery) &&
+          !state.worldCities.some((w) => w.name.toLowerCase() === c.name.toLowerCase())
+        ).slice(0, 3);
+        cityMatches.forEach((c) => {
+          cmdCurrentItems.push({
+            title: `Add World City: ${c.name}`,
+            sub: `${c.tz.replace('_', ' ')} · Pin on Solar World Map`,
+            cat: 'World City',
+            run: () => {
+              state.worldCities.push({ name: c.name, tz: c.tz });
+              saveState();
+              applyMode('world');
+              showToast(`Added ${c.name} to World Clock`);
+            }
+          });
         });
       }
       cmdCurrentItems.push(...matched.slice(0, 14));

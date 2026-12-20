@@ -1736,6 +1736,14 @@ input:focus, select:focus {
   color: var(--accent);
 }
 
+.map-pin-hit {
+  cursor: pointer;
+}
+
+.map-pin-hit:hover circle:last-of-type {
+  r: 5;
+}
+
 .map-pin-label {
   font-family: var(--font-ui);
   font-size: 9.5px;

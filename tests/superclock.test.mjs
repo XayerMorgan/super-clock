@@ -192,8 +192,38 @@ test('parseQuickAlarmQuery parses natural-language 12h/24h alarms and rejects in
   assert.equal(Core.parseQuickAlarmQuery('5m tea'), null);
 });
 
-test('World Map matches cities by exact or base name before timezone fallback (Austin != Chicago)', () => {
-  assert.match(appJs, /normCity\(c\.name\)\.split\('\,'\)\[0\]/);
-  assert.doesNotMatch(appJs, /c\.name\s*===\s*city\.name\s*\|\|\s*c\.tz\s*===\s*city\.tz/);
+test('World Map matches cities via Core.findCityInCatalog (Austin != Chicago, Phoenix = AZ)', () => {
+  assert.match(appJs, /Core\.findCityInCatalog\(city,\s*CITY_CATALOG\)/);
   assert.ok(fs.existsSync(path.join(APP_DIR, 'world-map-data.js')), 'Natural Earth world-map-data.js must exist');
+  const catalog = [
+    { name: 'Chicago', tz: 'America/Chicago', lat: 41.88, lon: -87.63 },
+    { name: 'Austin, TX', tz: 'America/Chicago', lat: 30.27, lon: -97.74 },
+    { name: 'Phoenix, AZ', tz: 'America/Phoenix', lat: 33.45, lon: -112.07 }
+  ];
+  assert.equal(Core.findCityInCatalog({ name: 'Austin', tz: 'America/Chicago' }, catalog)?.lat, 30.27);
+  assert.equal(Core.findCityInCatalog({ name: 'Austin, TX', tz: 'America/Chicago' }, catalog)?.lat, 30.27);
+  assert.equal(Core.findCityInCatalog({ name: 'Phoenix', tz: 'America/Phoenix' }, catalog)?.lon, -112.07);
+});
+
+test('astronomy ephemeris math: solstices, equinox, Polaris altitude, and lunar bounds', () => {
+  // June Solstice (~+23.4 deg) & December Solstice (~-23.4 deg)
+  const juneSol = Core.approxSunRaDec(new Date(Date.UTC(2026, 5, 21, 12, 0, 0)));
+  assert.ok(Math.abs(juneSol.dec - 23.44) < 0.5, `Expected June solstice dec ~+23.44, got ${juneSol.dec}`);
+
+  const decSol = Core.approxSunRaDec(new Date(Date.UTC(2026, 11, 21, 12, 0, 0)));
+  assert.ok(Math.abs(decSol.dec + 23.44) < 0.5, `Expected Dec solstice dec ~-23.44, got ${decSol.dec}`);
+
+  // March Equinox (~0 deg)
+  const marEq = Core.approxSunRaDec(new Date(Date.UTC(2026, 2, 20, 15, 0, 0)));
+  assert.ok(Math.abs(marEq.dec) < 1.0, `Expected March equinox dec ~0, got ${marEq.dec}`);
+
+  // Polaris (RA 2.53h, Dec +89.26 deg) from San Marcos TX (lat 29.88 deg) -> altitude ≈ 29.88 ± 1 deg, due North
+  const lst = Core.computeLSTHours(new Date(Date.UTC(2026, 11, 20, 4, 0, 0)), -97.94);
+  assert.ok(lst >= 0 && lst < 24);
+  const polaris = Core.raDecToAltAz(2.53, 89.26, 29.88, lst);
+  assert.ok(Math.abs(polaris.altDeg - 29.88) < 1.0, `Expected Polaris alt ~29.88, got ${polaris.altDeg}`);
+  assert.ok(polaris.azDeg < 3 || polaris.azDeg > 357, `Expected Polaris due North, got az=${polaris.azDeg}`);
+
+  const moon = Core.approxMoonRaDec(new Date(Date.UTC(2026, 11, 20, 12, 0, 0)));
+  assert.ok(moon.ra >= 0 && moon.ra < 24 && moon.dec >= -30 && moon.dec <= 30);
 });
