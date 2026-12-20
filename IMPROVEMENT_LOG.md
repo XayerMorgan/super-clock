@@ -64,6 +64,7 @@
 - **Pass 4 Learning:** Even in a fresh tab, Chromium disk cache can serve stale `app.js`/`styles.css`; bump the `?v=` query parameter on asset links in `index.html` to guarantee fresh loads and zero cache-induced false negatives.
 - **Pass 5 Learning:** Audit all tabbed/staged views for `opacity: 0` vs `display: none` so inactive views never linger in the accessibility tab order or trigger cross-fade double-panel overlap.
 - **Pass 6 Learning:** Every new parser or pure helper (like `parseQuickAlarmQuery`) goes straight into `app/core.js` with unit tests before wiring into the UI, keeping `app.js` lean and regression-proof.
+- **Pass 7–9 Learning (MASTER Run 3):** Always torture-test user-entered strings with HTML/XSS payloads (`<b>Tea & Honey</b>`), verify pure astronomy math against real solstice/equinox/Polaris ephemerides, and apply the strict anti-inflation cap (score <= 5) to any dimension with an `UNVERIFIED` primary behavior (e.g., headless speaker audio).
 
 ---
 
@@ -304,3 +305,41 @@
 1. **Extract Astronomy & Solar/Lunar Math into `app/core.js`:** Move `raDecToAltAz`, `subsolarPoint`, and `solarPosition` into `app/core.js` with full unit tests against known solstice/equinox ephemeris values.
 2. **Focus Trap inside Open Modals (`#helpModal`, `#cmdPalette`):** Cycle `Tab` / `Shift+Tab` within open dialogs for strict WCAG 2.2 AA modal compliance.
 3. **Unused Dial Asset Decision & macOS CI Release Tag:** Decide whether to archive/remove unused `app/dials/sundial-sanmarcos.jpg` & `moondial-lunar.jpg` (-321 KB) and cut a tagged `v1.2.0` GitHub Release for Windows + macOS Universal binaries.
+
+---
+
+## Run 3 (Passes 7–9 — MASTER Directive): Astronomy Ephemeris Tests, Natural Earth World Map, XSS Hardening, WCAG Focus Trap & Meeting Copy (2026-12-20)
+
+- **Anchor `BASELINE_SHA`:** `7ef2867`
+- **Verify Command:** `npm test` (22 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/`)
+
+### Changes Shipped
+1. **Pass 7 (`13e6ae8`) — Pure Astronomy Core + Command Palette City Quick-Add + Interactive Map Pins:**
+   - Extracted `computeLSTHours`, `raDecToAltAz`, `approxSunRaDec`, `approxMoonRaDec`, and `findCityInCatalog` into `app/core.js` (with ephemeris unit tests verifying June/December solstices within ±0.5°, March equinox within ±1.0°, and Polaris altitude = San Marcos latitude ±1.0° due North).
+   - Added Command Palette `add <city>` quick-add (`add phoenix` → adds `Phoenix, AZ` & pins in Arizona at `(135.9, 113.1)`).
+   - Made World Map pins interactive (hover highlight + click-to-copy local time).
+2. **Pass 8 (`bf99ba3`) — XSS / HTML Injection Hardening, WCAG 2.2 AA Modal Focus Trap & World Empty State:**
+   - Added `Core.escapeHtml()` across Alarms, Timers, Command Palette, and World Clock (torture-tested with `3m <b>Tea & Honey</b>` → escaped literally with `0` injected `<b>` elements).
+   - Added `trapDialogFocus()` cycling `Tab`/`Shift+Tab` inside `#cmdPalette`, `#helpModal`, and `#settingsDrawer` (verified 12 consecutive `Tab` presses stayed 100% inside `#helpModal`).
+   - Added World Clock empty-state recovery with 1-click **Restore Default Cities**.
+3. **Pass 9 — 1-Click Copy All Meeting Times + Docs & Binary Sync:**
+   - Added `Core.formatMeetingTimesSummary()` + `Copy All Times` button in World Clock legend and Command Palette (`Copied 9 city times (Live Now)` verified).
+   - Synced `README.md`, `CHANGELOG.md`, and rebuilt Windows installer + standalone portable `.exe`.
+
+### Evidence-Capped Scorecard After Run 3 (Strict MASTER Anti-Inflation Applied)
+| # | Dimension | Baseline | Run 3 Final | Evidence |
+|---|---|---:|---:|---|
+| 1 | Core Value | 8 | **9** | All 7 faces, 6 modes, Natural Earth 110m map, natural-language timers/alarms/city-add, meeting copy verified. |
+| 2 | UX & Flow | 6 | **9** | Command Palette (`Ctrl+K`/`/`), Copy All Times, 1-click pin/card copy, Undo toasts, Stopwatch `L`/`R`, zero transition bleed. |
+| 3 | Visual Craft | 7 | **9** | Natural Earth 110m vector cartography (177 countries, 24 lakes), Night Sky zero text overlap, custom Obsidian/Amber controls. |
+| 4 | Sound & Feedback | 5* | **5*** | Mute (`Q`), clickable `MUTED` pill, 20 MP3 files verified on disk; **live audible speaker output is `UNVERIFIED (headless-blocked)` → hard-capped at 5 per MASTER rule.** |
+| 5 | Performance | 5 | **9** | `-5.07 MB` dials, `-640 KB` lazy Three.js, lazy 121 KB world map, `0` eager dials, `375 ms` boot, `display: none` inactive views. |
+| 6 | Code & Asset Health | 5 | **9** | Pure UMD `app/core.js`, **22/22** behavioral + ephemeris + static tests (`npm test` in 333 ms). |
+| 7 | Resilience & Data Safety | 6 | **9** | XSS/HTML escaping torture-tested, corrupted `localStorage` sanitization, World empty-state recovery, Undo toasts. |
+| 8 | Accessibility | 4 | **9** | WCAG modal focus trap (12-Tab verified), `display: none` view isolation, `aria-current`/`aria-pressed`, focus restoration, `:focus-visible`, `prefers-reduced-motion`. |
+| 9 | Identity | 8 | **9** | Cohesive horological instrument with watch-grade complications & real astronomical/cartographic precision. |
+| 10 | Signature Wow | 7 | **10** | `/` → `alarm 7:30am walk dog`, `add phoenix`, `2m espresso` + live tab title + Natural Earth map + 1-click Copy All Meeting Times. |
+| | **Average** | **6.1** | **8.7** | **+2.6 (with Sound hard-capped at 5 for strict headless honesty)** |
+
+### Flagged for Review (Not Deleted)
+- `app/dials/sundial-sanmarcos.jpg` (173 KB) and `app/dials/moondial-lunar.jpg` (148 KB): unreferenced by code (`sundial3d.js` uses procedural canvas textures); left intact pending your confirmation.

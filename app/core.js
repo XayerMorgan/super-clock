@@ -275,6 +275,30 @@
       || null;
   }
 
+  function formatMeetingTimesSummary(cities, now = new Date(), is24h = false, offsetLabel = 'Live Now') {
+    if (!Array.isArray(cities) || !cities.length) return '';
+    const header = offsetLabel && offsetLabel !== 'Live Now'
+      ? `World Meeting Times (${offsetLabel}):`
+      : 'World Times (Now):';
+    const lines = cities.map((c) => {
+      try {
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: c.tz,
+          weekday: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: !is24h
+        }).formatToParts(now);
+        const gp = (t) => parts.find((p) => p.type === t)?.value || '';
+        const tStr = `${gp('hour')}:${gp('minute')}${!is24h ? ` ${gp('dayPeriod')}` : ''}`;
+        return `• ${c.name}: ${tStr} (${gp('weekday')})`;
+      } catch {
+        return `• ${c.name}: --:--`;
+      }
+    });
+    return `${header}\n${lines.join('\n')}`;
+  }
+
   const api = {
     VALID_THEMES,
     VALID_FACES,
@@ -296,6 +320,7 @@
     approxSunRaDec,
     approxMoonRaDec,
     findCityInCatalog,
+    formatMeetingTimesSummary,
     boxesOverlap,
     nudgeLabelPosition
   };

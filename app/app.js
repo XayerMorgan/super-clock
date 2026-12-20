@@ -328,6 +328,7 @@
     btnScrubberReset: $('btnScrubberReset'),
     worldCitySelect: $('worldCitySelect'),
     btnAddCity: $('btnAddCity'),
+    btnCopyWorldTimes: $('btnCopyWorldTimes'),
     worldGrid: $('worldGrid'),
 
     // Settings Drawer
@@ -3495,6 +3496,16 @@
       }
     });
 
+    function copyAllWorldTimes() {
+      if (!state.worldCities.length) return showToast('No world cities to copy');
+      const now = new Date(Date.now() + worldOffsetMin * 60000);
+      const label = els.scrubberLabel?.textContent || 'Live Now';
+      const summary = Core.formatMeetingTimesSummary(state.worldCities, now, state.is24h, label);
+      navigator.clipboard?.writeText(summary).catch(() => {});
+      showToast(`Copied ${state.worldCities.length} city times (${label})`);
+    }
+    els.btnCopyWorldTimes?.addEventListener('click', copyAllWorldTimes);
+
     els.mapCityPins?.addEventListener('click', (e) => {
       const pin = e.target.closest('.map-pin-hit');
       if (!pin) return;
@@ -3590,7 +3601,8 @@
         { title: 'Open Help Center', sub: 'Guides, FAQ & keyboard shortcuts', cat: 'App', kbd: '?', run: () => setHelpOpen(true) },
         // Quick Timers
         { title: 'Start Pomodoro (25m)', sub: 'Jump to Timers & start 25-minute focus', cat: 'Timer', run: () => { ensureAudio(); applyMode('timers'); addTimer('Pomodoro Focus', 1500, true); showToast('Started 25m Pomodoro Focus'); } },
-        { title: 'Start Short Break (5m)', sub: 'Jump to Timers & start 5-minute break', cat: 'Timer', run: () => { ensureAudio(); applyMode('timers'); addTimer('Short Break', 300, true); showToast('Started 5m Short Break'); } }
+        { title: 'Start Short Break (5m)', sub: 'Jump to Timers & start 5-minute break', cat: 'Timer', run: () => { ensureAudio(); applyMode('timers'); addTimer('Short Break', 300, true); showToast('Started 5m Short Break'); } },
+        { title: 'Copy All World / Meeting Times', sub: 'Copy all pinned cities at current scrubber offset', cat: 'World', run: () => copyAllWorldTimes() }
       ];
       return cmds;
     }

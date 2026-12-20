@@ -238,3 +238,16 @@ test('WCAG modal focus trap and World Clock empty-state recovery are wired', () 
   assert.match(appJs, /function trapDialogFocus\(/);
   assert.match(appJs, /btnRestoreDefaultCities/);
 });
+
+test('formatMeetingTimesSummary formats multi-city meeting blocks for live and scrubbed offsets', () => {
+  const fixed = new Date(Date.UTC(2026, 11, 20, 18, 0, 0));
+  const out = Core.formatMeetingTimesSummary([
+    { name: 'Austin, TX', tz: 'America/Chicago' },
+    { name: 'Phoenix, AZ', tz: 'America/Phoenix' },
+    { name: 'London', tz: 'Europe/London' }
+  ], fixed, false, '+3h');
+  assert.match(out, /^World Meeting Times \(\+3h\):/);
+  assert.match(out, /Austin, TX: 12:00 PM/);
+  assert.match(out, /Phoenix, AZ: 11:00 AM/);
+  assert.match(out, /London: 06:00 PM/);
+});
