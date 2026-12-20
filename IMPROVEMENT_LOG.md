@@ -61,6 +61,7 @@
 - **Pass 1 Learning:** Always test narrow/mobile headers with **active badges** (Alarm + Timer counts visible) so dynamic badges never trigger overflow, and verify CSS/JS edits in a fresh tab so Chromium MemoryCache cannot serve stale assets.
 - **Pass 2 Learning:** Run `npm test` before every browser pass to catch unreferenced assets or broken DOM IDs in <500 ms, and audit the full initial network request list to spot eager hidden-view image/script fetches.
 - **Pass 3 Learning:** Hidden `display: none` SVG `<image href="...">` elements still trigger eager browser downloads on boot; encode boot-budget invariants (no eager heavy scripts or hidden-face dial URLs) directly into `npm test`.
+- **Pass 4 Learning:** Even in a fresh tab, Chromium disk cache can serve stale `app.js`/`styles.css`; bump the `?v=` query parameter on asset links in `index.html` to guarantee fresh loads and zero cache-induced false negatives.
 
 ---
 
@@ -188,3 +189,38 @@
 1. **Modularize `app/app.js` (~3,800 lines) & add unit tests for astronomy/alarm math:** Extract pure astronomy (solar terminator, lunar phase, LST sky) and alarm scheduling into ES modules tested directly by `npm test`.
 2. **Night Sky Planisphere label collision avoidance & Chronograph 3 o'clock date clarity:** Add simple radial collision nudging for dense constellation/star labels (`Deneb`, `Antares`) and subtle translucent date-window readability when the hour hand passes 3 o'clock.
 3. **Offline/Cached Fonts & Electron Packaging Verification:** Bundle or gracefully fallback local system fonts when completely offline, verify `npm run build:win:portable` size reduction from the 5.07 MB dial savings, and decide whether to remove the 2 unused dial files (`sundial-sanmarcos.jpg`, `moondial-lunar.jpg`).
+
+---
+
+## Pass 4 (Run 2): Modular Pure Core, Behavioral Unit Tests, Night Sky De-Overlap & Stopwatch Shortcuts (2026-12-20)
+
+### Changes Shipped
+1. **Zero-Dependency Pure Core Module (`app/core.js`):**
+   - Extracted `sanitizeState`, `parseQuickTimerQuery`, `formatAlarmTime`, `formatRepeatDays`, `getNextTriggerDateForAlarm`, `formatCountdownMs`, `computeLunarInfo`, `boxesOverlap`, and `nudgeLabelPosition` into UMD `app/core.js` (`window.SuperClockCore` in browser/Electron, `module.exports` in Node), cutting 49 lines of duplicate logic from `app/app.js`.
+2. **Real Behavioral Unit Tests (`tests/superclock.test.mjs`):**
+   - Expanded `npm test` from 9 → **14 tests** (passing in ~293 ms), adding behavioral unit tests covering corrupted/out-of-range state recovery, natural-language quick-timer parsing, midnight/weekend/disabled alarm scheduling, 12h/24h formatting, lunar phase bounds, and Night Sky label collision avoidance.
+3. **Night Sky Planisphere Label De-Overlap & Stopwatch Shortcuts (`app/app.js`, `app/core.js`, `app/index.html`):**
+   - Wired `nudgeLabelPosition()` into `renderNightSky()` with zenith-crosshair reservation and 12-direction radial/vertical offsets so dense constellation & star labels (`CYGNUS`, `SUMMER TRIANGLE`, `SCORPIUS`, `Antares`) never overlap.
+   - Added Stopwatch keyboard shortcuts: **`L`** (record Lap while running) and **`R`** (Reset when paused, with toast feedback), plus calmer offline weather status (`Offline · Local mode active`) and `?v=1.2.1` cache-busting asset URLs.
+
+### Verification Evidence
+- `npm test`: **14/14 passing** (293 ms).
+- Browser verification (`http://localhost:8765/?v=pass4b`, fresh `1280×800` tab):
+  - `0` console errors, `0` failed requests; `core.js?v=1.2.1`, `app.js?v=1.2.1`, `styles.css?v=1.2.1` all `200 OK`.
+  - Night Sky (`6`): `CYGNUS` and `SUMMER TRIANGLE` and all visible constellation/star labels verified cleanly separated with zero text-on-text overlap.
+  - Stopwatch (`4`): `Space` (start) → `L` (Lap `#01` recorded) → `Space` (pause) → `R` (reset to `00:00.00` + `"Stopwatch reset"` toast) verified end-to-end.
+
+### Scorecard After Pass 4
+| # | Dimension | Pass 3 | Pass 4 | Evidence |
+|---|---|---|---|---|
+| 1 | Core value | 9 | 9 | All 7 faces, 6 modes, and behavioral core verified. |
+| 2 | User experience | 9 | 9 | Added Stopwatch `L`/`R` shortcuts and calmer offline copy. |
+| 3 | Visual craft | 8 | 9 | Night Sky planisphere labels verified zero text-on-text overlap (`CYGNUS`/`SUMMER TRIANGLE`/`SCORPIUS`/`Antares`). |
+| 4 | Sound and feedback | 8 | 8 | Added Stopwatch reset toast; live audio output remains UNVERIFIED. |
+| 5 | Performance | 9 | 9 | Zero boot regression (`core.js` is 5.8 KB, zero dependencies). |
+| 6 | Code health | 8 | 9 | Extracted pure `app/core.js` UMD module; 14-test behavioral + static suite passing in 293 ms. |
+| 7 | Reliability | 8 | 9 | State sanitization, alarm rollovers, and timer parser now unit-tested across edge cases. |
+| 8 | Accessibility | 7 | 7 | Preserved Pass 1–3 a11y core. |
+| 9 | Identity | 9 | 9 | Cohesive horological & astronomical craft. |
+| 10 | Wow | 9 | 9 | Pass 6 Wow upgrade coming next. |
+| | **Average** | **8.4** | **8.7** | **+0.3 (Total +2.4 from baseline)** |

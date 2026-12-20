@@ -58,37 +58,10 @@
     austinSeeded: true
   };
 
-  const VALID_THEMES = new Set(['obsidian', 'braun', 'cyber', 'solaris', 'arctic']);
-  const VALID_FACES = new Set(['chrono', 'flip', 'orbital', 'editorial', 'word', 'grandfather', 'sundial']);
-  const VALID_MODES = new Set(['clock', 'alarms', 'timers', 'stopwatch', 'world', 'sky']);
-  const VALID_SIZES = new Set(['micro', 'compact', 'standard', 'zen']);
+  const Core = window.SuperClockCore || {};
 
   function sanitizeState(rawObj) {
-    const base = structuredClone(DEFAULT_STATE);
-    if (!rawObj || typeof rawObj !== 'object') return base;
-    const merged = { ...base, ...rawObj };
-    if (!VALID_THEMES.has(merged.theme)) merged.theme = base.theme;
-    if (!VALID_FACES.has(merged.face)) merged.face = base.face;
-    if (!VALID_MODES.has(merged.mode)) merged.mode = base.mode;
-    if (!VALID_SIZES.has(merged.size)) merged.size = base.size;
-    if (merged.tempUnit !== 'F' && merged.tempUnit !== 'C') merged.tempUnit = base.tempUnit;
-    merged.opacity = Math.min(100, Math.max(35, Number(merged.opacity) || 100));
-    merged.chimeVolume = Math.min(100, Math.max(10, Number(merged.chimeVolume) || 80));
-    merged.muted = Boolean(merged.muted);
-    merged.bgDim = Math.min(85, Math.max(0, Number(merged.bgDim) ?? 45));
-    merged.bgBlur = Math.min(20, Math.max(0, Number(merged.bgBlur) ?? 2));
-    if (!Array.isArray(merged.alarms)) merged.alarms = [];
-    if (!Array.isArray(merged.worldCities) || !merged.worldCities.length) {
-      merged.worldCities = structuredClone(base.worldCities);
-    }
-    if (!rawObj.austinSeeded && Array.isArray(merged.worldCities)) {
-      const hasAustin = merged.worldCities.some((c) => /^austin\b/i.test(c.name || ''));
-      if (!hasAustin) {
-        merged.worldCities.unshift({ name: 'Austin, TX', tz: 'America/Chicago' });
-      }
-      merged.austinSeeded = true;
-    }
-    return merged;
+    return Core.sanitizeState ? Core.sanitizeState(rawObj, DEFAULT_STATE) : { ...structuredClone(DEFAULT_STATE), ...(rawObj || {}) };
   }
 
   function loadState() {
@@ -991,7 +964,7 @@
       if (state.mode === 'sky') renderNightSky();
     } catch {
       if (reqId !== weatherReqId) return;
-      els.weatherDesc.textContent = 'Offline / Retry later';
+      els.weatherDesc.textContent = 'Offline · Local mode active';
     }
     if (reqId === weatherReqId) fetchAirAndAllergy();
   }
@@ -1839,6 +1812,9 @@
       }
     });
 
+    // Reserve zenith crosshair box so star/constellation labels never collide with zenith
+    const placedLabelBoxes = [{ x: cx - 10, y: cy - 10, w: 20, h: 20 }];
+
     // Draw constellation lines
     const showLines = els.chkConstLines?.checked ?? true;
     const showLabels = els.chkSkyLabels?.checked ?? true;
@@ -1884,7 +1860,12 @@
           ctx.font = '600 10px Inter, sans-serif';
           ctx.fillStyle = 'rgba(56, 189, 248, 0.78)';
           ctx.textAlign = 'center';
-          ctx.fillText(c.name.toUpperCase(), lx, ly);
+          const textUpper = c.name.toUpperCase();
+          const tw = ctx.measureText(textUpper).width;
+          const pos = Core.nudgeLabelPosition
+            ? Core.nudgeLabelPosition(lx, ly, tw, 11, 'center', placedLabelBoxes, cx, cy, R)
+            : { x: lx, y: ly };
+          ctx.fillText(textUpper, pos.x, pos.y);
         }
       }
     });
@@ -1909,9 +1890,14 @@
         ctx.font = '500 10.5px Inter, sans-serif';
         ctx.fillStyle = 'rgba(241, 245, 249, 0.88)';
         const onRightHalf = s.x > cx + R * 0.45;
-        ctx.textAlign = onRightHalf ? 'right' : 'left';
+        const align = onRightHalf ? 'right' : 'left';
+        ctx.textAlign = align;
         const tx = onRightHalf ? s.x - radius - 4 : s.x + radius + 4;
-        ctx.fillText(s.name, tx, s.y + 3);
+        const tw = ctx.measureText(s.name).width;
+        const pos = Core.nudgeLabelPosition
+          ? Core.nudgeLabelPosition(tx, s.y + 3, tw, 11, align, placedLabelBoxes, cx, cy, R)
+          : { x: tx, y: s.y + 3 };
+        ctx.fillText(s.name, pos.x, pos.y);
       }
     });
 
@@ -2252,48 +2238,22 @@
   }
 
   // ==================== ALARM CLOCK ENGINE ====================
-  const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const DAY_SHORT = Core.DAY_SHORT || ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   function formatAlarmTime(hhmm) {
-    const [hRaw, mRaw] = String(hhmm || '07:00').split(':').map(Number);
-    const h = Number.isFinite(hRaw) ? hRaw : 7;
-    const m = Number.isFinite(mRaw) ? mRaw : 0;
-    if (state.is24h) return `${pad2(h)}:${pad2(m)}`;
-    const ampm = h >= 12 ? 'PM' : 'AM';
-    return `${h % 12 || 12}:${pad2(m)} ${ampm}`;
+    return Core.formatAlarmTime(hhmm, state.is24h);
   }
 
   function formatRepeatDays(days) {
-    if (!Array.isArray(days) || days.length === 0) return 'Once';
-    const sorted = [...new Set(days)].sort((a, b) => a - b);
-    if (sorted.length === 7) return 'Every day';
-    if (sorted.length === 5 && sorted.join(',') === '1,2,3,4,5') return 'Weekdays';
-    if (sorted.length === 2 && sorted.join(',') === '0,6') return 'Weekends';
-    return sorted.map((d) => DAY_SHORT[d]).join(', ');
+    return Core.formatRepeatDays(days);
   }
 
   function getNextTriggerDateForAlarm(alarm, now = new Date()) {
-    if (!alarm.enabled) return null;
-    const [h, m] = String(alarm.time || '07:00').split(':').map(Number);
-    const days = Array.isArray(alarm.days) ? alarm.days : [];
-    for (let offset = 0; offset <= 7; offset++) {
-      const candidate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, h, m, 0, 0);
-      if (candidate.getTime() <= now.getTime()) continue;
-      if (days.length === 0 || days.includes(candidate.getDay())) {
-        return candidate;
-      }
-    }
-    return null;
+    return Core.getNextTriggerDateForAlarm(alarm, now);
   }
 
   function formatCountdownMs(ms) {
-    const totalMin = Math.max(1, Math.ceil(ms / 60000));
-    const days = Math.floor(totalMin / 1440);
-    const hrs = Math.floor((totalMin % 1440) / 60);
-    const mins = totalMin % 60;
-    if (days > 0) return `In ${days}d ${hrs}h ${mins}m`;
-    if (hrs > 0) return `In ${hrs}h ${mins}m`;
-    return `In ${mins} min`;
+    return Core.formatCountdownMs(ms);
   }
 
   function updateNextAlarmHero(now = new Date()) {
@@ -3477,21 +3437,7 @@
     let cmdCurrentItems = [];
 
     function parseQuickTimerQuery(raw) {
-      const cleaned = raw.trim().replace(/^timer\s+/i, '');
-      const rx = /^(?:(\d+)\s*h(?:ours?|rs?)?\s*)?(?:(\d+)\s*m(?:in(?:ute)?s?)?\s*)?(?:(\d+)\s*s(?:ec(?:ond)?s?)?\s*)?(.*)$/i;
-      const m = cleaned.match(rx);
-      if (!m) return null;
-      const h = Number(m[1] || 0);
-      const min = Number(m[2] || 0);
-      const sec = Number(m[3] || 0);
-      const totalSec = h * 3600 + min * 60 + sec;
-      if (totalSec <= 0 || totalSec > 86400) return null;
-      const label = (m[4] || '').trim();
-      const parts = [];
-      if (h) parts.push(`${h}h`);
-      if (min) parts.push(`${min}m`);
-      if (sec) parts.push(`${sec}s`);
-      return { totalSec, durText: parts.join(' '), label: label || `${parts.join(' ')} Timer` };
+      return Core.parseQuickTimerQuery ? Core.parseQuickTimerQuery(raw) : null;
     }
 
     function getBaseCommands() {
@@ -3727,6 +3673,11 @@
         els.btnAwake.click();
       } else if (k === 's') {
         setDrawerOpen(!els.drawer.classList.contains('open'));
+      } else if (k === 'l' && state.mode === 'stopwatch' && swRunning) {
+        els.btnSwLap.click();
+      } else if (k === 'r' && state.mode === 'stopwatch' && !swRunning && (swAccumMs > 0 || swLaps.length > 0)) {
+        els.btnSwReset.click();
+        showToast('Stopwatch reset');
       } else if (e.code === 'Space') {
         if (state.mode === 'timers' && selectedTimerId) {
           e.preventDefault();

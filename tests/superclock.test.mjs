@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const Core = require('../app/core.js');
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const APP_DIR = path.join(ROOT, 'app');
@@ -11,8 +15,10 @@ const html = fs.readFileSync(path.join(APP_DIR, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(APP_DIR, 'styles.css'), 'utf8');
 const appJs = fs.readFileSync(path.join(APP_DIR, 'app.js'), 'utf8');
 
+// ==================== STATIC & INTEGRITY TESTS ====================
+
 test('all JavaScript files pass node --check syntax validation', () => {
-  for (const rel of ['app/app.js', 'app/sundial3d.js', 'electron/main.js', 'electron/preload.js']) {
+  for (const rel of ['app/core.js', 'app/app.js', 'app/sundial3d.js', 'electron/main.js', 'electron/preload.js']) {
     execFileSync(process.execPath, ['--check', path.join(ROOT, rel)]);
   }
 });
@@ -43,9 +49,10 @@ test('every bundled MP3 sound and dial JPEG referenced in app.js / sundial3d.js 
   }
 });
 
-test('Three.js and sundial3d.js are lazy-loaded (not blocking initial HTML parse)', () => {
+test('Three.js, sundial3d.js, and Grandfather dial image are lazy-loaded (zero boot bloat)', () => {
   assert.doesNotMatch(html, /<script\s+src="vendor\/three\.min\.js"/);
   assert.doesNotMatch(html, /<script\s+src="sundial3d\.js"/);
+  assert.doesNotMatch(html, /id="gfDialImg"[^>]*href="dials\//);
   assert.match(appJs, /function loadSundialEngine\(/);
 });
 
@@ -71,10 +78,6 @@ test('keyboard handler handles Escape before INPUT guard and ignores Ctrl/Meta/A
   assert.ok(modIdx > escIdx && modIdx < inputIdx, 'Modifier keys must be ignored for single-key shortcuts');
 });
 
-test('Grandfather dial image is deferred (not eagerly fetched on Chronograph boot)', () => {
-  assert.doesNotMatch(html, /id="gfDialImg"[^>]*href="dials\//);
-});
-
 test('Horological Command Palette and Global Mute controls are wired', () => {
   assert.match(html, /id="cmdPalette"/);
   assert.match(html, /id="cmdInput"/);
@@ -82,4 +85,89 @@ test('Horological Command Palette and Global Mute controls are wired', () => {
   assert.match(html, /id="chkMuted"/);
   assert.match(appJs, /function parseQuickTimerQuery\(/);
   assert.match(appJs, /function applyMuted\(/);
+});
+
+// ==================== BEHAVIORAL UNIT TESTS (app/core.js) ====================
+
+test('sanitizeState recovers cleanly from corrupted, null, and out-of-range inputs', () => {
+  const defaults = {
+    theme: 'obsidian', face: 'chrono', mode: 'clock', size: 'standard',
+    tempUnit: 'F', opacity: 100, chimeVolume: 80, muted: false, bgDim: 45, bgBlur: 2,
+    alarms: [], worldCities: [{ name: 'Austin, TX', tz: 'America/Chicago' }], austinSeeded: true
+  };
+  assert.deepEqual(Core.sanitizeState(null, defaults), defaults);
+  assert.deepEqual(Core.sanitizeState([], defaults), defaults);
+
+  const bad = {
+    theme: 'hacked', face: 'nope', mode: 'bad', size: 'giant', tempUnit: 'K',
+    opacity: 5, chimeVolume: 999, muted: 1, bgDim: -20, bgBlur: 99,
+    alarms: 'corrupt', worldCities: []
+  };
+  const clean = Core.sanitizeState(bad, defaults);
+  assert.equal(clean.theme, 'obsidian');
+  assert.equal(clean.face, 'chrono');
+  assert.equal(clean.mode, 'clock');
+  assert.equal(clean.size, 'standard');
+  assert.equal(clean.tempUnit, 'F');
+  assert.equal(clean.opacity, 35);
+  assert.equal(clean.chimeVolume, 100);
+  assert.equal(clean.muted, true);
+  assert.equal(clean.bgDim, 0);
+  assert.equal(clean.bgBlur, 20);
+  assert.deepEqual(clean.alarms, []);
+  assert.equal(clean.worldCities.length, 1);
+});
+
+test('parseQuickTimerQuery parses natural-language durations and rejects invalid queries', () => {
+  assert.deepEqual(Core.parseQuickTimerQuery('5m tea'), { totalSec: 300, durText: '5m', label: 'tea' });
+  assert.deepEqual(Core.parseQuickTimerQuery('timer 1h 15m roast'), { totalSec: 4500, durText: '1h 15m', label: 'roast' });
+  assert.deepEqual(Core.parseQuickTimerQuery('90s'), { totalSec: 90, durText: '90s', label: '90s Timer' });
+  assert.equal(Core.parseQuickTimerQuery('0m'), null);
+  assert.equal(Core.parseQuickTimerQuery('25h'), null); // > 86400s
+  assert.equal(Core.parseQuickTimerQuery('aztec'), null);
+  assert.equal(Core.parseQuickTimerQuery(''), null);
+});
+
+test('getNextTriggerDateForAlarm handles same-day, midnight rollover, weekend skip, and disabled alarms', () => {
+  // Friday Dec 18, 2026 at 10:00 AM local
+  const friMorning = new Date(2026, 11, 18, 10, 0, 0, 0);
+
+  // Disabled alarm returns null
+  assert.equal(Core.getNextTriggerDateForAlarm({ enabled: false, time: '11:00', days: [] }, friMorning), null);
+
+  // Later same day (11:30 AM)
+  const sameDay = Core.getNextTriggerDateForAlarm({ enabled: true, time: '11:30', days: [] }, friMorning);
+  assert.equal(sameDay.getDate(), 18);
+  assert.equal(sameDay.getHours(), 11);
+  assert.equal(sameDay.getMinutes(), 30);
+
+  // Earlier time (07:00) on weekdays skips Sat(6)/Sun(0) -> Monday Dec 21
+  const nextMon = Core.getNextTriggerDateForAlarm({ enabled: true, time: '07:00', days: [1, 2, 3, 4, 5] }, friMorning);
+  assert.equal(nextMon.getDay(), 1);
+  assert.equal(nextMon.getDate(), 21);
+  assert.equal(nextMon.getHours(), 7);
+});
+
+test('formatAlarmTime and formatRepeatDays handle 12h/24h and day presets', () => {
+  assert.equal(Core.formatAlarmTime('00:05', false), '12:05 AM');
+  assert.equal(Core.formatAlarmTime('13:45', false), '1:45 PM');
+  assert.equal(Core.formatAlarmTime('13:45', true), '13:45');
+  assert.equal(Core.formatRepeatDays([]), 'Once');
+  assert.equal(Core.formatRepeatDays([1, 2, 3, 4, 5]), 'Weekdays');
+  assert.equal(Core.formatRepeatDays([0, 6]), 'Weekends');
+  assert.equal(Core.formatRepeatDays([0, 1, 2, 3, 4, 5, 6]), 'Every day');
+});
+
+test('computeLunarInfo returns valid illumination (0..100%) and phase name', () => {
+  const info = Core.computeLunarInfo(new Date(Date.UTC(2026, 11, 19, 12, 0, 0)));
+  assert.ok(info.illum >= 0 && info.illum <= 100);
+  assert.ok(info.daysToFull >= 0 && info.daysToFull <= 30);
+  assert.ok(typeof info.name === 'string' && info.name.length > 0);
+});
+
+test('nudgeLabelPosition prevents Night Sky label collisions', () => {
+  const placed = [];
+  const a = Core.nudgeLabelPosition(200, 200, 50, 11, 'center', placed, 200, 200, 180);
+  const b = Core.nudgeLabelPosition(200, 200, 50, 11, 'center', placed, 200, 200, 180);
+  assert.equal(Core.boxesOverlap(a.box, b.box), false, 'Second overlapping label should be nudged away');
 });

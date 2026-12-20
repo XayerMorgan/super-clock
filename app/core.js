@@ -1,0 +1,213 @@
+/* ==========================================================================
+   SUPER CLOCK — Pure Core Logic (Zero-Dependency UMD for Browser & Node Tests)
+   ========================================================================== */
+((root) => {
+  'use strict';
+
+  const VALID_THEMES = new Set(['obsidian', 'braun', 'cyber', 'solaris', 'arctic']);
+  const VALID_FACES = new Set(['chrono', 'flip', 'orbital', 'editorial', 'word', 'grandfather', 'sundial']);
+  const VALID_MODES = new Set(['clock', 'alarms', 'timers', 'stopwatch', 'world', 'sky']);
+  const VALID_SIZES = new Set(['micro', 'compact', 'standard', 'zen']);
+  const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  const pad2 = (n) => String(Math.floor(n)).padStart(2, '0');
+
+  function sanitizeState(rawObj, defaultState) {
+    const base = structuredClone(defaultState);
+    if (!rawObj || typeof rawObj !== 'object' || Array.isArray(rawObj)) return base;
+    const merged = { ...base, ...rawObj };
+    if (!VALID_THEMES.has(merged.theme)) merged.theme = base.theme;
+    if (!VALID_FACES.has(merged.face)) merged.face = base.face;
+    if (!VALID_MODES.has(merged.mode)) merged.mode = base.mode;
+    if (!VALID_SIZES.has(merged.size)) merged.size = base.size;
+    if (merged.tempUnit !== 'F' && merged.tempUnit !== 'C') merged.tempUnit = base.tempUnit;
+
+    const op = Number(merged.opacity);
+    merged.opacity = Number.isFinite(op) ? Math.min(100, Math.max(35, op)) : 100;
+
+    const vol = Number(merged.chimeVolume);
+    merged.chimeVolume = Number.isFinite(vol) ? Math.min(100, Math.max(10, vol)) : 80;
+
+    merged.muted = Boolean(merged.muted);
+
+    const dim = Number(merged.bgDim);
+    merged.bgDim = Number.isFinite(dim) ? Math.min(85, Math.max(0, dim)) : 45;
+
+    const blur = Number(merged.bgBlur);
+    merged.bgBlur = Number.isFinite(blur) ? Math.min(20, Math.max(0, blur)) : 2;
+
+    if (!Array.isArray(merged.alarms)) merged.alarms = [];
+    if (!Array.isArray(merged.worldCities) || !merged.worldCities.length) {
+      merged.worldCities = structuredClone(base.worldCities);
+    }
+    if (!rawObj.austinSeeded && Array.isArray(merged.worldCities)) {
+      const hasAustin = merged.worldCities.some((c) => /^austin\b/i.test(c?.name || ''));
+      if (!hasAustin) {
+        merged.worldCities.unshift({ name: 'Austin, TX', tz: 'America/Chicago' });
+      }
+      merged.austinSeeded = true;
+    }
+    return merged;
+  }
+
+  function parseQuickTimerQuery(raw) {
+    if (typeof raw !== 'string') return null;
+    const cleaned = raw.trim().replace(/^timer\s+/i, '');
+    if (!cleaned) return null;
+    const rx = /^(?:(\d+)\s*h(?:ours?|rs?)?\s*)?(?:(\d+)\s*m(?:in(?:ute)?s?)?\s*)?(?:(\d+)\s*s(?:ec(?:ond)?s?)?\s*)?(.*)$/i;
+    const m = cleaned.match(rx);
+    if (!m) return null;
+    const h = Number(m[1] || 0);
+    const min = Number(m[2] || 0);
+    const sec = Number(m[3] || 0);
+    const totalSec = h * 3600 + min * 60 + sec;
+    if (totalSec <= 0 || totalSec > 86400) return null;
+    const label = (m[4] || '').trim();
+    const parts = [];
+    if (h) parts.push(`${h}h`);
+    if (min) parts.push(`${min}m`);
+    if (sec) parts.push(`${sec}s`);
+    return { totalSec, durText: parts.join(' '), label: label || `${parts.join(' ')} Timer` };
+  }
+
+  function formatAlarmTime(hhmm, is24h = false) {
+    const [hRaw, mRaw] = String(hhmm || '07:00').split(':').map(Number);
+    const h = Number.isFinite(hRaw) ? ((Math.floor(hRaw) % 24) + 24) % 24 : 7;
+    const m = Number.isFinite(mRaw) ? ((Math.floor(mRaw) % 60) + 60) % 60 : 0;
+    if (is24h) return `${pad2(h)}:${pad2(m)}`;
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    return `${h % 12 || 12}:${pad2(m)} ${ampm}`;
+  }
+
+  function formatRepeatDays(days) {
+    if (!Array.isArray(days) || days.length === 0) return 'Once';
+    const sorted = [...new Set(days.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b);
+    if (!sorted.length) return 'Once';
+    if (sorted.length === 7) return 'Every day';
+    if (sorted.length === 5 && sorted.join(',') === '1,2,3,4,5') return 'Weekdays';
+    if (sorted.length === 2 && sorted.join(',') === '0,6') return 'Weekends';
+    return sorted.map((d) => DAY_SHORT[d]).join(', ');
+  }
+
+  function getNextTriggerDateForAlarm(alarm, now = new Date()) {
+    if (!alarm || !alarm.enabled) return null;
+    const [hRaw, mRaw] = String(alarm.time || '07:00').split(':').map(Number);
+    if (!Number.isFinite(hRaw) || !Number.isFinite(mRaw)) return null;
+    const days = Array.isArray(alarm.days) ? alarm.days : [];
+    for (let offset = 0; offset <= 7; offset++) {
+      const candidate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, hRaw, mRaw, 0, 0);
+      if (candidate.getTime() <= now.getTime()) continue;
+      if (days.length === 0 || days.includes(candidate.getDay())) {
+        return candidate;
+      }
+    }
+    return null;
+  }
+
+  function formatCountdownMs(ms) {
+    const totalMin = Math.max(1, Math.ceil(ms / 60000));
+    const days = Math.floor(totalMin / 1440);
+    const hrs = Math.floor((totalMin % 1440) / 60);
+    const mins = totalMin % 60;
+    if (days > 0) return `In ${days}d ${hrs}h ${mins}m`;
+    if (hrs > 0) return `In ${hrs}h ${mins}m`;
+    return `In ${mins} min`;
+  }
+
+  function computeLunarInfo(date = new Date()) {
+    const SYNODIC = 29.53058867;
+    const KNOWN_NEW_MOON = Date.UTC(2000, 0, 6, 18, 14, 0);
+    const daysSince = (date.getTime() - KNOWN_NEW_MOON) / 86400000;
+    const phase = (((daysSince % SYNODIC) + SYNODIC) % SYNODIC) / SYNODIC;
+    const illum = Math.round(((1 - Math.cos(phase * 2 * Math.PI)) / 2) * 100);
+    const fullPhase = 0.5;
+    const daysToFull = Math.round((((fullPhase - phase) + 1) % 1) * SYNODIC);
+    let name = 'New Moon';
+    if (phase < 0.03 || phase >= 0.97) name = 'New Moon';
+    else if (phase < 0.22) name = 'Waxing Crescent';
+    else if (phase < 0.28) name = 'First Quarter';
+    else if (phase < 0.47) name = 'Waxing Gibbous';
+    else if (phase < 0.53) name = 'Full Moon';
+    else if (phase < 0.72) name = 'Waning Gibbous';
+    else if (phase < 0.78) name = 'Last Quarter';
+    else name = 'Waning Crescent';
+    return { phase, illum, name, daysToFull };
+  }
+
+  function boxesOverlap(a, b, pad = 3) {
+    return !(
+      a.x + a.w + pad < b.x ||
+      b.x + b.w + pad < a.x ||
+      a.y + a.h + pad < b.y ||
+      b.y + b.h + pad < a.y
+    );
+  }
+
+  /**
+   * Finds a non-overlapping canvas label position inside the planisphere circle
+   * and records the chosen bounding box in `placedBoxes`.
+   */
+  function nudgeLabelPosition(x, y, w, h, align, placedBoxes, cx, cy, R) {
+    const offsets = [
+      [0, 0],
+      [0, 15],
+      [0, -14],
+      [20, 14],
+      [-20, 14],
+      [20, -14],
+      [-20, -14],
+      [0, 28],
+      [0, -26],
+      [28, 24],
+      [-28, 24],
+      [0, 40]
+    ];
+    const toBox = (tx, ty) => {
+      const left = align === 'center' ? tx - w / 2 : (align === 'right' ? tx - w : tx);
+      return { x: left, y: ty - h + 2, w, h };
+    };
+    const withinCircle = (box) => {
+      const mx = box.x + box.w / 2;
+      const my = box.y + box.h / 2;
+      return Math.hypot(mx - cx, my - cy) <= R - 10;
+    };
+
+    for (const [ox, oy] of offsets) {
+      const tx = x + ox;
+      const ty = y + oy;
+      const box = toBox(tx, ty);
+      if (!withinCircle(box)) continue;
+      if (!placedBoxes.some((b) => boxesOverlap(box, b))) {
+        placedBoxes.push(box);
+        return { x: tx, y: ty, box };
+      }
+    }
+    const fallbackBox = toBox(x, y);
+    placedBoxes.push(fallbackBox);
+    return { x, y, box: fallbackBox };
+  }
+
+  const api = {
+    VALID_THEMES,
+    VALID_FACES,
+    VALID_MODES,
+    VALID_SIZES,
+    DAY_SHORT,
+    pad2,
+    sanitizeState,
+    parseQuickTimerQuery,
+    formatAlarmTime,
+    formatRepeatDays,
+    getNextTriggerDateForAlarm,
+    formatCountdownMs,
+    computeLunarInfo,
+    boxesOverlap,
+    nudgeLabelPosition
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  } else {
+    root.SuperClockCore = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : window);
