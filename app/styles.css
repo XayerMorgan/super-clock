@@ -353,8 +353,8 @@ body.is-win .no-drag {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 0;
-  flex: 1;
+  flex: 1 0 auto;
+  min-width: max-content;
 }
 
 .brand-mark {
@@ -378,7 +378,9 @@ body.is-win .no-drag {
 
 .status-pills {
   display: flex;
+  align-items: center;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .status-pill {
@@ -390,6 +392,8 @@ body.is-win .no-drag {
   background: var(--accent-soft);
   color: var(--accent);
   border: 1px solid var(--accent);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .status-pill.muted-pill {
@@ -414,6 +418,7 @@ body.is-win .no-drag {
   border-radius: var(--radius-pill);
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
 }
 
 .mode-btn {
@@ -463,7 +468,7 @@ body.is-win .no-drag {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  flex: 1;
+  flex: 1 0 auto;
 }
 
 .topbar-controls {
@@ -3155,6 +3160,42 @@ html[data-size="zen"] .grandfather-svg {
 }
 
 /* ==================== RESPONSIVE ==================== */
+@media (max-width: 1120px) {
+  .topbar {
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .topbar-left {
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+  .topbar-right {
+    flex: 0 0 auto;
+  }
+  .mode-nav {
+    gap: 2px;
+    padding: 3px;
+  }
+  .mode-btn {
+    padding: 6px 9px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .status-pill {
+    padding: 2px 6px;
+    font-size: 9.5px;
+  }
+}
+
+@media (max-width: 920px) {
+  .mode-btn span:not(.badge) {
+    display: none;
+  }
+  .mode-btn {
+    padding: 6px 9px;
+  }
+}
+
 @media (max-width: 780px) {
   .topbar {
     padding: 0 8px;
