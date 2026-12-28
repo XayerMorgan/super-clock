@@ -503,8 +503,15 @@
 
   const GRANDFATHER_STYLES = new Set(['abbey-mellow', 'westminster-soft', 'winchester-soft', 'winchester', 'westminster']);
 
+  const Synth = window.SuperClockSynth || { SYNTH_GROUPS: [], SYNTH_IDS: new Set(), getContext: () => null, stopAll: () => {}, playSynthTone: () => false, playMp3ViaWebAudio: async () => false };
+  const ALL_SOUND_GROUPS = [...SOUND_GROUPS, ...(Synth.SYNTH_GROUPS || [])];
+
+  function isValidSound(id) {
+    return Boolean(SOUND_FILES[id] || Synth.SYNTH_IDS?.has(id));
+  }
+
   function getSoundLabel(id) {
-    for (const grp of SOUND_GROUPS) {
+    for (const grp of ALL_SOUND_GROUPS) {
       const found = grp.items.find((x) => x.id === id);
       if (found) return found.name;
     }
@@ -515,7 +522,7 @@
     const selects = [els.chimeSelect, els.timerSoundSelect, els.timerSoundQuick, els.alarmSoundSelect].filter(Boolean);
     selects.forEach((sel) => {
       sel.innerHTML = '';
-      SOUND_GROUPS.forEach((grp) => {
+      ALL_SOUND_GROUPS.forEach((grp) => {
         const og = document.createElement('optgroup');
         og.label = grp.label;
         grp.items.forEach((item) => {
@@ -527,9 +534,9 @@
         sel.appendChild(og);
       });
     });
-    if (els.chimeSelect) els.chimeSelect.value = SOUND_FILES[state.chimeType] ? state.chimeType : 'abbey-mellow';
-    if (els.timerSoundSelect) els.timerSoundSelect.value = SOUND_FILES[state.timerSound] ? state.timerSound : 'felt-piano';
-    if (els.timerSoundQuick) els.timerSoundQuick.value = SOUND_FILES[state.timerSound] ? state.timerSound : 'felt-piano';
+    if (els.chimeSelect) els.chimeSelect.value = isValidSound(state.chimeType) ? state.chimeType : 'abbey-mellow';
+    if (els.timerSoundSelect) els.timerSoundSelect.value = isValidSound(state.timerSound) ? state.timerSound : 'felt-piano';
+    if (els.timerSoundQuick) els.timerSoundQuick.value = isValidSound(state.timerSound) ? state.timerSound : 'felt-piano';
     if (els.alarmSoundSelect) els.alarmSoundSelect.value = 'rhodes-dawn';
   }
 
@@ -541,7 +548,7 @@
   let snoozedAlarm = null;
 
   function ensureAudio() {
-    // Kept for compatibility with UI click handlers
+    Synth.getContext?.();
     return true;
   }
 
@@ -550,6 +557,7 @@
   }
 
   function stopActiveChimes() {
+    Synth.stopAll?.();
     scheduledTimeouts.forEach((id) => clearTimeout(id));
     scheduledTimeouts = [];
     fadeIntervals.forEach((id) => clearInterval(id));
@@ -563,12 +571,9 @@
     activeAudios = [];
   }
 
-  function playSoundFile(key, volScale = 1.0, fadeMs = 0) {
-    const src = SOUND_FILES[key];
-    if (!src) return null;
+  function playHtmlAudioFallback(src, targetVol, fadeMs) {
     const audio = new Audio(src);
-    const targetVol = Math.max(0, Math.min(1, getMasterChimeGain() * volScale));
-    audio.volume = fadeMs > 0 ? Math.max(0.04, targetVol * 0.14) : targetVol;
+    audio.volume = fadeMs > 0 ? Math.max(0.08, targetVol * 0.28) : targetVol;
     activeAudios.push(audio);
 
     let fadeId = null;
@@ -582,7 +587,7 @@
           clearInterval(fadeId);
           fadeIntervals = fadeIntervals.filter((x) => x !== fadeId);
         }
-      }, 60);
+      }, 50);
       fadeIntervals.push(fadeId);
     }
 
@@ -593,29 +598,48 @@
       }
       activeAudios = activeAudios.filter((x) => x !== audio);
     });
-    audio.play().catch(() => {});
+    audio.play().catch(() => {
+      // Ultimate fallback: play a clean Web Audio chime so audio never fails silently
+      Synth.playSynthTone?.('lullaby-bell', targetVol, fadeMs);
+    });
     return audio;
+  }
+
+  function playSoundFile(key, volScale = 1.0, fadeMs = 0) {
+    const src = SOUND_FILES[key];
+    const targetVol = Math.max(0.05, Math.min(1, getMasterChimeGain() * volScale));
+    if (!src) {
+      Synth.playSynthTone?.(key, targetVol, fadeMs);
+      return null;
+    }
+    // Primary path: Web Audio buffer decode (100% immune to Electron ASAR <audio> range bugs)
+    if (typeof Synth.playMp3ViaWebAudio === 'function') {
+      Synth.playMp3ViaWebAudio(src, targetVol, fadeMs).then((ok) => {
+        if (!ok) playHtmlAudioFallback(src, targetVol, fadeMs);
+      });
+      return null;
+    }
+    return playHtmlAudioFallback(src, targetVol, fadeMs);
   }
 
   function playGrandfatherChime(style = 'abbey-mellow', quarter = 1, strikeHours = 0, useFade = state.gentleFade !== false, force = false) {
     if (state.muted && !force) return;
+    ensureAudio();
     stopActiveChimes();
     const isVelvet = style === 'abbey-mellow';
     const isSoft = isVelvet || style === 'westminster-soft' || style === 'winchester-soft';
     const chimeKey = SOUND_FILES[style] ? style : 'abbey-mellow';
     const bongKey = isVelvet ? 'mantel-velvet-bong' : (isSoft ? 'bong-soft' : 'bong');
-    const fadeMs = useFade ? 1400 : 0;
-    // Play studio-recorded grandfather clock quarter melody
-    playSoundFile(chimeKey, isSoft ? 0.9 : 1.0, fadeMs);
+    const fadeMs = useFade ? 1000 : 0;
+    playSoundFile(chimeKey, isSoft ? 0.92 : 1.0, fadeMs);
 
-    // If top-of-the-hour or previewing hour strikes, toll the cathedral gong 1..12 times
     if (strikeHours > 0) {
       const count = Math.max(1, Math.min(12, strikeHours));
       const chimeLeadMs = 4600;
       const bongSpacingMs = 2150;
       for (let i = 0; i < count; i++) {
         const tid = setTimeout(() => {
-          playSoundFile(bongKey, isSoft ? 0.88 : 1.0, useFade ? 350 : 0);
+          playSoundFile(bongKey, isSoft ? 0.9 : 1.0, useFade ? 250 : 0);
         }, chimeLeadMs + i * bongSpacingMs);
         scheduledTimeouts.push(tid);
       }
@@ -624,14 +648,20 @@
 
   function playChime(type = state.chimeType, options = {}) {
     if (state.muted && !options.force) return;
+    ensureAudio();
     const useFade = options.fadeIn !== undefined ? options.fadeIn : (state.gentleFade !== false);
     if (GRANDFATHER_STYLES.has(type)) {
       playGrandfatherChime(type, 1, options.strikeHours ?? 1, useFade, Boolean(options.force));
       return;
     }
     stopActiveChimes();
+    const targetVol = Math.max(0.05, Math.min(1, getMasterChimeGain() * (options.volScale ?? 1.0)));
+    const fadeMs = useFade ? (options.fadeMs || 900) : 0;
+    if (Synth.SYNTH_IDS?.has(type)) {
+      Synth.playSynthTone(type, targetVol, fadeMs);
+      return;
+    }
     const key = SOUND_FILES[type] ? type : 'felt-piano';
-    const fadeMs = useFade ? (options.fadeMs || 1500) : 0;
     playSoundFile(key, options.volScale ?? 1.0, fadeMs);
   }
 
@@ -3211,14 +3241,15 @@
     els.chimeSelect.addEventListener('change', (e) => {
       state.chimeType = e.target.value;
       saveState();
-      playChime(state.chimeType);
+      playChime(state.chimeType, { force: true });
     });
     const syncTimerSound = (val) => {
       state.timerSound = val;
       if (els.timerSoundSelect) els.timerSoundSelect.value = val;
       if (els.timerSoundQuick) els.timerSoundQuick.value = val;
       saveState();
-      playChime(val);
+      playChime(val, { force: true });
+      showToast(`Timer tone: ${getSoundLabel(val)}`);
     };
     els.timerSoundSelect?.addEventListener('change', (e) => syncTimerSound(e.target.value));
     els.timerSoundQuick?.addEventListener('change', (e) => syncTimerSound(e.target.value));
@@ -3285,7 +3316,11 @@
         updateHeroTimer();
       }
     });
-    els.btnTestChime.addEventListener('click', () => playChime(state.timerSound || 'felt-piano'));
+    els.btnTestChime.addEventListener('click', () => {
+      const snd = els.timerSoundQuick?.value || state.timerSound || 'felt-piano';
+      playChime(snd, { force: true, fadeMs: 500 });
+      showToast(`${state.muted ? 'Previewing (Muted): ' : 'Playing: '}${getSoundLabel(snd)}`);
+    });
     els.btnSnoozeAlarm?.addEventListener('click', snoozeActiveAlarm);
     els.btnDismissAlarm.addEventListener('click', dismissAlarm);
 
@@ -3320,7 +3355,8 @@
     els.btnPreviewAlarmSound?.addEventListener('click', () => {
       const snd = els.alarmSoundSelect?.value || 'rhodes-dawn';
       const fade = els.alarmFadeInput ? els.alarmFadeInput.checked : true;
-      playChime(snd, { fadeIn: fade });
+      playChime(snd, { fadeIn: fade, fadeMs: 650, force: true });
+      showToast(`${state.muted ? 'Previewing (Muted): ' : 'Playing: '}${getSoundLabel(snd)}`);
     });
     els.alarmCreateForm?.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -3371,7 +3407,10 @@
       if (prev) {
         const id = Number(prev.dataset.previewAlarm);
         const alarm = (state.alarms || []).find((a) => a.id === id);
-        if (alarm) playChime(alarm.sound, { fadeIn: alarm.fadeIn !== false });
+        if (alarm) {
+          playChime(alarm.sound, { fadeIn: alarm.fadeIn !== false, fadeMs: 650, force: true });
+          showToast(`${state.muted ? 'Previewing (Muted): ' : 'Playing: '}${getSoundLabel(alarm.sound)}`);
+        }
       }
     });
     els.alarmList?.addEventListener('change', (e) => {
@@ -3913,9 +3952,9 @@
       els.chimeVolSlider.value = state.chimeVolume ?? 80;
       els.chimeVolVal.textContent = `${state.chimeVolume ?? 80}%`;
     }
-    if (els.chimeSelect) els.chimeSelect.value = SOUND_FILES[state.chimeType] ? state.chimeType : 'abbey-mellow';
-    if (els.timerSoundSelect) els.timerSoundSelect.value = SOUND_FILES[state.timerSound] ? state.timerSound : 'felt-piano';
-    if (els.timerSoundQuick) els.timerSoundQuick.value = SOUND_FILES[state.timerSound] ? state.timerSound : 'felt-piano';
+    if (els.chimeSelect) els.chimeSelect.value = isValidSound(state.chimeType) ? state.chimeType : 'abbey-mellow';
+    if (els.timerSoundSelect) els.timerSoundSelect.value = isValidSound(state.timerSound) ? state.timerSound : 'felt-piano';
+    if (els.timerSoundQuick) els.timerSoundQuick.value = isValidSound(state.timerSound) ? state.timerSound : 'felt-piano';
     els.sdModeBtns?.forEach((b) => b.classList.toggle('active', b.dataset.sdView === (state.sundialView || 'auto')));
     els.dialCaliber.textContent = state.sweep ? 'HI-BEAT 60FPS' : 'QUARTZ 1HZ';
 

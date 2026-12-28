@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const Core = require('../app/core.js');
+const Synth = require('../app/synth-tones.js');
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const APP_DIR = path.join(ROOT, 'app');
@@ -18,7 +19,7 @@ const appJs = fs.readFileSync(path.join(APP_DIR, 'app.js'), 'utf8');
 // ==================== STATIC & INTEGRITY TESTS ====================
 
 test('all JavaScript files pass node --check syntax validation', () => {
-  for (const rel of ['app/core.js', 'app/app.js', 'app/world-map-data.js', 'app/sundial3d.js', 'electron/main.js', 'electron/preload.js']) {
+  for (const rel of ['app/core.js', 'app/synth-tones.js', 'app/app.js', 'app/world-map-data.js', 'app/sundial3d.js', 'electron/main.js', 'electron/preload.js']) {
     execFileSync(process.execPath, ['--check', path.join(ROOT, rel)]);
   }
 });
@@ -61,9 +62,9 @@ test('accessibility CSS foundations (:focus-visible and prefers-reduced-motion) 
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 });
 
-test('Help Center & Settings documentation stays in sync with 7 faces, 6 modes, and 20 sounds', () => {
+test('Help Center & Settings documentation stays in sync with 7 faces, 6 modes, and 40 sounds', () => {
   assert.match(html, /7 Precision Clock Faces/);
-  assert.match(html, /20 bundled offline studio sounds/);
+  assert.match(html, /40 bundled offline studio sounds/);
   assert.doesNotMatch(html, /6 Precision Clock Faces/);
   assert.doesNotMatch(html, /All 5 clock faces/);
   assert.doesNotMatch(html, /<kbd>1<\/kbd>-<kbd>5<\/kbd>\s*Switch Mode/);
@@ -250,4 +251,13 @@ test('formatMeetingTimesSummary formats multi-city meeting blocks for live and s
   assert.match(out, /Austin, TX: 12:00 PM/);
   assert.match(out, /Phoenix, AZ: 11:00 AM/);
   assert.match(out, /London: 06:00 PM/);
+});
+
+test('20 new Web Audio studio alarm/timer tones are registered with unique IDs and preview force-play', () => {
+  const synthItems = Synth.SYNTH_GROUPS.flatMap((g) => g.items);
+  assert.equal(synthItems.length, 20, 'Expected exactly 20 new Web Audio tones');
+  assert.equal(Synth.SYNTH_IDS.size, 20, 'All 20 new tone IDs must be unique');
+  assert.match(appJs, /btnTestChime\.addEventListener\('click'[\s\S]*?force:\s*true/);
+  assert.match(appJs, /btnPreviewAlarmSound\?\.addEventListener\('click'[\s\S]*?force:\s*true/);
+  assert.match(appJs, /Synth\.playMp3ViaWebAudio/);
 });
