@@ -541,6 +541,7 @@
   }
 
   let alarmInterval = null;
+  let alarmAutoStopTimeout = null;
   let activeAudios = [];
   let scheduledTimeouts = [];
   let fadeIntervals = [];
@@ -691,6 +692,8 @@
     const soundKey = options.sound || (kind === 'timer' ? (state.timerSound || 'felt-piano') : (state.chimeType || 'rhodes-dawn'));
     const useFade = options.fadeIn !== undefined ? options.fadeIn : (state.gentleFade !== false);
     const snoozeMin = options.snoozeMin || 9;
+    const maxRingMs = options.maxRingMs || Core.MAX_ALARM_RING_MS || (5 * 60 * 1000);
+    const ringStartMs = Date.now();
 
     activeRingingAlarm = kind === 'alarm' ? {
       alarmId: options.alarmId || null,
@@ -703,8 +706,8 @@
     els.alarmTitle.textContent = kind === 'alarm' ? `${label || 'Alarm'}` : `${label} — Complete!`;
     if (els.alarmSub) {
       els.alarmSub.textContent = kind === 'alarm'
-        ? `${options.timeText || ''} · ${getSoundLabel(soundKey)} · Press Escape to Dismiss`
-        : `${getSoundLabel(soundKey)} · Click Dismiss or press Escape`;
+        ? `${options.timeText || ''} · ${getSoundLabel(soundKey)} · Auto-stops in 5m · Esc to Dismiss`
+        : `${getSoundLabel(soundKey)} · Auto-stops in 5m · Esc to Dismiss`;
     }
     if (els.btnSnoozeAlarm) {
       if (kind === 'alarm') {
@@ -716,8 +719,21 @@
     }
     els.alarmBanner.classList.remove('hidden');
 
+    const autoSilence = () => {
+      const missedLabel = label || 'Alarm';
+      dismissAlarm();
+      showToast(`"${missedLabel}" auto-stopped after 5 min`, { duration: 6000 });
+    };
+
+    clearTimeout(alarmAutoStopTimeout);
+    alarmAutoStopTimeout = setTimeout(autoSilence, maxRingMs);
+
     let ringCycle = 0;
     const ringOnce = () => {
+      if (Date.now() - ringStartMs >= maxRingMs) {
+        autoSilence();
+        return;
+      }
       ringCycle++;
       // Progressive dog-safe volume ramp across alarm cycles when Gentle Fade-In is on
       const cycleScale = useFade ? Math.min(1.0, 0.38 + (ringCycle - 1) * 0.22) : 1.0;
@@ -748,6 +764,8 @@
     els.alarmBanner.classList.add('hidden');
     clearInterval(alarmInterval);
     alarmInterval = null;
+    clearTimeout(alarmAutoStopTimeout);
+    alarmAutoStopTimeout = null;
     activeRingingAlarm = null;
     stopActiveChimes();
     timers.forEach((t) => { if (t.done) t.done = false; });

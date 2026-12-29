@@ -9,6 +9,7 @@
   const VALID_MODES = new Set(['clock', 'alarms', 'timers', 'stopwatch', 'world', 'sky']);
   const VALID_SIZES = new Set(['micro', 'compact', 'standard', 'zen']);
   const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const MAX_ALARM_RING_MS = 5 * 60 * 1000; // Hard 5-minute auto-stop ceiling so alarms never ring perpetually
 
   const pad2 = (n) => String(Math.floor(n)).padStart(2, '0');
 
@@ -305,6 +306,7 @@
     VALID_MODES,
     VALID_SIZES,
     DAY_SHORT,
+    MAX_ALARM_RING_MS,
     pad2,
     escapeHtml,
     sanitizeState,

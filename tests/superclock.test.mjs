@@ -261,3 +261,10 @@ test('20 new Web Audio studio alarm/timer tones are registered with unique IDs a
   assert.match(appJs, /btnPreviewAlarmSound\?\.addEventListener\('click'[\s\S]*?force:\s*true/);
   assert.match(appJs, /Synth\.playMp3ViaWebAudio/);
 });
+
+test('recurring alarms and timers enforce a hard 5-minute (300,000 ms) auto-stop ceiling', () => {
+  assert.equal(Core.MAX_ALARM_RING_MS, 5 * 60 * 1000, 'MAX_ALARM_RING_MS must be exactly 5 minutes');
+  assert.match(appJs, /alarmAutoStopTimeout\s*=\s*setTimeout\(autoSilence,\s*maxRingMs\)/);
+  assert.match(appJs, /Date\.now\(\)\s*-\s*ringStartMs\s*>=\s*maxRingMs/);
+  assert.match(appJs, /clearTimeout\(alarmAutoStopTimeout\)/);
+});
