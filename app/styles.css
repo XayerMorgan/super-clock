@@ -2700,6 +2700,15 @@ html[data-size="zen"] .topbar:hover {
   opacity: 1;
 }
 
+/* Keep workspace views clear of the auto-hiding Zen topbar so top controls are never occluded */
+html[data-size="zen"] #view-world,
+html[data-size="zen"] #view-sky,
+html[data-size="zen"] #view-alarms,
+html[data-size="zen"] #view-timers,
+html[data-size="zen"] #view-stopwatch {
+  padding-top: 56px;
+}
+
 html[data-size="zen"] .face-switcher,
 html[data-size="zen"] .gf-dial-bar {
   opacity: 0;

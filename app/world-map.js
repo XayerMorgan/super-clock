@@ -391,15 +391,20 @@
     return zs;
   }
 
-  function exportSvg(svgEl, version = '1.16.0') {
-    if (!svgEl || typeof document === 'undefined') return false;
+  function serializeSvg(svgEl, width = 1440, height = 720) {
+    if (!svgEl || typeof document === 'undefined') return '';
     const cs = getComputedStyle(document.documentElement);
     const resolveVars = (svgStr) => svgStr.replace(/var\((--[a-zA-Z0-9-]+)\)/g, (_, v) => cs.getPropertyValue(v).trim() || '#f59e0b');
     const clone = svgEl.cloneNode(true);
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    clone.setAttribute('width', '1440');
-    clone.setAttribute('height', '720');
-    const raw = `<?xml version="1.0" encoding="UTF-8"?>\n${resolveVars(clone.outerHTML)}`;
+    clone.setAttribute('width', String(width));
+    clone.setAttribute('height', String(height));
+    return `<?xml version="1.0" encoding="UTF-8"?>\n${resolveVars(clone.outerHTML)}`;
+  }
+
+  function exportSvg(svgEl, version = '2.1.0') {
+    const raw = serializeSvg(svgEl, 1440, 720);
+    if (!raw) return false;
     const blob = new Blob([raw], { type: 'image/svg+xml;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -410,6 +415,48 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     return true;
+  }
+
+  function exportPng(svgEl, version = '2.1.0', width = 2160, height = 1080) {
+    const raw = serializeSvg(svgEl, width, height);
+    if (!raw || typeof Image === 'undefined') return Promise.resolve(false);
+    return new Promise((resolve) => {
+      const svgBlob = new Blob([raw], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#090b10';
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          URL.revokeObjectURL(url);
+          canvas.toBlob((pngBlob) => {
+            if (!pngBlob) return resolve(false);
+            const pngUrl = URL.createObjectURL(pngBlob);
+            const a = document.createElement('a');
+            a.href = pngUrl;
+            a.download = `super-clock-world-map-v${version}.png`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(pngUrl), 1000);
+            resolve(true);
+          }, 'image/png');
+        } catch {
+          URL.revokeObjectURL(url);
+          resolve(false);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve(false);
+      };
+      img.src = url;
+    });
   }
 
   function renderFlightArc(container, fromCity, toCity, core, zoomScale = 1) {
@@ -500,7 +547,7 @@
     return reg.vb;
   }
 
-  const api = { W, H, ensureGeometry, buildGrid, buildTzBands, render, renderFlightArc, renderAnalemma, syncReticleScale, exportSvg, animateViewBox, cancelViewBoxAnim, setRegion };
+  const api = { W, H, ensureGeometry, buildGrid, buildTzBands, render, renderFlightArc, renderAnalemma, syncReticleScale, serializeSvg, exportSvg, exportPng, animateViewBox, cancelViewBoxAnim, setRegion };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {
