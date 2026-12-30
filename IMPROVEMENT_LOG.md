@@ -995,3 +995,23 @@
 
 ### Playbook Upgrade (Pass 69 Meta-Recursion)
 - **Rule 21 — Derive Countdown UX Directly from Existing Ephemeris Fields:** Before adding new math loops, check whether high-value countdown copy (like `Sunset in 3h 13m`) can be derived directly in $O(1)$ from already-computed ephemeris outputs (`solarTime24`, `sunrise24`, `sunset24`) for zero extra frame cost.
+
+---
+
+## Run 25 (Passes 70–72 — World Map Modular Simplification & Full Keyboard Power Controls): v2.5.0 (2026-12-30)
+
+- **Anchor `BASELINE_SHA`:** `e1408e4`
+- **Verify Command:** `npm test` (72 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=2.5.0`)
+
+### Changes Shipped
+1. **Pass 70 (`e9e793f`) — Visible `v2.5.0` QC Badge & Modular `WorldMap` Tooltip Formatters (`71/71`):**
+   - Bumped `package.json`, `Core.APP_VERSION`, `?v=2.5.0` cache-busters, and `#appVersionBadge` to **`v2.5.0`**.
+   - Extracted `WorldMap.formatCityTooltip`, `WorldMap.formatSunTooltip`, and `WorldMap.formatMoonTooltip` into `app/world-map.js` (`-26` net lines removed from `app/app.js`), with dedicated XSS-escaping and Sunrise/Sunset unit tests.
+2. **Pass 71 (`7cf9402`) — Focused-Map Keyboard Shortcuts (`F`, `G`, `Space`) & Command Palette `Fit` (`72/72`):**
+   - Wired `F` (Fit Active Cities), `G` (Home Golden Hour), and `Space` (Play/Pause 24h solar rotation) on `#worldMapSvg`, added `Fit Active Cities on World Map` to `Ctrl+K`, and updated `#worldMapSvg` `aria-label`.
+3. **Pass 72 — Headless Verification, Docs Sync & `v2.5.0` Installer Build:**
+   - Verified in headless Chromium (`1280×800`, `final_step_305.png`): `v2.5.0` badge, `0` console errors, `0` failed local requests (`10/10` HTTP `200`), pressing `f` on `#worldMapSvg` glided to `viewBox="83.9 62.8 180 90"` (`4.0× ↺`), `0` reset to `0 0 720 360`, and Austin hover displayed `☀️ Austin · 02:35 PM — Sun +29° · Sunset in 2h 58m · Click to copy`.
+   - Synced `CHANGELOG.md`, `IMPROVEMENT_LOG.md`, and rebuilt **`v2.5.0`** `SuperClock-Windows-Setup.exe`.
+
+### Playbook Upgrade (Pass 72 Meta-Recursion)
+- **Rule 22 — Update Source-Regex Tests Immediately When Extracting Pure Formatters:** When moving inline HTML/tooltip template builders from `app.js` into a feature module (`world-map.js`, `night-sky.js`), update any source-regex assertions in `tests/superclock.test.mjs` to target the new module and add direct functional assertions on the exported formatter.

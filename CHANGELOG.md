@@ -2,6 +2,15 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v2.5.0] — Modular World Map Tooltip Engine & Full Focused-Map Keyboard Shortcuts
+
+### Refactored & Added
+- **Modular XSS-Safe Map Tooltip Formatters (`app/world-map.js`):** Extracted `WorldMap.formatCityTooltip`, `WorldMap.formatSunTooltip`, and `WorldMap.formatMoonTooltip` out of `app/app.js` (`-26` net lines removed from `app.js`), making all city, Sun zenith, and Moon zenith tooltips independently unit-testable with guaranteed HTML escaping.
+- **Full Focused-Map Keyboard Power Controls (`#worldMapSvg` + Command Palette):** Added `F` (Fit Active Cities), `G` (Jump to Home Golden Hour), and `Space` (Play/Pause 24h solar rotation) when `#worldMapSvg` is focused — alongside `+`/`-`/Arrows/`0` — plus **`Fit Active Cities on World Map`** in the Command Palette (`Ctrl+K`).
+- **Visible `v2.5.0` QC Badge & 72-Test Suite:** Bumped `package.json`, `app/core.js`, and `#appVersionBadge` to `v2.5.0` with **72/72** passing tests.
+
+---
+
 ## [v2.4.0] — 1-Click Auto-Fit Active Cities Framing & Live Sunrise/Sunset Countdown Tooltips
 
 ### Added & Improved
