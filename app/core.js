@@ -434,6 +434,24 @@
   }
 
   /**
+   * Finds the nearest city in catalog within maxKm using geodesic haversine distance.
+   */
+  function findNearestCity(lat, lon, catalog, maxKm = 2500) {
+    if (!Array.isArray(catalog) || !catalog.length) return null;
+    let best = null;
+    let bestKm = Infinity;
+    for (const c of catalog) {
+      if (typeof c.lat !== 'number' || typeof c.lon !== 'number') continue;
+      const d = haversineKm(lat, lon, c.lat, c.lon);
+      if (d < bestKm) {
+        bestKm = d;
+        best = c;
+      }
+    }
+    return best && bestKm <= maxKm ? { city: best, km: Math.round(bestKm) } : null;
+  }
+
+  /**
    * Spherical linear interpolation (slerp) returning antimeridian-safe SVG path segments.
    */
   function sampleGreatCirclePaths(lat1, lon1, lat2, lon2, steps = 48, W = 720, H = 360) {
@@ -596,6 +614,7 @@
     findBestMeetingOffset,
     haversineKm,
     estimateFlightTime,
+    findNearestCity,
     sampleGreatCirclePaths,
     MAP_REGIONS,
     clientPointToSvgCoords,

@@ -3484,16 +3484,34 @@
     }
     els.btnCopyWorldTimes?.addEventListener('click', copyAllWorldTimes);
 
-    const positionMapTooltip = (clientX, clientY, htmlContent) => {
+    const positionMapTooltip = (clientX, clientY, htmlContent, interactive = false) => {
       if (!els.worldMapTooltip || !els.worldMapCard) return;
       const rect = els.worldMapCard.getBoundingClientRect();
       const relX = Math.max(70, Math.min(rect.width - 70, clientX - rect.left));
       const relY = Math.max(52, clientY - rect.top);
       els.worldMapTooltip.innerHTML = htmlContent;
+      els.worldMapTooltip.classList.toggle('interactive', interactive);
       els.worldMapTooltip.style.left = `${relX.toFixed(0)}px`;
       els.worldMapTooltip.style.top = `${relY.toFixed(0)}px`;
       els.worldMapTooltip.classList.remove('hidden');
     };
+
+    els.worldMapTooltip?.addEventListener('click', (e) => {
+      const pinBtn = e.target.closest('[data-pin-nearest]');
+      if (!pinBtn) return;
+      const tz = pinBtn.getAttribute('data-pin-tz');
+      const name = pinBtn.getAttribute('data-pin-nearest');
+      if (!tz || !name) return;
+      if (!state.worldCities.some((c) => c.name === name && c.tz === tz)) {
+        state.worldCities.push({ name, tz });
+        saveState();
+        renderWorldClock();
+        showToast(`Pinned ${name} from map`);
+      } else {
+        showToast(`${name} is already pinned`);
+      }
+      els.worldMapTooltip.classList.add('hidden');
+    });
 
     els.mapCityPins?.addEventListener('pointermove', (e) => {
       const pin = e.target.closest('.map-pin-hit');
@@ -3642,10 +3660,16 @@
       }
       const icon = info.phase === 'Daylight' ? '☀️' : info.phase === 'Twilight' ? '🌇' : '🌙';
       const sunSpan = info.sunrise24 !== '--:--' ? ` · 🌅 ${info.sunrise24}–${info.sunset24}` : '';
+      const nearest = Core.findNearestCity ? Core.findNearestCity(lat, lon, CITY_CATALOG, 2500) : null;
+      const alreadyPinned = nearest && state.worldCities.some((c) => c.name === nearest.city.name);
+      const pinBtnHtml = (nearest && !alreadyPinned)
+        ? `<button type="button" class="tt-pin-btn" data-pin-nearest="${esc(nearest.city.name)}" data-pin-tz="${esc(nearest.city.tz)}" title="Add ${esc(nearest.city.name)} (${nearest.km} km away) to World Clock">+ Pin ${esc(nearest.city.name)}</button>`
+        : '';
       positionMapTooltip(
         e.clientX,
         e.clientY,
-        `${icon} ${esc(info.coordStr)} · <strong>${esc(info.solarTime24)}</strong><span class="tt-sub">${info.phase} · Solar ${info.altDeg >= 0 ? '+' : ''}${info.altDeg.toFixed(1)}° · Day ${esc(info.dayLengthStr)}${sunSpan}</span>`
+        `${icon} ${esc(info.coordStr)} · <strong>${esc(info.solarTime24)}</strong>${pinBtnHtml}<span class="tt-sub">${info.phase} · Solar ${info.altDeg >= 0 ? '+' : ''}${info.altDeg.toFixed(1)}° · Day ${esc(info.dayLengthStr)}${sunSpan}</span>`,
+        Boolean(pinBtnHtml)
       );
     });
 

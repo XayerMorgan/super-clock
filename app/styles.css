@@ -1853,6 +1853,29 @@ input:focus, select:focus {
   color: var(--text-secondary);
 }
 
+.world-map-tooltip.interactive {
+  pointer-events: auto;
+}
+
+.tt-pin-btn {
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent);
+  background: rgba(245, 158, 11, 0.16);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.tt-pin-btn:hover {
+  background: var(--accent);
+  color: #090b10;
+}
+
 .world-map-svg {
   width: 100%;
   max-height: 330px;

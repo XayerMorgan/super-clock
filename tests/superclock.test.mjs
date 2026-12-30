@@ -406,3 +406,33 @@ test('World Map 24h animated playback and seasonal preview controls are wired', 
   assert.match(appJs, /function toggleWorldScrubberPlay\(/);
   assert.match(appJs, /function getWorldMapDate\(/);
 });
+
+test('Core.zoomViewBox and Core.panViewBox preserve 2:1 aspect ratio and clamp within 720x360', () => {
+  const zIn = Core.zoomViewBox([0, 0, 720, 360], 0.5, 360, 180);
+  assert.deepEqual(zIn, [180, 90, 360, 180]);
+  assert.equal(zIn[2] / zIn[3], 2);
+
+  // Max zoom cap is 4x (180x90)
+  const zMax = Core.zoomViewBox(zIn, 0.1, 360, 180);
+  assert.equal(zMax[2], 180);
+  assert.equal(zMax[3], 90);
+
+  // Panning past edges clamps cleanly to [0..720-w, 0..360-h]
+  const pLeft = Core.panViewBox(zIn, -999, -999);
+  assert.deepEqual(pLeft, [0, 0, 360, 180]);
+  const pRight = Core.panViewBox(zIn, 999, 999);
+  assert.deepEqual(pRight, [360, 180, 360, 180]);
+});
+
+test('Core.findNearestCity resolves closest catalog city and returns null in remote ocean', () => {
+  const sample = [
+    { name: 'Austin, TX', tz: 'America/Chicago', lat: 30.27, lon: -97.74 },
+    { name: 'Honolulu', tz: 'Pacific/Honolulu', lat: 21.31, lon: -157.86 },
+    { name: 'Tokyo', tz: 'Asia/Tokyo', lat: 35.68, lon: 139.65 }
+  ];
+  const nearAustin = Core.findNearestCity(29.88, -97.94, sample, 2500);
+  assert.ok(nearAustin && nearAustin.city.name === 'Austin, TX' && nearAustin.km < 60);
+
+  const remoteOcean = Core.findNearestCity(-55, -120, sample, 2500);
+  assert.equal(remoteOcean, null);
+});
