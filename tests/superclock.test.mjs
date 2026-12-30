@@ -510,9 +510,10 @@ test('Core.findNextGoldenHourOffsetMin locates descending sunset Golden Hour for
 });
 
 test('World Map keyboard navigation (+/-, Arrows, 0) and Golden Hour jump are wired', () => {
+  const wmJs = fs.readFileSync(path.join(ROOT, 'app', 'world-map.js'), 'utf8');
   assert.match(html, /id="worldMapSvg"[^>]*tabindex="0"/);
   assert.match(html, /id="btnMapGoldenHour"/);
-  assert.match(appJs, /mi from Home/);
+  assert.match(wmJs, /mi from Home/);
   assert.match(appJs, /Jump World Map to Home Golden Hour/);
 });
 
@@ -584,12 +585,13 @@ test('World Map smooth camera glide and live Solar Noon meridian line are wired'
 });
 
 test('World Map Subsolar Sun and Sub-Lunar Moon hover tooltips are wired without halo occlusion', () => {
+  const wmJs = fs.readFileSync(path.join(ROOT, 'app', 'world-map.js'), 'utf8');
   assert.match(html, /id="mapSunGlow"[^>]*pointer-events="none"/);
   assert.match(html, /id="mapMoonGlow"[^>]*pointer-events="none"/);
   assert.match(html, /id="mapSunCore"[^>]*class="map-celestial-hit"/);
   assert.match(html, /id="mapMoonCore"[^>]*class="map-celestial-hit"/);
-  assert.match(appJs, /Subsolar Zenith/);
-  assert.match(appJs, /Sub-Lunar Zenith/);
+  assert.match(wmJs, /Subsolar Zenith/);
+  assert.match(wmJs, /Sub-Lunar Zenith/);
 });
 
 test('World Map achieves 100% zoom-adaptive scaling across graticule, coastlines, celestial orbs, and markers', () => {
@@ -756,4 +758,25 @@ test('Core.inspectEarthPoint computes nextSolarEvent countdown for Day, Night, a
   assert.match(eqNight.nextSolarEvent, /^Sunrise in \d+h \d{2}m$/);
   assert.equal(Core.inspectEarthPoint(85, 0, juneNoon).nextSolarEvent, 'Polar Day');
   assert.equal(Core.inspectEarthPoint(-85, 0, juneNoon).nextSolarEvent, 'Polar Night');
+});
+
+test('WorldMap tooltip formatters escape XSS and include Sunrise/Sunset countdowns & celestial data', () => {
+  const WorldMap = require(path.join(ROOT, 'app', 'world-map.js'));
+  const dt = new Date('2026-06-21T16:00:00Z');
+  const cityTip = WorldMap.formatCityTooltip({
+    name: '<script>Austin</script>',
+    timeStr: '11:00 AM',
+    altDeg: 62,
+    isDay: true,
+    lat: 30.27,
+    lon: -97.74,
+    homeLoc: { lat: 51.51, lon: -0.13 },
+    date: dt,
+    core: Core
+  });
+  assert.ok(!cityTip.includes('<script>'), 'city tooltip must escape HTML');
+  assert.match(cityTip, /Sunset in \d+h \d{2}m/);
+  assert.match(cityTip, /mi from Home/);
+  assert.match(WorldMap.formatSunTooltip(dt, Core), /Subsolar Zenith/);
+  assert.match(WorldMap.formatMoonTooltip(dt, Core), /Sub-Lunar Zenith/);
 });

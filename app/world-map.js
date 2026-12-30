@@ -552,7 +552,41 @@
     return reg.vb;
   }
 
-  const api = { W, H, ensureGeometry, buildGrid, buildTzBands, render, renderFlightArc, renderAnalemma, syncReticleScale, serializeSvg, exportSvg, exportPng, animateViewBox, cancelViewBoxAnim, setRegion };
+  function formatCityTooltip({ name, timeStr, altDeg, isDay, lat, lon, homeLoc, date, core }) {
+    const esc = core?.escapeHtml || ((s) => String(s ?? ''));
+    let distPart = '';
+    if (homeLoc && Number.isFinite(homeLoc.lat) && Number.isFinite(homeLoc.lon) && Number.isFinite(lat) && Number.isFinite(lon) && core?.haversineKm) {
+      const mi = Math.round(core.haversineKm(homeLoc.lat, homeLoc.lon, lat, lon) * 0.621371);
+      if (mi > 35) distPart = ` · ${mi.toLocaleString()} mi from Home`;
+    }
+    const probe = (Number.isFinite(lat) && Number.isFinite(lon) && core?.inspectEarthPoint)
+      ? core.inspectEarthPoint(lat, lon, date || new Date())
+      : null;
+    const solarEvt = probe?.nextSolarEvent ? ` · ${esc(probe.nextSolarEvent)}` : '';
+    const alt = Number(altDeg) || 0;
+    return `${isDay ? '☀️' : '🌙'} ${esc(name)} · <strong>${esc(timeStr)}</strong><span class="tt-sub">Sun ${alt >= 0 ? '+' : ''}${alt.toFixed(0)}°${solarEvt}${distPart} · Click to copy</span>`;
+  }
+
+  function formatSunTooltip(date, core) {
+    if (!core?.computeSubsolar) return '';
+    const esc = core.escapeHtml || ((s) => String(s ?? ''));
+    const { declDeg, subLon } = core.computeSubsolar(date || new Date());
+    const coord = `${Math.abs(declDeg).toFixed(1)}°${declDeg >= 0 ? 'N' : 'S'}, ${Math.abs(subLon).toFixed(1)}°${subLon >= 0 ? 'E' : 'W'}`;
+    return `☀️ Subsolar Zenith · <strong>${esc(coord)}</strong><span class="tt-sub">Sun directly overhead (90°) · True Solar Noon</span>`;
+  }
+
+  function formatMoonTooltip(date, core) {
+    if (!core?.computeSublunar) return '';
+    const esc = core.escapeHtml || ((s) => String(s ?? ''));
+    const dt = date || new Date();
+    const moon = core.computeSublunar(dt);
+    const lunar = core.computeLunarInfo ? core.computeLunarInfo(dt) : null;
+    const coord = `${Math.abs(moon.lat).toFixed(1)}°${moon.lat >= 0 ? 'N' : 'S'}, ${Math.abs(moon.lon).toFixed(1)}°${moon.lon >= 0 ? 'E' : 'W'}`;
+    const phaseMeta = lunar ? `${esc(lunar.name)} · ${Math.round(lunar.illum)}% lit · ` : '';
+    return `🌙 Sub-Lunar Zenith · <strong>${esc(coord)}</strong><span class="tt-sub">${phaseMeta}Moon directly overhead</span>`;
+  }
+
+  const api = { W, H, ensureGeometry, buildGrid, buildTzBands, render, renderFlightArc, renderAnalemma, syncReticleScale, serializeSvg, exportSvg, exportPng, animateViewBox, cancelViewBoxAnim, setRegion, formatCityTooltip, formatSunTooltip, formatMoonTooltip };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {
