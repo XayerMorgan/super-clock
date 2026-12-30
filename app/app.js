@@ -244,6 +244,7 @@
     mapLakes: $('mapLakes'),
     sunArcPath: $('sunArcPath'),
     nightTerminator: $('nightTerminator'),
+    terminatorGlow: $('terminatorGlow'),
     terminatorLine: $('terminatorLine'),
     mapSunGlow: $('mapSunGlow'),
     mapSunCore: $('mapSunCore'),
@@ -1421,249 +1422,23 @@
   }
 
   // ==================== WORLD MAP & FOLLOW-THE-SUN TERMINATOR ====================
-  let worldMapGeometryBuilt = false;
-  let worldMapLoadPromise = null;
-
-  function ensureWorldMapGeometry() {
-    if (worldMapGeometryBuilt || !els.mapContinents) return;
-    if (window.SUPER_WORLD_MAP) {
-      const NS = 'http://www.w3.org/2000/svg';
-      const fragC = document.createDocumentFragment();
-      window.SUPER_WORLD_MAP.countries.forEach((d) => {
-        const p = document.createElementNS(NS, 'path');
-        p.setAttribute('d', d);
-        fragC.appendChild(p);
-      });
-      els.mapContinents.innerHTML = '';
-      els.mapContinents.appendChild(fragC);
-
-      if (els.mapLakes && Array.isArray(window.SUPER_WORLD_MAP.lakes)) {
-        const fragL = document.createDocumentFragment();
-        window.SUPER_WORLD_MAP.lakes.forEach((d) => {
-          const p = document.createElementNS(NS, 'path');
-          p.setAttribute('d', d);
-          fragL.appendChild(p);
-        });
-        els.mapLakes.innerHTML = '';
-        els.mapLakes.appendChild(fragL);
-      }
-      worldMapGeometryBuilt = true;
-      return;
-    }
-    if (!worldMapLoadPromise) {
-      worldMapLoadPromise = loadScriptOnce('world-map-data.js?v=1.2.4')
-        .then(() => {
-          ensureWorldMapGeometry();
-        })
-        .catch(() => {
-          worldMapLoadPromise = null;
-        });
-    }
-  }
+  const WorldMap = window.SuperWorldMap || null;
+  let highlightedMapCity = '';
 
   function buildWorldMapGrid() {
-    if (!els.mapGrid) return;
-    const NS = 'http://www.w3.org/2000/svg';
-    const W = 720;
-    const H = 360;
-    els.mapGrid.innerHTML = '';
-    // Lat lines (-60, -30, -23.44, 0, 23.44, 30, 60)
-    [-60, -30, -23.44, 0, 23.44, 30, 60].forEach((lat) => {
-      const y = ((90 - lat) / 180) * H;
-      const line = document.createElementNS(NS, 'line');
-      line.setAttribute('x1', '0');
-      line.setAttribute('x2', String(W));
-      line.setAttribute('y1', y.toFixed(1));
-      line.setAttribute('y2', y.toFixed(1));
-      const isTropic = Math.abs(Math.abs(lat) - 23.44) < 0.1;
-      line.setAttribute('stroke', lat === 0 ? 'var(--accent)' : 'var(--dial-ring)');
-      line.setAttribute('stroke-width', lat === 0 ? '0.9' : '0.55');
-      if (isTropic) line.setAttribute('stroke-dasharray', '3 4');
-      els.mapGrid.appendChild(line);
-    });
-    // Lon lines every 30 deg
-    for (let lon = -150; lon <= 150; lon += 30) {
-      const x = ((lon + 180) / 360) * W;
-      const line = document.createElementNS(NS, 'line');
-      line.setAttribute('x1', x.toFixed(1));
-      line.setAttribute('x2', x.toFixed(1));
-      line.setAttribute('y1', '0');
-      line.setAttribute('y2', String(H));
-      line.setAttribute('stroke', 'var(--dial-ring)');
-      line.setAttribute('stroke-width', '0.55');
-      els.mapGrid.appendChild(line);
-    }
+    WorldMap?.buildGrid(els.mapGrid);
   }
 
   function renderWorldMap(now) {
-    if (!els.nightTerminator) return;
-    ensureWorldMapGeometry();
-    const W = 720;
-    const H = 360;
-    const RAD = Math.PI / 180;
-
-    // Solar declination (deg) & subsolar longitude (deg)
-    const doy = getDayOfYear(now);
-    const utcHours = now.getUTCHours() + now.getUTCMinutes() / 60 + now.getUTCSeconds() / 3600;
-    const declDeg = -23.44 * Math.cos((2 * Math.PI / 365) * (doy + 10));
-    const declRad = declDeg * RAD;
-    let subLon = (12 - utcHours) * 15;
-    if (subLon > 180) subLon -= 360;
-    if (subLon < -180) subLon += 360;
-
-    const lonToX = (lon) => ((lon + 180) / 360) * W;
-    const latToY = (lat) => ((90 - lat) / 180) * H;
-
-    // Subsolar Sun marker
-    const sunX = lonToX(subLon);
-    const sunY = latToY(declDeg);
-    els.mapSunGlow.setAttribute('cx', sunX.toFixed(1));
-    els.mapSunGlow.setAttribute('cy', sunY.toFixed(1));
-    els.mapSunCore.setAttribute('cx', sunX.toFixed(1));
-    els.mapSunCore.setAttribute('cy', sunY.toFixed(1));
-
-    const latStr = `${Math.abs(declDeg).toFixed(1)}°${declDeg >= 0 ? 'N' : 'S'}`;
-    const lonStr = `${Math.abs(subLon).toFixed(1)}°${subLon >= 0 ? 'E' : 'W'}`;
-    els.subsolarCoords.textContent = `${latStr}, ${lonStr}`;
-
-    // Follow-the-Sun solar declination path across the globe
-    els.sunArcPath.setAttribute('d', `M 0 ${sunY.toFixed(1)} L ${W} ${sunY.toFixed(1)}`);
-
-    // Real astronomical terminator curve: tan(lat) = -cos(lon - subLon) / tan(decl)
-    const tanDecl = Math.tan(Math.abs(declRad) < 0.005 ? (declRad >= 0 ? 0.005 : -0.005) : declRad);
-    const pts = [];
-    for (let x = 0; x <= W; x += 6) {
-      const lon = (x / W) * 360 - 180;
-      const latRad = Math.atan(-Math.cos((lon - subLon) * RAD) / tanDecl);
-      const latDeg = latRad / RAD;
-      pts.push([x, latToY(latDeg)]);
-    }
-
-    const lineD = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
-    els.terminatorLine.setAttribute('d', lineD);
-
-    // Night hemisphere sits toward South Pole when decl > 0 (Northern summer), North Pole when decl < 0
-    const nightY = declDeg >= 0 ? H : 0;
-    const polyD = `${lineD} L ${W} ${nightY} L 0 ${nightY} Z`;
-    els.nightTerminator.setAttribute('d', polyD);
-
-    // Plot World Clock City Pins with strict bounding-box anti-overlap & leader lines
-    const NS = 'http://www.w3.org/2000/svg';
-    els.mapCityPins.innerHTML = '';
-
-    const pinItems = [];
-    state.worldCities.forEach((city) => {
-      const cat = Core.findCityInCatalog(city, CITY_CATALOG);
-      if (!cat) return;
-      const cx = lonToX(cat.lon);
-      const cy = latToY(cat.lat);
-      const sinAlt = Math.sin(cat.lat * RAD) * Math.sin(declRad) +
-        Math.cos(cat.lat * RAD) * Math.cos(declRad) * Math.cos((cat.lon - subLon) * RAD);
-      pinItems.push({ name: city.name, tz: city.tz, cx, cy, isDay: sinAlt > 0 });
+    WorldMap?.render({
+      els,
+      now,
+      cities: state.worldCities,
+      catalog: CITY_CATALOG,
+      core: Core,
+      loadScriptOnce,
+      highlightCity: highlightedMapCity
     });
-
-    // Reserve every pin dot box first so no label can ever cover another city's dot
-    const occupied = pinItems.map((p) => ({
-      x1: p.cx - 8, y1: p.cy - 8, x2: p.cx + 8, y2: p.cy + 8
-    }));
-
-    const boxesOverlap = (a, b) => !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
-
-    // Draw all dots first, then place non-overlapping labels
-    const labelGroup = document.createElementNS(NS, 'g');
-    pinItems.forEach((p) => {
-      const pinG = document.createElementNS(NS, 'g');
-      pinG.setAttribute('class', 'map-pin-hit');
-      pinG.setAttribute('data-map-city', p.name);
-      pinG.setAttribute('data-map-tz', p.tz || 'UTC');
-      const titleEl = document.createElementNS(NS, 'title');
-      titleEl.textContent = `${p.name} — Click to copy local time`;
-      pinG.appendChild(titleEl);
-
-      const halo = document.createElementNS(NS, 'circle');
-      halo.setAttribute('cx', p.cx.toFixed(1));
-      halo.setAttribute('cy', p.cy.toFixed(1));
-      halo.setAttribute('r', '7');
-      halo.setAttribute('fill', p.isDay ? 'var(--accent)' : 'var(--accent-2)');
-      halo.setAttribute('opacity', '0.28');
-
-      const dot = document.createElementNS(NS, 'circle');
-      dot.setAttribute('cx', p.cx.toFixed(1));
-      dot.setAttribute('cy', p.cy.toFixed(1));
-      dot.setAttribute('r', '3.5');
-      dot.setAttribute('fill', p.isDay ? '#fde047' : '#38bdf8');
-      dot.setAttribute('stroke', '#090b10');
-      dot.setAttribute('stroke-width', '1');
-
-      pinG.appendChild(halo);
-      pinG.appendChild(dot);
-      els.mapCityPins.appendChild(pinG);
-
-      const estW = p.name.length * 5.8 + 8;
-      const estH = 13;
-
-      // 16 candidate slots: 8 close slots + 8 outer slots (with leader line)
-      const candidates = [
-        { dx: 8, dy: 3, anchor: 'start', leader: false },
-        { dx: -8, dy: 3, anchor: 'end', leader: false },
-        { dx: 0, dy: -10, anchor: 'middle', leader: false },
-        { dx: 0, dy: 16, anchor: 'middle', leader: false },
-        { dx: 10, dy: -9, anchor: 'start', leader: false },
-        { dx: -10, dy: -9, anchor: 'end', leader: false },
-        { dx: 10, dy: 15, anchor: 'start', leader: false },
-        { dx: -10, dy: 15, anchor: 'end', leader: false },
-        // Outer leader-line ring for crowded clusters
-        { dx: 24, dy: -16, anchor: 'start', leader: true },
-        { dx: -24, dy: -16, anchor: 'end', leader: true },
-        { dx: 24, dy: 22, anchor: 'start', leader: true },
-        { dx: -24, dy: 22, anchor: 'end', leader: true },
-        { dx: 0, dy: -24, anchor: 'middle', leader: true },
-        { dx: 0, dy: 29, anchor: 'middle', leader: true },
-        { dx: 36, dy: 3, anchor: 'start', leader: true },
-        { dx: -36, dy: 3, anchor: 'end', leader: true }
-      ];
-
-      let chosen = null;
-      for (const c of candidates) {
-        const lx = p.cx + c.dx;
-        const ly = p.cy + c.dy;
-        const x1 = c.anchor === 'start' ? lx : c.anchor === 'end' ? lx - estW : lx - estW / 2;
-        const box = { x1: x1 - 2, y1: ly - estH + 2, x2: x1 + estW + 2, y2: ly + 3 };
-        if (box.x1 < 4 || box.x2 > W - 4 || box.y1 < 4 || box.y2 > H - 4) continue;
-        if (!occupied.some((o) => boxesOverlap(box, o))) {
-          chosen = { lx, ly, anchor: c.anchor, leader: c.leader, box };
-          break;
-        }
-      }
-
-      if (!chosen) {
-        // Fallback: stack below without clipping
-        const lx = Math.max(estW / 2 + 4, Math.min(W - estW / 2 - 4, p.cx));
-        const ly = Math.min(H - 6, p.cy + 18);
-        chosen = { lx, ly, anchor: 'middle', leader: true, box: { x1: lx - estW / 2, y1: ly - estH, x2: lx + estW / 2, y2: ly } };
-      }
-
-      occupied.push(chosen.box);
-
-      if (chosen.leader) {
-        const line = document.createElementNS(NS, 'line');
-        line.setAttribute('x1', p.cx.toFixed(1));
-        line.setAttribute('y1', p.cy.toFixed(1));
-        line.setAttribute('x2', chosen.lx.toFixed(1));
-        line.setAttribute('y2', (chosen.ly - 3).toFixed(1));
-        line.setAttribute('class', 'map-leader-line');
-        labelGroup.appendChild(line);
-      }
-
-      const lbl = document.createElementNS(NS, 'text');
-      lbl.setAttribute('x', chosen.lx.toFixed(1));
-      lbl.setAttribute('y', chosen.ly.toFixed(1));
-      lbl.setAttribute('text-anchor', chosen.anchor);
-      lbl.setAttribute('class', 'map-pin-label');
-      lbl.textContent = p.name;
-      labelGroup.appendChild(lbl);
-    });
-    els.mapCityPins.appendChild(labelGroup);
   }
 
   // ==================== NIGHT SKY PLANISPHERE ENGINE (Location-Based Astronomy) ====================

@@ -4,6 +4,7 @@
 ((root) => {
   'use strict';
 
+  const APP_VERSION = '1.4.0';
   const VALID_THEMES = new Set(['obsidian', 'braun', 'cyber', 'solaris', 'arctic']);
   const VALID_FACES = new Set(['chrono', 'flip', 'orbital', 'editorial', 'word', 'grandfather', 'sundial']);
   const VALID_MODES = new Set(['clock', 'alarms', 'timers', 'stopwatch', 'world', 'sky']);
@@ -300,7 +301,32 @@
     return `${header}\n${lines.join('\n')}`;
   }
 
+  function lonLatToXY(lon, lat, W = 720, H = 360) {
+    return {
+      x: ((lon + 180) / 360) * W,
+      y: ((90 - lat) / 180) * H
+    };
+  }
+
+  function xyToLonLat(x, y, W = 720, H = 360) {
+    const lon = Math.max(-180, Math.min(180, (x / W) * 360 - 180));
+    const lat = Math.max(-90, Math.min(90, 90 - (y / H) * 180));
+    return { lon, lat };
+  }
+
+  function computeSubsolar(date = new Date()) {
+    const start = new Date(date.getFullYear(), 0, 0);
+    const doy = Math.floor((date - start) / 86400000);
+    const utcHours = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
+    const declDeg = -23.44 * Math.cos((2 * Math.PI / 365) * (doy + 10));
+    let subLon = (12 - utcHours) * 15;
+    if (subLon > 180) subLon -= 360;
+    if (subLon < -180) subLon += 360;
+    return { declDeg, subLon };
+  }
+
   const api = {
+    APP_VERSION,
     VALID_THEMES,
     VALID_FACES,
     VALID_MODES,
@@ -323,6 +349,9 @@
     approxMoonRaDec,
     findCityInCatalog,
     formatMeetingTimesSummary,
+    lonLatToXY,
+    xyToLonLat,
+    computeSubsolar,
     boxesOverlap,
     nudgeLabelPosition
   };

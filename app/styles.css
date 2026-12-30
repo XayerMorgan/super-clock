@@ -376,6 +376,18 @@ body.is-win .no-drag {
   box-shadow: 0 0 10px var(--accent);
 }
 
+.brand-version {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
 .status-pills {
   display: flex;
   align-items: center;
@@ -1753,12 +1765,25 @@ input:focus, select:focus {
   color: var(--accent);
 }
 
+.map-graticule-lbl {
+  font-family: var(--font-mono);
+  font-size: 7px;
+  fill: var(--text-muted);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
 .map-pin-hit {
   cursor: pointer;
 }
 
 .map-pin-hit:hover circle:last-of-type {
   r: 5;
+}
+
+.map-pin-label.highlighted {
+  fill: var(--accent);
+  font-weight: 700;
 }
 
 .map-pin-label {

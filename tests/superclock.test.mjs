@@ -19,7 +19,7 @@ const appJs = fs.readFileSync(path.join(APP_DIR, 'app.js'), 'utf8');
 // ==================== STATIC & INTEGRITY TESTS ====================
 
 test('all JavaScript files pass node --check syntax validation', () => {
-  for (const rel of ['app/core.js', 'app/synth-tones.js', 'app/app.js', 'app/world-map-data.js', 'app/sundial3d.js', 'electron/main.js', 'electron/preload.js']) {
+  for (const rel of ['app/core.js', 'app/synth-tones.js', 'app/world-map.js', 'app/app.js', 'app/world-map-data.js', 'app/sundial3d.js', 'electron/main.js', 'electron/preload.js']) {
     execFileSync(process.execPath, ['--check', path.join(ROOT, rel)]);
   }
 });
@@ -194,7 +194,8 @@ test('parseQuickAlarmQuery parses natural-language 12h/24h alarms and rejects in
 });
 
 test('World Map matches cities via Core.findCityInCatalog (Austin != Chicago, Phoenix = AZ)', () => {
-  assert.match(appJs, /Core\.findCityInCatalog\(city,\s*CITY_CATALOG\)/);
+  const worldMapJs = fs.readFileSync(path.join(APP_DIR, 'world-map.js'), 'utf8');
+  assert.match(worldMapJs, /core\.findCityInCatalog\(city,\s*catalog\)/);
   assert.ok(fs.existsSync(path.join(APP_DIR, 'world-map-data.js')), 'Natural Earth world-map-data.js must exist');
   const catalog = [
     { name: 'Chicago', tz: 'America/Chicago', lat: 41.88, lon: -87.63 },
@@ -267,4 +268,18 @@ test('recurring alarms and timers enforce a hard 5-minute (300,000 ms) auto-stop
   assert.match(appJs, /alarmAutoStopTimeout\s*=\s*setTimeout\(autoSilence,\s*maxRingMs\)/);
   assert.match(appJs, /Date\.now\(\)\s*-\s*ringStartMs\s*>=\s*maxRingMs/);
   assert.match(appJs, /clearTimeout\(alarmAutoStopTimeout\)/);
+});
+
+test('version QC parity: package.json, Core.APP_VERSION, and visible UI #appVersionBadge match', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  assert.equal(Core.APP_VERSION, pkg.version, 'Core.APP_VERSION must match package.json version');
+  assert.match(html, new RegExp(`id="appVersionBadge"[^>]*>v${pkg.version.replace(/\./g, '\\.')}<`));
+});
+
+test('Core.lonLatToXY and Core.xyToLonLat round-trip accurately across Austin, Tokyo, and Sydney', () => {
+  for (const [lon, lat] of [[-97.74, 30.27], [139.65, 35.68], [151.21, -33.87], [0, 0]]) {
+    const { x, y } = Core.lonLatToXY(lon, lat, 720, 360);
+    const back = Core.xyToLonLat(x, y, 720, 360);
+    assert.ok(Math.abs(back.lon - lon) < 1e-6 && Math.abs(back.lat - lat) < 1e-6);
+  }
 });

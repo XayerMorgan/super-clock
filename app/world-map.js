@@ -1,0 +1,262 @@
+/* ==========================================================================
+   SUPER CLOCK — Modular Natural Earth 110m Equirectangular World Map Engine
+   ========================================================================== */
+((root) => {
+  'use strict';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 720;
+  const H = 360;
+  const RAD = Math.PI / 180;
+
+  let geometryBuilt = false;
+  let dataLoadPromise = null;
+
+  function ensureGeometry(mapContinents, mapLakes, loadScriptOnce) {
+    if (geometryBuilt || !mapContinents) return;
+    if (root.SUPER_WORLD_MAP) {
+      const fragC = document.createDocumentFragment();
+      root.SUPER_WORLD_MAP.countries.forEach((d) => {
+        const p = document.createElementNS(NS, 'path');
+        p.setAttribute('d', d);
+        fragC.appendChild(p);
+      });
+      mapContinents.innerHTML = '';
+      mapContinents.appendChild(fragC);
+
+      if (mapLakes && Array.isArray(root.SUPER_WORLD_MAP.lakes)) {
+        const fragL = document.createDocumentFragment();
+        root.SUPER_WORLD_MAP.lakes.forEach((d) => {
+          const p = document.createElementNS(NS, 'path');
+          p.setAttribute('d', d);
+          fragL.appendChild(p);
+        });
+        mapLakes.innerHTML = '';
+        mapLakes.appendChild(fragL);
+      }
+      geometryBuilt = true;
+      return;
+    }
+    if (!dataLoadPromise && typeof loadScriptOnce === 'function') {
+      dataLoadPromise = loadScriptOnce('world-map-data.js?v=1.4.0')
+        .then(() => ensureGeometry(mapContinents, mapLakes, loadScriptOnce))
+        .catch(() => { dataLoadPromise = null; });
+    }
+  }
+
+  function buildGrid(mapGrid) {
+    if (!mapGrid) return;
+    mapGrid.innerHTML = '';
+    const lats = [
+      { lat: -60, lbl: '' },
+      { lat: -30, lbl: '' },
+      { lat: -23.44, lbl: '23.4°S', tropic: true },
+      { lat: 0, lbl: 'EQ', eq: true },
+      { lat: 23.44, lbl: '23.4°N', tropic: true },
+      { lat: 30, lbl: '' },
+      { lat: 60, lbl: '' }
+    ];
+    lats.forEach(({ lat, lbl, tropic, eq }) => {
+      const y = ((90 - lat) / 180) * H;
+      const line = document.createElementNS(NS, 'line');
+      line.setAttribute('x1', '0');
+      line.setAttribute('x2', String(W));
+      line.setAttribute('y1', y.toFixed(1));
+      line.setAttribute('y2', y.toFixed(1));
+      line.setAttribute('stroke', eq ? 'var(--accent)' : 'var(--dial-ring)');
+      line.setAttribute('stroke-width', eq ? '0.9' : '0.55');
+      if (tropic) line.setAttribute('stroke-dasharray', '3 4');
+      mapGrid.appendChild(line);
+
+      if (lbl) {
+        const t = document.createElementNS(NS, 'text');
+        t.setAttribute('x', '6');
+        t.setAttribute('y', (y - 3).toFixed(1));
+        t.setAttribute('class', 'map-graticule-lbl');
+        t.textContent = lbl;
+        mapGrid.appendChild(t);
+      }
+    });
+
+    for (let lon = -150; lon <= 150; lon += 30) {
+      const x = ((lon + 180) / 360) * W;
+      const line = document.createElementNS(NS, 'line');
+      line.setAttribute('x1', x.toFixed(1));
+      line.setAttribute('x2', x.toFixed(1));
+      line.setAttribute('y1', '0');
+      line.setAttribute('y2', String(H));
+      line.setAttribute('stroke', lon === 0 ? 'var(--accent)' : 'var(--dial-ring)');
+      line.setAttribute('stroke-width', lon === 0 ? '0.7' : '0.55');
+      if (lon === 0) line.setAttribute('stroke-dasharray', '2 4');
+      mapGrid.appendChild(line);
+    }
+  }
+
+  function render({ els, now, cities, catalog, core, loadScriptOnce, highlightCity = '' }) {
+    if (!els.nightTerminator || !core) return;
+    ensureGeometry(els.mapContinents, els.mapLakes, loadScriptOnce);
+
+    const { declDeg, subLon } = core.computeSubsolar(now);
+    const declRad = declDeg * RAD;
+    const lonToX = (lon) => ((lon + 180) / 360) * W;
+    const latToY = (lat) => ((90 - lat) / 180) * H;
+
+    // Subsolar Sun marker
+    const sunX = lonToX(subLon);
+    const sunY = latToY(declDeg);
+    els.mapSunGlow.setAttribute('cx', sunX.toFixed(1));
+    els.mapSunGlow.setAttribute('cy', sunY.toFixed(1));
+    els.mapSunCore.setAttribute('cx', sunX.toFixed(1));
+    els.mapSunCore.setAttribute('cy', sunY.toFixed(1));
+
+    const latStr = `${Math.abs(declDeg).toFixed(1)}°${declDeg >= 0 ? 'N' : 'S'}`;
+    const lonStr = `${Math.abs(subLon).toFixed(1)}°${subLon >= 0 ? 'E' : 'W'}`;
+    if (els.subsolarCoords) els.subsolarCoords.textContent = `${latStr}, ${lonStr}`;
+
+    els.sunArcPath.setAttribute('d', `M 0 ${sunY.toFixed(1)} L ${W} ${sunY.toFixed(1)}`);
+
+    // Real astronomical terminator curve: tan(lat) = -cos(lon - subLon) / tan(decl)
+    const tanDecl = Math.tan(Math.abs(declRad) < 0.005 ? (declRad >= 0 ? 0.005 : -0.005) : declRad);
+    const pts = [];
+    for (let x = 0; x <= W; x += 6) {
+      const lon = (x / W) * 360 - 180;
+      const latRad = Math.atan(-Math.cos((lon - subLon) * RAD) / tanDecl);
+      pts.push([x, latToY(latRad / RAD)]);
+    }
+
+    const lineD = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+    els.terminatorLine.setAttribute('d', lineD);
+    if (els.terminatorGlow) els.terminatorGlow.setAttribute('d', lineD);
+
+    const nightY = declDeg >= 0 ? H : 0;
+    els.nightTerminator.setAttribute('d', `${lineD} L ${W} ${nightY} L 0 ${nightY} Z`);
+
+    // City Pins with 16-slot anti-overlap & leader lines
+    els.mapCityPins.innerHTML = '';
+    const pinItems = [];
+    cities.forEach((city) => {
+      const cat = core.findCityInCatalog(city, catalog);
+      if (!cat) return;
+      const cx = lonToX(cat.lon);
+      const cy = latToY(cat.lat);
+      const sinAlt = Math.sin(cat.lat * RAD) * Math.sin(declRad) +
+        Math.cos(cat.lat * RAD) * Math.cos(declRad) * Math.cos((cat.lon - subLon) * RAD);
+      const altDeg = Math.asin(Math.max(-1, Math.min(1, sinAlt))) / RAD;
+      pinItems.push({
+        name: city.name,
+        tz: city.tz,
+        lat: cat.lat,
+        lon: cat.lon,
+        cx,
+        cy,
+        altDeg,
+        isDay: altDeg > 0
+      });
+    });
+
+    const occupied = pinItems.map((p) => ({
+      x1: p.cx - 8, y1: p.cy - 8, x2: p.cx + 8, y2: p.cy + 8
+    }));
+    const boxesOverlap = (a, b) => !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
+
+    const labelGroup = document.createElementNS(NS, 'g');
+    const candidates = [
+      { dx: 8, dy: 3, anchor: 'start', leader: false },
+      { dx: -8, dy: 3, anchor: 'end', leader: false },
+      { dx: 0, dy: -10, anchor: 'middle', leader: false },
+      { dx: 0, dy: 16, anchor: 'middle', leader: false },
+      { dx: 10, dy: -9, anchor: 'start', leader: false },
+      { dx: -10, dy: -9, anchor: 'end', leader: false },
+      { dx: 10, dy: 15, anchor: 'start', leader: false },
+      { dx: -10, dy: 15, anchor: 'end', leader: false },
+      { dx: 24, dy: -16, anchor: 'start', leader: true },
+      { dx: -24, dy: -16, anchor: 'end', leader: true },
+      { dx: 24, dy: 22, anchor: 'start', leader: true },
+      { dx: -24, dy: 22, anchor: 'end', leader: true },
+      { dx: 0, dy: -24, anchor: 'middle', leader: true },
+      { dx: 0, dy: 29, anchor: 'middle', leader: true },
+      { dx: 36, dy: 3, anchor: 'start', leader: true },
+      { dx: -36, dy: 3, anchor: 'end', leader: true }
+    ];
+
+    pinItems.forEach((p) => {
+      const isHighlighted = highlightCity && p.name.toLowerCase() === highlightCity.toLowerCase();
+      const pinG = document.createElementNS(NS, 'g');
+      pinG.setAttribute('class', `map-pin-hit${isHighlighted ? ' highlighted' : ''}`);
+      pinG.setAttribute('data-map-city', p.name);
+      pinG.setAttribute('data-map-tz', p.tz || 'UTC');
+      pinG.setAttribute('data-map-lat', p.lat.toFixed(2));
+      pinG.setAttribute('data-map-lon', p.lon.toFixed(2));
+      pinG.setAttribute('data-map-alt', p.altDeg.toFixed(1));
+      pinG.setAttribute('data-map-day', p.isDay ? '1' : '0');
+
+      const halo = document.createElementNS(NS, 'circle');
+      halo.setAttribute('cx', p.cx.toFixed(1));
+      halo.setAttribute('cy', p.cy.toFixed(1));
+      halo.setAttribute('r', isHighlighted ? '12' : '7');
+      halo.setAttribute('fill', p.isDay ? 'var(--accent)' : 'var(--accent-2)');
+      halo.setAttribute('opacity', isHighlighted ? '0.52' : '0.28');
+
+      const dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('cx', p.cx.toFixed(1));
+      dot.setAttribute('cy', p.cy.toFixed(1));
+      dot.setAttribute('r', isHighlighted ? '4.8' : '3.5');
+      dot.setAttribute('fill', p.isDay ? '#fde047' : '#38bdf8');
+      dot.setAttribute('stroke', '#090b10');
+      dot.setAttribute('stroke-width', '1');
+
+      pinG.appendChild(halo);
+      pinG.appendChild(dot);
+      els.mapCityPins.appendChild(pinG);
+
+      const estW = p.name.length * 5.8 + 8;
+      const estH = 13;
+      let chosen = null;
+      for (const c of candidates) {
+        const lx = p.cx + c.dx;
+        const ly = p.cy + c.dy;
+        const x1 = c.anchor === 'start' ? lx : c.anchor === 'end' ? lx - estW : lx - estW / 2;
+        const box = { x1: x1 - 2, y1: ly - estH + 2, x2: x1 + estW + 2, y2: ly + 3 };
+        if (box.x1 < 4 || box.x2 > W - 4 || box.y1 < 4 || box.y2 > H - 4) continue;
+        if (!occupied.some((o) => boxesOverlap(box, o))) {
+          chosen = { lx, ly, anchor: c.anchor, leader: c.leader, box };
+          break;
+        }
+      }
+      if (!chosen) {
+        const lx = Math.max(estW / 2 + 4, Math.min(W - estW / 2 - 4, p.cx));
+        const ly = Math.min(H - 6, p.cy + 18);
+        chosen = { lx, ly, anchor: 'middle', leader: true, box: { x1: lx - estW / 2, y1: ly - estH, x2: lx + estW / 2, y2: ly } };
+      }
+
+      occupied.push(chosen.box);
+      if (chosen.leader) {
+        const line = document.createElementNS(NS, 'line');
+        line.setAttribute('x1', p.cx.toFixed(1));
+        line.setAttribute('y1', p.cy.toFixed(1));
+        line.setAttribute('x2', chosen.lx.toFixed(1));
+        line.setAttribute('y2', (chosen.ly - 3).toFixed(1));
+        line.setAttribute('class', 'map-leader-line');
+        labelGroup.appendChild(line);
+      }
+
+      const lbl = document.createElementNS(NS, 'text');
+      lbl.setAttribute('x', chosen.lx.toFixed(1));
+      lbl.setAttribute('y', chosen.ly.toFixed(1));
+      lbl.setAttribute('text-anchor', chosen.anchor);
+      lbl.setAttribute('class', `map-pin-label${isHighlighted ? ' highlighted' : ''}`);
+      lbl.textContent = p.name;
+      labelGroup.appendChild(lbl);
+    });
+
+    els.mapCityPins.appendChild(labelGroup);
+    return { declDeg, subLon, pinItems };
+  }
+
+  const api = { W, H, ensureGeometry, buildGrid, render };
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  } else {
+    root.SuperWorldMap = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : window);
