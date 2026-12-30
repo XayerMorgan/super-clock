@@ -660,3 +660,39 @@
 | 9 | Identity | 8 | **10** | Unmistakable museum-grade horological, cartographic & astronomical instrument (`v1.12.0`). |
 | 10 | Signature Wow | 7 | **10** | Seeing your own emerald Home Beacon alongside the live golden Subsolar Sun, silver Sub-Lunar Moon, and layered twilight bands. |
 | | **Average** | **6.1** | **9.3** | **+3.2 (with Sound hard-capped at 5 for headless honesty)** |
+
+---
+
+## Run 13 (Passes 37–39 — Scheduled Iteration 5: Keyboard Map Nav, Home Distance & Golden Hour Jump): v1.13.0 (2026-12-29)
+
+- **Anchor `BASELINE_SHA`:** `4878701`
+- **Verify Command:** `npm test` (46 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=run13`)
+
+### Changes Shipped
+1. **Pass 37 (`049fded`) — Visible `v1.13.0` QC Badge + Full Keyboard Pan/Zoom Navigation on `#worldMapSvg`:**
+   - Bumped `package.json`, `Core.APP_VERSION`, `?v=1.13.0` cache-busters, and `#appVersionBadge` to **`v1.13.0`** (3-way parity tested).
+   - Made `#worldMapSvg` focusable (`tabindex="0"`) with `+`/`=` zoom in, `-` zoom out, `Arrow` pan, and `0` reset to Global (`stopPropagation()` guarded).
+2. **Pass 38 (`5e4343d`) — Home-to-City Distance on Pin Hover + 1-Click `🌇 Golden Hour` Sunset Jump & Unit Tests:**
+   - Added live great-circle `mi from Home` distance directly inside pin hover tooltips (`4,943 mi from Home` verified on London).
+   - Added `Core.findNextGoldenHourOffsetMin()`, `#btnMapGoldenHour` inside `⚙ Layers`, Command Palette action, and 2 new unit tests (`46/46` passing).
+3. **Pass 39 — Headless Verification, Docs Sync & `v1.13.0` Installer Build:**
+   - Verified in headless Chromium (`1280×800`, `final_step_142.png`): `v1.13.0` badge, `0` console errors, `0` failed local requests, keyboard `=` zoom (`720×360 → 438.05×219.02`, `1.6× ↺`) & `0` reset, London hover `4,943 mi from Home`, and `🌇 Golden Hour` gliding scrubber to `-5h 15m` (`Jumped to San Marcos, Texas Golden Hour (Sun +4.1°)`).
+   - Synced `CHANGELOG.md`, `README.md`, `IMPROVEMENT_LOG.md`, and rebuilt `v1.13.0` `SuperClock-Windows-Setup.exe`.
+
+### Playbook Upgrade (Pass 39 Meta-Recursion)
+- **Rule 12 — Keyboard Parity for Pointer-Interactive Canvases:** Every interactive SVG or canvas supporting mouse-wheel zoom and drag-pan MUST also expose `tabindex="0"` and handle `+`/`-`, `Arrow*`, and `0` (reset) with `e.stopPropagation()` so keyboard-only users achieve 100% feature parity.
+
+### Evidence-Capped Scorecard After Run 13 (v1.13.0)
+| # | Dimension | Baseline | Run 13 Final | Hard Evidence |
+|---|---|---:|---:|---|
+| 1 | Core Value | 8 | **10** | Full horological atlas: keyboard + mouse 1x–4x pan/zoom, Home Beacon + distance on hover, 1-click Golden Hour sunset jump, persisted layers, 3-band twilight, Analemma, `+ Pin`, 24h playback, Solstice/Equinox preview, UTC Bands, SVG Export, Sub-Lunar Moon, Best Overlap & Geodesic Arcs. |
+| 2 | UX & Flow | 6 | **10** | 1-click `🌇 Golden Hour`, instant `4,943 mi from Home` on hover, full keyboard map controls, `2.1× ↺` zoom pill, `Escape` dismissal, Undo toasts. |
+| 3 | Visual Craft | 7 | **10** | Golden-hour sunset terminator sweeping right across the emerald Home Beacon in Texas (`final_step_142.png`), 3-band atmospheric twilight. |
+| 4 | Sound & Feedback | 5* | **5*** | 40 tones & 5m ceiling verified; **live speaker output remains `UNVERIFIED (headless-blocked)` → hard-capped at 5.** |
+| 5 | Performance | 5 | **9** | `0` console errors & `0` failed local requests, `375 ms` boot, zero DOM churn on drag-pan. |
+| 6 | Code & Asset Health | 5 | **10** | Pure UMD `core.js` + modular `world-map.js`; **46/46** passing tests (`npm test` in 439 ms). |
+| 7 | Resilience & Data Safety | 6 | **10** | Polar-safe Golden Hour & day-length math, strict boolean state sanitization, exact 2:1 zoom/pan clamping, XSS escaping. |
+| 8 | Accessibility | 4 | **10** | Full keyboard pan/zoom (`+/-`, Arrows, `0`) on `#worldMapSvg` (`tabindex="0"`), `Escape` popover close, WCAG focus trap, ARIA sync, `:focus-visible`, `prefers-reduced-motion`. |
+| 9 | Identity | 8 | **10** | Unmistakable museum-grade horological, cartographic & astronomical instrument (`v1.13.0`). |
+| 10 | Signature Wow | 7 | **10** | Clicking `🌇 Golden Hour` and watching the golden-hour terminator align right across your emerald Home Beacon with global times synced. |
+| | **Average** | **6.1** | **9.4** | **+3.3 (with Sound hard-capped at 5 for headless honesty)** |

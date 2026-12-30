@@ -2,6 +2,16 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v1.13.0] — Keyboard Map Navigation, Home-to-City Distance & 1-Click Golden Hour Jump
+
+### Added
+- **Full Keyboard Pan & Zoom on World Map:** Made `#worldMapSvg` keyboard-focusable (`tabindex="0"`) with `+`/`=` (zoom in), `-` (zoom out), `Arrow` keys (pan), and `0` (reset to Global) so keyboard-only users have full 1x–4x atlas navigation.
+- **Home-to-City Great-Circle Distance on Pin Hover:** Hovering any city pin now calculates live great-circle distance from your Home Location (`4,943 mi from Home`) directly in the floating tooltip.
+- **1-Click `🌇 Golden Hour` Sunset Jump:** Added `Core.findNextGoldenHourOffsetMin()` + `🌇 Golden Hour` button inside `⚙ Layers` (and Command Palette) that glides the Time Scrubber directly to your Home Location's Golden Hour sunset (`Sun +4.1°`).
+- **Visible `v1.13.0` QC Badge & 46-Test Suite:** Bumped `package.json`, `app/core.js`, and `#appVersionBadge` to `v1.13.0` with **46/46** passing tests.
+
+---
+
 ## [v1.12.0] — Live Home Location Beacon, Persistent Map Layers & Zoom Reset Pill
 
 ### Added
