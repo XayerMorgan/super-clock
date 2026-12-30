@@ -2,6 +2,15 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v2.3.0] — Synchronized World Map Filter Spotlight & DST-Accurate UTC/Relative Offset Badges
+
+### Added & Improved
+- **Synchronized World Map SVG Filter Spotlight (`app/world-map.js` + `app/styles.css`):** Selecting `☀️ Day`, `🌙 Night`, or `💼 Work 9–5` in `#worldFilterBar` now spotlights matching cities on the Natural Earth SVG map while smoothly dimming non-matching pins, leader lines, and labels (`opacity: 0.22`), keeping the map and grid 100% visually unified via `Core.filterWorldCities`.
+- **Live DST-Accurate UTC & Relative Delta Badges (`Core.getTimezoneOffsets` + `.world-offset-badge`):** Every World Clock card now displays its live UTC offset and relative time difference from your local clock (e.g., `UTC-7 · -1h`, `UTC-6 · Local`, `UTC+9 · +15h`, `UTC+5:30 · +5.5h`), eliminating mental timezone arithmetic.
+- **Visible `v2.3.0` QC Badge & 68-Test Suite:** Bumped `package.json`, `app/core.js`, and `#appVersionBadge` to `v2.3.0` with **68/68** passing tests.
+
+---
+
 ## [v2.2.0] — Searchable World City Quick-Add Combobox & Live Day/Night/Work Filter Pills
 
 ### Added & Improved

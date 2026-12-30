@@ -955,3 +955,23 @@
 
 ### Playbook Upgrade (Pass 63 Meta-Recursion)
 - **Rule 19 — Preserve Original Array Indices When Filtering Interactive Lists:** Any filter helper (`Core.filterWorldCities`) feeding interactive cards with index-based actions (`data-fly-city`, `data-remove-city`) MUST return `{ item, index }` preserving the source array index so mutating or focusing a filtered item never targets the wrong record.
+
+---
+
+## Run 23 (Passes 64–66 — World Map Spotlight Unity & Instant Timezone Math): v2.3.0 (2026-12-30)
+
+- **Anchor `BASELINE_SHA`:** `e0f0f81`
+- **Verify Command:** `npm test` (68 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=2.3.0`)
+
+### Changes Shipped
+1. **Pass 64 (`fb1dac0`) — Visible `v2.3.0` QC Badge & Synchronized SVG Map Filter Spotlight (`67/67`):**
+   - Bumped `package.json`, `Core.APP_VERSION`, `?v=2.3.0` cache-busters, and `#appVersionBadge` to **`v2.3.0`**.
+   - Passed `activeFilter` into `WorldMap.render()` and dimmed non-matching `.map-pin-hit`, `.map-pin-label`, and `.map-leader-line` elements (`opacity: 0.22`) via the shared `Core.filterWorldCities` helper.
+2. **Pass 65 (`9ce88f7`) — Live DST-Accurate UTC Offset & Relative Delta Badges (`68/68`):**
+   - Added pure `Core.getTimezoneOffsets(tz, now, localUtcOffsetMin)` supporting integer and half-hour offsets (`UTC+5:30`), and rendered `.world-offset-badge` (`UTC-7 · -1h`, `UTC-6 · Local`, `UTC-5 · +1h`) on every World Clock card.
+3. **Pass 66 — Headless Verification, Docs Sync & `v2.3.0` Installer Build:**
+   - Verified in headless Chromium (`1280×800`, `final_step_287.png`): `v2.3.0` badge, `0` console errors, `0` failed local requests (`10/10` HTTP `200`), `💼 Work 9–5` dimming `6/11` non-working pins while spotlighting `5/11` active North American work-hours cities matching `5/5` cards in `#worldGrid`.
+   - Synced `CHANGELOG.md`, `IMPROVEMENT_LOG.md`, and rebuilt **`v2.3.0`** `SuperClock-Windows-Setup.exe`.
+
+### Playbook Upgrade (Pass 66 Meta-Recursion)
+- **Rule 20 — Single Shared Predicate Across Map & List Views:** Whenever a view pairs a spatial visualization (SVG map) with a companion list/grid, both surfaces MUST invoke the exact same pure predicate (`Core.filterWorldCities`) so spatial highlights and list counts can never drift out of sync.
