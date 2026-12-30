@@ -2,6 +2,16 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v2.1.0] — Retina 2160×1080 PNG Map Export, West→East Geographic City Sort & Zen-Mode Topbar Fix
+
+### Added & Fixed
+- **Zen-Mode Topbar Occlusion Fix (`app/styles.css`):** Added `padding-top: 56px` clearance for non-clock workspace views (`World`, `Sky`, `Alarms`, `Timers`, `Stopwatch`) in `Zen Full` mode so the auto-hiding topbar never intercepts pointer clicks on top controls.
+- **2160×1080 Retina PNG World Map Export (`WorldMap.exportPng` + `⬇ PNG`):** Added a 1-click high-resolution PNG rasterizer inside `⚙ Layers` and Command Palette alongside `⬇ SVG`, sharing a unified CSS-variable-resolving `WorldMap.serializeSvg()` helper so snapshots paste effortlessly into Slack, Teams, Discord, or iMessage.
+- **1-Click West → East Geographic City Sort (`Core.sortCitiesWestToEast` + `⇄ W→E`):** Sorts pinned World Clock city cards strictly by longitude (`-180° → +180°`, e.g. Phoenix → Austin → Chicago → New York → Buenos Aires → London → UTC → Paris → Tokyo → Sydney) so cards mirror the left-to-right World Map.
+- **Visible `v2.1.0` QC Badge & 64-Test Suite:** Bumped `package.json`, `app/core.js`, and `#appVersionBadge` to `v2.1.0` with **64/64** passing tests.
+
+---
+
 ## [v2.0.1] — Modular `app/night-sky.js`, Mode Scroll-to-Top & Refreshed `v2.0.1` Gallery
 
 ### Changed & Polished

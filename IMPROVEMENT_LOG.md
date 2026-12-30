@@ -913,3 +913,24 @@
 - **`9c6eb15`** — Extracted `app/night-sky.js` (`-371` net lines from `app/app.js`), added scroll-to-top reset in `applyMode()`, bumped QC version to **`v2.0.1`**, and expanded `npm test` to **62/62** passing tests (411 ms).
 - Verified `v2.0.1` in headless Chromium (`0` console errors, `0` failed local requests, `night-sky.js?v=2.0.1` HTTP `200`, direct pointer click on `#btnSkyPlay` succeeding with zero occlusion in Standard mode).
 - Refreshed `docs/screenshot-world.png`, `docs/screenshot-sky.png`, and added `docs/screenshot-sundial.png` in `README.md`, and rebuilt **`v2.0.1`** `SuperClock-Windows-Setup.exe`.
+
+---
+
+## Run 21 (Passes 58–60 — Scheduled 8h Loop Start: Zen Occlusion Fix, 2160×1080 PNG Export & West→East Sort): v2.1.0 (2026-12-30)
+
+- **Anchor `BASELINE_SHA`:** `e7a15f5`
+- **Verify Command:** `npm test` (64 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=2.1.0`)
+
+### Changes Shipped
+1. **Pass 58 (`eb2ef39`) — Visible `v2.1.0` QC Badge + Zen-Mode Topbar Occlusion Fix + Shared `WorldMap.serializeSvg()` & `WorldMap.exportPng()`:**
+   - Bumped `package.json`, `Core.APP_VERSION`, `?v=2.1.0` cache-busters, and `#appVersionBadge` to **`v2.1.0`**.
+   - Fixed `html[data-size="zen"]` invisible topbar occlusion on `#view-world`, `#view-sky`, `#view-alarms`, `#view-timers`, and `#view-stopwatch` (`padding-top: 56px`).
+   - Extracted `WorldMap.serializeSvg()` and added `WorldMap.exportPng()` (`2160×1080` Retina PNG rasterizer).
+2. **Pass 59 (`b91d3fe`) — 1-Click `⬇ PNG` Export + `⇄ W→E` Geographic City Sort & Unit Tests (`64/64`):**
+   - Added `Core.sortCitiesWestToEast()` + `#btnSortWorldCities` (`⇄ W→E`) and `#btnExportMapPng` (`⬇ PNG`) inside `⚙ Layers` & Command Palette, plus 2 new unit tests (**64/64 passing**).
+3. **Pass 60 — Headless Verification, Docs Sync & `v2.1.0` Installer Build:**
+   - Verified in headless Chromium (`1280×800`, `final_step_269.png`): `v2.1.0` badge, `0` console errors, `0` failed local requests, `⇄ W→E` sorting all 10 cards strictly West → East (`Phoenix, AZ → Austin → Chicago → New York → Buenos Aires → London → UTC → Paris → Tokyo → Sydney`), and `⬇ PNG` cleanly laid out in `#mapLayersMenu`.
+   - Synced `CHANGELOG.md`, `IMPROVEMENT_LOG.md`, and rebuilt **`v2.1.0`** `SuperClock-Windows-Setup.exe`.
+
+### Playbook Upgrade (Pass 60 Meta-Recursion)
+- **Rule 18 — Auto-Hiding Chrome Clearance in Fullscreen/Zen Modes:** Whenever a fullscreen/Zen mode positions a topbar `position: absolute; opacity: 0` over the viewport, non-hero workspace views (`World`, `Sky`, `Alarms`, `Timers`, `Stopwatch`) MUST reserve matching `padding-top` so invisible header geometry never intercepts pointer clicks.
