@@ -270,6 +270,7 @@
     mapContinents: $('mapContinents'),
     mapLakes: $('mapLakes'),
     sunArcPath: $('sunArcPath'),
+    solarNoonLine: $('solarNoonLine'),
     nightTerminator: $('nightTerminator'),
     nightCivil: $('nightCivil'),
     nightAstro: $('nightAstro'),

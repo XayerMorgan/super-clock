@@ -157,6 +157,12 @@
     if (els.subsolarCoords) els.subsolarCoords.textContent = `${latStr}, ${lonStr}`;
 
     els.sunArcPath.setAttribute('d', `M 0 ${sunY.toFixed(1)} L ${W} ${sunY.toFixed(1)}`);
+    if (els.solarNoonLine) {
+      els.solarNoonLine.setAttribute('x1', sunX.toFixed(1));
+      els.solarNoonLine.setAttribute('x2', sunX.toFixed(1));
+      els.solarNoonLine.setAttribute('stroke-width', (0.7 * zs).toFixed(2));
+      els.solarNoonLine.setAttribute('stroke-dasharray', `${(2 * zs).toFixed(1)} ${(4 * zs).toFixed(1)}`);
+    }
 
     // Layered astronomical twilight & night contours (0° horizon, -6° civil, -18° astro night)
     if (core.computeTerminatorBandPath) {

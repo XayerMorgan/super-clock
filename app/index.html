@@ -728,8 +728,9 @@
                 <!-- Major Lakes (Great Lakes, Caspian, Victoria, etc.) -->
                 <g id="mapLakes" fill="url(#oceanGrad)" stroke="var(--dial-ring)" stroke-width="0.4" opacity="0.88"></g>
 
-                <!-- Follow-the-Sun Ecliptic Arc -->
+                <!-- Follow-the-Sun Ecliptic Arc & Live Solar Noon Meridian -->
                 <path id="sunArcPath" fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="5 5" opacity="0.6" />
+                <line id="solarNoonLine" x1="360" x2="360" y1="0" y2="360" stroke="#fde047" stroke-width="0.7" stroke-dasharray="2 4" opacity="0.32" pointer-events="none" />
                 <!-- Layered Atmospheric Twilight & Night Shadow (0° Civil, -6° Nautical, -18° Astro Night) -->
                 <path id="nightTerminator" fill="#030712" fill-opacity="0.26" />
                 <path id="nightCivil" fill="#030712" fill-opacity="0.22" pointer-events="none" />

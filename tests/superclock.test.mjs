@@ -565,3 +565,20 @@ test('World Map 1-click Reset All control is wired in Layers popover and Command
   assert.match(appJs, /const resetWorldMapAll =/);
   assert.match(appJs, /Reset World Map View & Overlays/);
 });
+
+test('Core.lerpViewBox interpolates viewBox coordinates cleanly across [0..1] with clamping', () => {
+  const from = [0, 0, 720, 360];
+  const to = [270, 24, 240, 120];
+  assert.deepEqual(Core.lerpViewBox(from, to, 0), from);
+  assert.deepEqual(Core.lerpViewBox(from, to, 1), to);
+  assert.deepEqual(Core.lerpViewBox(from, to, 0.5), [135, 12, 480, 240]);
+  assert.deepEqual(Core.lerpViewBox(from, to, 1.8), to);
+  assert.deepEqual(Core.lerpViewBox(from, to, -0.5), from);
+});
+
+test('World Map smooth camera glide and live Solar Noon meridian line are wired', () => {
+  const WorldMap = require(path.join(ROOT, 'app', 'world-map.js'));
+  assert.equal(typeof WorldMap.animateViewBox, 'function');
+  assert.equal(typeof WorldMap.cancelViewBoxAnim, 'function');
+  assert.match(html, /id="solarNoonLine"[^>]*pointer-events="none"/);
+});
