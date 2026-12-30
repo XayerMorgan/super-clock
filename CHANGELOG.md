@@ -2,6 +2,15 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v1.6.0] — Regional Map Zoom Presets & Live Sub-Lunar Moon Marker
+
+### Added
+- **2:1 Regional Map Zoom Presets (`Global` / `Americas` / `Europe` / `Asia-Pacific`):** Added a frosted segmented region switcher on the Natural Earth World Map with exact 2:1 `viewBox` framing and `Core.clientPointToSvgCoords()` so click-anywhere solar probes remain exact at every zoom level.
+- **Live Sub-Lunar Moon Marker (`#mapMoonGroup`):** Added `Core.computeSublunar()` to plot the silver-blue sub-lunar point (directly beneath the Moon) alongside the golden Subsolar Sun as you watch or scrub time across the globe.
+- **Visible `v1.6.0` QC Badge & 32-Test Suite:** Bumped `package.json`, `app/core.js`, and `#appVersionBadge` to `v1.6.0` with 32 passing tests.
+
+---
+
 ## [v1.5.0] — Best-Overlap Meeting Finder & Great-Circle Flight Arc Calculator
 
 ### Added

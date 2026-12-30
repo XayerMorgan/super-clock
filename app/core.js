@@ -456,9 +456,9 @@
 
   const MAP_REGIONS = {
     global: { label: 'Global', vb: [0, 0, 720, 360] },
-    americas: { label: 'Americas', vb: [45, 35, 290, 275] },
-    europe: { label: 'Europe', vb: [295, 22, 200, 220] },
-    asia: { label: 'Asia-Pacific', vb: [430, 42, 285, 270] }
+    americas: { label: 'Americas', vb: [30, 40, 340, 170] },
+    europe: { label: 'Europe', vb: [270, 24, 240, 120] },
+    asia: { label: 'Asia-Pacific', vb: [320, 70, 400, 200] }
   };
 
   /**
@@ -479,6 +479,15 @@
       x: Math.max(0, Math.min(720, x)),
       y: Math.max(0, Math.min(360, y))
     };
+  }
+
+  function computeSublunar(date = new Date()) {
+    const { ra, dec } = approxMoonRaDec(date);
+    const gmst = computeLSTHours(date, 0);
+    let lon = (ra - gmst) * 15;
+    while (lon > 180) lon -= 360;
+    while (lon < -180) lon += 360;
+    return { lat: dec, lon };
   }
 
   const api = {
@@ -508,6 +517,7 @@
     lonLatToXY,
     xyToLonLat,
     computeSubsolar,
+    computeSublunar,
     inspectEarthPoint,
     countBusinessHoursCities,
     findBestMeetingOffset,

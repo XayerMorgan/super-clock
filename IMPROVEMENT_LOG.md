@@ -67,6 +67,7 @@
 - **Pass 7–9 Learning (MASTER Run 3):** Always torture-test user-entered strings with HTML/XSS payloads (`<b>Tea & Honey</b>`), verify pure astronomy math against real solstice/equinox/Polaris ephemerides, and apply the strict anti-inflation cap (score <= 5) to any dimension with an `UNVERIFIED` primary behavior (e.g., headless speaker audio).
 - **Pass 10–12 Learning (MASTER Run 4):** Enforce a single-source-of-truth visible version QC badge (`v1.4.0`) tested automatically across `package.json`, `app/core.js`, and `app/index.html`, and keep heavy UI subsystems (like `app/world-map.js`) in focused, independently testable modules.
 - **Pass 13–15 Learning (MASTER Run 5):** Any SVG overlay layer rendered above interactive hit targets (e.g., `labelGroup` / `.map-leader-line` above `.map-pin-hit`) MUST carry `pointer-events: none` so clicking the exact geometric center of a pin is never occluded.
+- **Pass 16–18 Learning (MASTER Run 6):** Regional SVG `viewBox` zoom presets must match the container's native aspect ratio (`2:1` for equirectangular `720×360`) and be enforced by unit test so zooming never introduces letterboxing margins.
 
 ---
 
@@ -412,3 +413,36 @@
 | 9 | Identity | 8 | **10** | Unmistakable flagship horological & global aviation/solar instrument (`v1.5.0`). |
 | 10 | Signature Wow | 7 | **10** | `Best Overlap` + glowing great-circle `Austin ↔ London · 4,915 mi (~9h 39m)` arc + click-anywhere Earth solar probe. |
 | | **Average** | **6.1** | **9.1** | **+3.0 (with Sound hard-capped at 5 for headless honesty)** |
+
+---
+
+## Run 6 (Passes 16–18 — MASTER Directive: Regional Zoom & Sub-Lunar Map): v1.6.0 (2026-12-29)
+
+- **Anchor `BASELINE_SHA`:** `f02b92c`
+- **Verify Command:** `npm test` (32 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=run6`)
+
+### Changes Shipped
+1. **Pass 16 (`53da47d`) — Visible `v1.6.0` QC Badge + Regional Map Zoom Presets:**
+   - Bumped `package.json`, `Core.APP_VERSION`, and visible `#appVersionBadge` to **`v1.6.0`** (3-way parity tested).
+   - Added `#mapRegionBar` (`Global`, `Americas`, `Europe`, `Asia-Pacific`) with `Core.clientPointToSvgCoords()` for exact click-anywhere solar probe math at any zoom level.
+2. **Pass 17 — Live Sub-Lunar Moon Marker (`#mapMoonGroup`) on Natural Earth Map:**
+   - Added `Core.computeSublunar()` (unit-tested for ~174° westward 12h shift) and rendered a silver-blue Sub-Lunar Moon marker alongside the golden Subsolar Sun (verified `#mapMoonCore` at `(421.5, 183.7)` and `#mapSunCore` at `(623.1, 226.4)`).
+3. **Pass 18 — Exact 2:1 Regional ViewBoxes + Zero-Occlusion Pin Verification + Docs & `v1.6.0` Installer:**
+   - Refined all 4 `MAP_REGIONS` to exact `2:1` aspect ratio (unit-test enforced) to eliminate zoom letterboxing margins.
+   - Verified zero leader-line occlusion via exact-center `.click()` on `.map-pin-hit[data-map-city="Austin"]` (`Copied Austin: 09:13 PM`).
+   - Synced `README.md`, `CHANGELOG.md`, `IMPROVEMENT_LOG.md`, and rebuilt `v1.6.0` `SuperClock-Windows-Setup.exe`.
+
+### Evidence-Capped Scorecard After Run 6 (v1.6.0)
+| # | Dimension | Baseline | Run 6 Final | Hard Evidence |
+|---|---|---:|---:|---|
+| 1 | Core Value | 8 | **10** | 7 fluid faces, 6 modes, 40 tones, 5m alarm auto-stop, Natural Earth map with Regional Zoom, Sub-Lunar Moon, Best Overlap & Geodesic Flight Arcs. |
+| 2 | UX & Flow | 6 | **10** | Exact-center pin clicks verified zero-occlusion, 2:1 regional zoom presets, Best Overlap, Measure Route, Copy All Times, Command Palette, Undo. |
+| 3 | Visual Craft | 7 | **10** | Dual Sun + Moon zenith markers, golden-hour twilight glow, cyan great-circle arcs, zero-letterbox 2:1 zoom, `v1.6.0` QC pill. |
+| 4 | Sound & Feedback | 5* | **5*** | 10 MP3s normalized to `-16 LUFS`, 20 new Web Audio tones, 5m auto-stop; **live speaker output remains `UNVERIFIED (headless-blocked)` → hard-capped at 5.** |
+| 5 | Performance | 5 | **9** | `-5.07 MB` dials, `-640 KB` lazy Three.js, lazy 121 KB world map, `375 ms` boot, `display: none` inactive views. |
+| 6 | Code & Asset Health | 5 | **10** | Modular `core.js`, `synth-tones.js`, `world-map.js`; **32/32** unit, ephemeris, geodesic, sub-lunar & parity tests (`npm test` in 486 ms). |
+| 7 | Resilience & Data Safety | 6 | **9** | Antimeridian-safe slerp, 5m finite alarm ceiling, XSS escaping, corrupted `localStorage` sanitization, Undo toasts. |
+| 8 | Accessibility | 4 | **9** | WCAG modal focus trap, `display: none` view isolation, ARIA sync, focus restoration, `:focus-visible`, `prefers-reduced-motion`. |
+| 9 | Identity | 8 | **10** | Unmistakable flagship horological, celestial & global aviation instrument (`v1.6.0`). |
+| 10 | Signature Wow | 7 | **10** | Live Sun + Moon zeniths sweeping across zoomed Natural Earth regions + great-circle flight arcs + Best Overlap + `/` natural-language timers & alarms. |
+| | **Average** | **6.1** | **9.2** | **+3.1 (with Sound hard-capped at 5 for headless honesty)** |

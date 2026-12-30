@@ -255,6 +255,8 @@
     terminatorLine: $('terminatorLine'),
     mapSunGlow: $('mapSunGlow'),
     mapSunCore: $('mapSunCore'),
+    mapMoonGlow: $('mapMoonGlow'),
+    mapMoonCore: $('mapMoonCore'),
     mapCityPins: $('mapCityPins'),
     mapFlightArc: $('mapFlightArc'),
     subsolarCoords: $('subsolarCoords'),

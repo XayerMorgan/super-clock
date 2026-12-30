@@ -109,6 +109,17 @@
     els.mapSunCore.setAttribute('cx', sunX.toFixed(1));
     els.mapSunCore.setAttribute('cy', sunY.toFixed(1));
 
+    // Sub-Lunar Moon marker
+    if (els.mapMoonGlow && els.mapMoonCore && core.computeSublunar) {
+      const moon = core.computeSublunar(now);
+      const mx = lonToX(moon.lon);
+      const my = latToY(moon.lat);
+      els.mapMoonGlow.setAttribute('cx', mx.toFixed(1));
+      els.mapMoonGlow.setAttribute('cy', my.toFixed(1));
+      els.mapMoonCore.setAttribute('cx', mx.toFixed(1));
+      els.mapMoonCore.setAttribute('cy', my.toFixed(1));
+    }
+
     const latStr = `${Math.abs(declDeg).toFixed(1)}°${declDeg >= 0 ? 'N' : 'S'}`;
     const lonStr = `${Math.abs(subLon).toFixed(1)}°${subLon >= 0 ? 'E' : 'W'}`;
     if (els.subsolarCoords) els.subsolarCoords.textContent = `${latStr}, ${lonStr}`;

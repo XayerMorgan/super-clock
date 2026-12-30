@@ -666,6 +666,11 @@
                   <stop offset="35%" stop-color="#f59e0b" stop-opacity="0.45" />
                   <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
                 </radialGradient>
+                <radialGradient id="moonGlowGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.9" />
+                  <stop offset="40%" stop-color="#7dd3fc" stop-opacity="0.38" />
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+                </radialGradient>
                 <radialGradient id="oceanGrad" cx="50%" cy="46%" r="72%">
                   <stop offset="0%" stop-color="var(--dial-center)" stop-opacity="0.96" />
                   <stop offset="100%" stop-color="var(--dial-edge)" stop-opacity="1" />
@@ -701,6 +706,12 @@
                 <g id="mapSunGroup">
                   <circle id="mapSunGlow" cx="360" cy="180" r="34" fill="url(#sunGlowGrad)" />
                   <circle id="mapSunCore" cx="360" cy="180" r="6" fill="#fde047" stroke="#f59e0b" stroke-width="2" />
+                </g>
+
+                <!-- Sub-Lunar Point (Live Moon Zenith) -->
+                <g id="mapMoonGroup" pointer-events="none">
+                  <circle id="mapMoonGlow" cx="180" cy="180" r="20" fill="url(#moonGlowGrad)" />
+                  <circle id="mapMoonCore" cx="180" cy="180" r="4.2" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.4" />
                 </g>
 
                 <!-- Great-Circle Geodesic Flight Arc (injected on route measure) -->

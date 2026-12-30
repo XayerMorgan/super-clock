@@ -334,10 +334,24 @@ test('Core geodesic flight math: haversineKm, estimateFlightTime, and antimeridi
   assert.equal(paths.length, 2, 'Trans-Pacific Austin <-> Tokyo arc must split cleanly into 2 segments across ±180°');
 });
 
-test('Core.clientPointToSvgCoords maps pointer coordinates accurately inside zoomed regional viewBox', () => {
-  const vb = Core.MAP_REGIONS.americas.vb; // [45, 35, 290, 275]
-  const rect = { left: 100, top: 50, width: 580, height: 550 }; // exact 2x scale
-  const mid = Core.clientPointToSvgCoords(100 + 290, 50 + 275, rect, vb);
-  assert.ok(Math.abs(mid.x - (45 + 145)) < 0.01);
-  assert.ok(Math.abs(mid.y - (35 + 137.5)) < 0.01);
+test('Core.clientPointToSvgCoords maps pointer coordinates accurately inside zoomed 2:1 regional viewBox', () => {
+  for (const [k, reg] of Object.entries(Core.MAP_REGIONS)) {
+    assert.equal(reg.vb[2] / reg.vb[3], 2, `Region ${k} viewBox must be exact 2:1 to avoid letterboxing`);
+  }
+  const vb = Core.MAP_REGIONS.americas.vb; // [30, 40, 340, 170]
+  const rect = { left: 100, top: 50, width: 680, height: 340 }; // exact 2x scale
+  const mid = Core.clientPointToSvgCoords(100 + 340, 50 + 170, rect, vb);
+  assert.ok(Math.abs(mid.x - (30 + 170)) < 0.01);
+  assert.ok(Math.abs(mid.y - (40 + 85)) < 0.01);
+});
+
+test('Core.computeSublunar tracks live sub-lunar coordinates and shifts ~174 deg westward in 12h', () => {
+  const t0 = new Date(Date.UTC(2026, 11, 29, 0, 0, 0));
+  const t1 = new Date(Date.UTC(2026, 11, 29, 12, 0, 0));
+  const m0 = Core.computeSublunar(t0);
+  const m1 = Core.computeSublunar(t1);
+  assert.ok(m0.lat >= -30 && m0.lat <= 30 && m0.lon >= -180 && m0.lon <= 180);
+  let delta = m0.lon - m1.lon;
+  while (delta < 0) delta += 360;
+  assert.ok(delta > 165 && delta < 185, `Expected ~174 deg westward lunar shift in 12h, got ${delta.toFixed(1)}`);
 });
