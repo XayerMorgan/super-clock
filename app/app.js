@@ -3726,6 +3726,45 @@
       showToast('Map reset to Global view');
     });
 
+    // Full keyboard pan/zoom accessibility when World Map SVG is focused
+    els.worldMapSvg?.addEventListener('keydown', (e) => {
+      if (!Core.zoomViewBox || !Core.panViewBox) return;
+      const [vx, vy, vw, vh] = currentMapViewBox;
+      const cx = vx + vw / 2;
+      const cy = vy + vh / 2;
+      const step = Math.max(12, vw * 0.14);
+      if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        e.stopPropagation();
+        setCustomViewBox(Core.zoomViewBox(currentMapViewBox, 0.78, cx, cy));
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        e.stopPropagation();
+        setCustomViewBox(Core.zoomViewBox(currentMapViewBox, 1.28, cx, cy));
+      } else if (e.key === '0') {
+        e.preventDefault();
+        e.stopPropagation();
+        applyMapRegion('global');
+        showToast('Map reset to Global view');
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        e.stopPropagation();
+        setCustomViewBox(Core.panViewBox(currentMapViewBox, -step, 0));
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        e.stopPropagation();
+        setCustomViewBox(Core.panViewBox(currentMapViewBox, step, 0));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        e.stopPropagation();
+        setCustomViewBox(Core.panViewBox(currentMapViewBox, 0, -step));
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        e.stopPropagation();
+        setCustomViewBox(Core.panViewBox(currentMapViewBox, 0, step));
+      }
+    });
+
     els.mapRegionBtns?.forEach((btn) => {
       btn.addEventListener('click', () => {
         applyMapRegion(btn.dataset.mapRegion);
