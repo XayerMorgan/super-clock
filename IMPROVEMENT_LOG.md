@@ -519,3 +519,38 @@
 | 9 | Identity | 8 | **10** | Unmistakable flagship horological, cartographic & astronomical instrument (`v1.8.0`). |
 | 10 | Signature Wow | 7 | **10** | Clicking `Jun 21` → `Equinox` → `Dec 21` and hitting `▶ Play 24h` to watch the golden-hour terminator & Moon sweep across Earth live. |
 | | **Average** | **6.1** | **9.3** | **+3.2 (with Sound hard-capped at 5 for headless honesty)** |
+
+---
+
+## Run 9 (Passes 25–27 — MASTER Directive: Smooth Map Pan/Zoom & 1-Click Nearest-City Pin): v1.9.0 (2026-12-29)
+
+- **Anchor `BASELINE_SHA`:** `5f895a4`
+- **Verify Command:** `npm test` (38 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=run9`)
+
+### Changes Shipped
+1. **Pass 25 (`bf53c56`) — Visible `v1.9.0` QC Badge + Smooth Mouse-Wheel Zoom, Drag-to-Pan & Double-Click Reset:**
+   - Bumped `package.json`, `Core.APP_VERSION`, `?v=1.9.0` cache-busters, and `#appVersionBadge` to **`v1.9.0`** (3-way parity tested).
+   - Added `Core.zoomViewBox()` & `Core.panViewBox()` (exact `2:1` framing from `1x` to `4x` inside `720×360`), wired cursor-anchored wheel zoom, drag-to-pan (`grab`/`grabbing`, 4px click-vs-drag threshold so solar probes stay crisp), and double-click reset to `Global`.
+2. **Pass 26 (`35d3849`) — 1-Click `+ Pin <City>` Nearest-City Action from Earth Solar Probe:**
+   - Added `Core.findNearestCity(lat, lon, catalog, 2500)` and interactive amber `+ Pin <City>` button inside `#worldMapTooltip` when clicking near an unpinned catalog city, plus 2 new unit tests (`38/38` passing).
+3. **Pass 27 — Headless Verification, Docs Sync & `v1.9.0` Installer Build:**
+   - Verified in headless Chromium (`1280×800`, `final_step_99.png`): `v1.9.0` badge, `0` console errors, `0` failed local requests, wheel zoom `720×360 → 484.13×242.06`, double-click reset `0 0 720 360`, South America probe showing `+ Pin Buenos Aires`, and clicking it pinning `Buenos Aires` (`9 → 10` cards).
+   - Synced `CHANGELOG.md`, `README.md`, `IMPROVEMENT_LOG.md`, and rebuilt `v1.9.0` `SuperClock-Windows-Setup.exe`.
+
+### Playbook Upgrade (Pass 27 Meta-Recursion)
+- **Rule 8 — Click-vs-Drag Guard on Interactive SVG Maps:** Any SVG surface combining drag-to-pan (`pointerdown`/`pointermove`) with click-to-inspect MUST track pointer travel (`Math.hypot(dx, dy) > 4`) and short-circuit the trailing `click` event when a drag occurred so panning never triggers spurious probe clicks.
+
+### Evidence-Capped Scorecard After Run 9 (v1.9.0)
+| # | Dimension | Baseline | Run 9 Final | Hard Evidence |
+|---|---|---:|---:|---|
+| 1 | Core Value | 8 | **10** | Full interactive Natural Earth atlas: smooth 1x–4x pan/zoom, 1-click `+ Pin` nearest city from map, 24h solar animation, Solstice/Equinox preview, 24h UTC Bands, Earth Day-Length Probe, Sub-Lunar Moon, Best Overlap & Geodesic Arcs. |
+| 2 | UX & Flow | 6 | **10** | Direct map manipulation (wheel zoom, drag pan, double-click reset, click-to-pin city in 1 tap), balanced floating bars, Undo toasts. |
+| 3 | Visual Craft | 7 | **10** | Crisp vector cartography at up to 4x zoom, amber `+ Pin` probe pill, symmetrical frosted bars, `v1.9.0` QC pill (`final_step_99.png`). |
+| 4 | Sound & Feedback | 5* | **5*** | 40 tones & 5m ceiling verified; **live speaker output remains `UNVERIFIED (headless-blocked)` → hard-capped at 5.** |
+| 5 | Performance | 5 | **9** | Hardware-light SVG viewBox pan/zoom, `0` console errors, `0` failed local requests, `375 ms` boot. |
+| 6 | Code & Asset Health | 5 | **10** | Pure UMD `core.js` + modular `world-map.js`; **38/38** passing tests (`npm test` in 527 ms). |
+| 7 | Resilience & Data Safety | 6 | **10** | Exact 2:1 zoom/pan bounds clamping, click-vs-drag guard, polar-safe `±89.9°` clamping, antimeridian-safe slerp, XSS escaping. |
+| 8 | Accessibility | 4 | **9** | Keyboard + button fallbacks (`#mapRegionBar` + `#mapSeasonBar`), `aria-pressed`, WCAG modal focus trap, `:focus-visible`, `prefers-reduced-motion`. |
+| 9 | Identity | 8 | **10** | Unmistakable flagship horological, cartographic & astronomical instrument (`v1.9.0`). |
+| 10 | Signature Wow | 7 | **10** | Scroll-zooming into South America, clicking the Andes for solar time & day length, and tapping `+ Pin Buenos Aires` directly on the map. |
+| | **Average** | **6.1** | **9.3** | **+3.2 (with Sound hard-capped at 5 for headless honesty)** |

@@ -2,6 +2,15 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v1.9.0] — Smooth Map Pan/Zoom & 1-Click Nearest-City Pin from Earth Probe
+
+### Added
+- **Smooth Mouse-Wheel Zoom, Drag-to-Pan & Double-Click Reset:** Added `Core.zoomViewBox()` and `Core.panViewBox()` (preserving exact `2:1` framing from `1x` to `4x` inside `720×360`) so users can scroll-zoom into any coastline, drag-pan smoothly (`grab`/`grabbing`), and double-click anywhere on the map to reset back to `Global`.
+- **1-Click `+ Pin <City>` from Earth Solar Probe:** Added `Core.findNearestCity()` so clicking any landmass on the World Map offers a 1-click amber `+ Pin <City>` pill right inside the solar probe tooltip to add the nearest major city directly to the World Clock.
+- **Visible `v1.9.0` QC Badge & 38-Test Suite:** Bumped `package.json`, `app/core.js`, and `#appVersionBadge` to `v1.9.0` with **38/38** passing tests.
+
+---
+
 ## [v1.8.0] — Animated 24-Hour Solar Rotation & Solstice/Equinox Map Preview
 
 ### Added
