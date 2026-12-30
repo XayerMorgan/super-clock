@@ -262,6 +262,9 @@
     mapProbeGroup: $('mapProbeGroup'),
     mapProbeRing: $('mapProbeRing'),
     mapProbeDot: $('mapProbeDot'),
+    mapAntipodeGroup: $('mapAntipodeGroup'),
+    mapAntipodeRing: $('mapAntipodeRing'),
+    mapAntipodeDot: $('mapAntipodeDot'),
     mapGrid: $('mapGrid'),
     mapContinents: $('mapContinents'),
     mapLakes: $('mapLakes'),
@@ -3587,6 +3590,15 @@
     };
 
     els.worldMapTooltip?.addEventListener('click', (e) => {
+      const copyBtn = e.target.closest('[data-copy-coords]');
+      if (copyBtn) {
+        const coords = copyBtn.getAttribute('data-copy-coords');
+        if (coords) {
+          navigator.clipboard?.writeText(coords).catch(() => {});
+          showToast(`Copied coordinates: ${coords}`);
+        }
+        return;
+      }
       const pinBtn = e.target.closest('[data-pin-nearest]');
       if (!pinBtn) return;
       const tz = pinBtn.getAttribute('data-pin-tz');
@@ -3863,6 +3875,17 @@
         els.mapProbeDot.setAttribute('cy', svgY.toFixed(1));
         els.mapProbeGroup.classList.remove('hidden');
       }
+      let antiPart = '';
+      if (Core.computeAntipode && Core.lonLatToXY && els.mapAntipodeGroup && els.mapAntipodeRing && els.mapAntipodeDot) {
+        const anti = Core.computeAntipode(lat, lon);
+        const aPt = Core.lonLatToXY(anti.lon, anti.lat, 720, 360);
+        els.mapAntipodeRing.setAttribute('cx', aPt.x.toFixed(1));
+        els.mapAntipodeRing.setAttribute('cy', aPt.y.toFixed(1));
+        els.mapAntipodeDot.setAttribute('cx', aPt.x.toFixed(1));
+        els.mapAntipodeDot.setAttribute('cy', aPt.y.toFixed(1));
+        els.mapAntipodeGroup.classList.remove('hidden');
+        antiPart = ` · Antipode ${esc(anti.coordStr)}`;
+      }
       const icon = info.phase === 'Daylight' ? '☀️' : info.phase === 'Twilight' ? '🌇' : '🌙';
       const sunSpan = info.sunrise24 !== '--:--' ? ` · 🌅 ${info.sunrise24}–${info.sunset24}` : '';
       const nearest = Core.findNearestCity ? Core.findNearestCity(lat, lon, CITY_CATALOG, 2500) : null;
@@ -3870,11 +3893,12 @@
       const pinBtnHtml = (nearest && !alreadyPinned)
         ? `<button type="button" class="tt-pin-btn" data-pin-nearest="${esc(nearest.city.name)}" data-pin-tz="${esc(nearest.city.tz)}" title="Add ${esc(nearest.city.name)} (${nearest.km} km away) to World Clock">+ Pin ${esc(nearest.city.name)}</button>`
         : '';
+      const copyBtnHtml = `<button type="button" class="tt-pin-btn" data-copy-coords="${lat.toFixed(2)}, ${lon.toFixed(2)}" title="Copy decimal latitude, longitude">📋</button>`;
       positionMapTooltip(
         e.clientX,
         e.clientY,
-        `${icon} ${esc(info.coordStr)} · <strong>${esc(info.solarTime24)}</strong>${pinBtnHtml}<span class="tt-sub">${info.phase} · Solar ${info.altDeg >= 0 ? '+' : ''}${info.altDeg.toFixed(1)}° · Day ${esc(info.dayLengthStr)}${sunSpan}</span>`,
-        Boolean(pinBtnHtml)
+        `${icon} ${esc(info.coordStr)} · <strong>${esc(info.solarTime24)}</strong>${pinBtnHtml}${copyBtnHtml}<span class="tt-sub">${info.phase} · Solar ${info.altDeg >= 0 ? '+' : ''}${info.altDeg.toFixed(1)}° · Day ${esc(info.dayLengthStr)}${sunSpan}${antiPart}</span>`,
+        true
       );
     });
 
@@ -4242,6 +4266,7 @@
         if (state.mode === 'world' && (routeMeasureActive || routeDestCity || (els.mapProbeGroup && !els.mapProbeGroup.classList.contains('hidden')))) {
           clearMapRoute();
           els.mapProbeGroup?.classList.add('hidden');
+          els.mapAntipodeGroup?.classList.add('hidden');
           els.worldMapTooltip?.classList.add('hidden');
           return;
         }

@@ -515,3 +515,20 @@ test('World Map keyboard navigation (+/-, Arrows, 0) and Golden Hour jump are wi
   assert.match(appJs, /mi from Home/);
   assert.match(appJs, /Jump World Map to Home Golden Hour/);
 });
+
+test('Core.computeAntipode computes exact opposite Earth coordinates and round-trips cleanly', () => {
+  const sm = Core.computeAntipode(29.88, -97.94);
+  assert.ok(Math.abs(sm.lat - (-29.88)) < 1e-6);
+  assert.ok(Math.abs(sm.lon - 82.06) < 1e-6);
+  assert.equal(sm.coordStr, '29.9°S, 82.1°E');
+
+  const back = Core.computeAntipode(sm.lat, sm.lon);
+  assert.ok(Math.abs(back.lat - 29.88) < 1e-6 && Math.abs(back.lon - (-97.94)) < 1e-6);
+});
+
+test('In-app Help Center & Earth Probe document and wire Antipode, Analemma, Golden Hour, and Copy Coords', () => {
+  assert.match(html, /id="mapAntipodeGroup"[^>]*pointer-events="none"/);
+  assert.match(html, /Solar Analemma/);
+  assert.match(html, /Golden Hour/);
+  assert.match(appJs, /data-copy-coords/);
+});

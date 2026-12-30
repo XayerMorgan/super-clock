@@ -317,6 +317,18 @@
     return { lon, lat };
   }
 
+  /**
+   * Computes the exact antipodal point (diametrically opposite side of Earth).
+   */
+  function computeAntipode(lat, lon) {
+    const antiLat = Object.is(-lat, -0) ? 0 : -lat;
+    let antiLon = lon > 0 ? lon - 180 : lon + 180;
+    if (antiLon > 180) antiLon -= 360;
+    if (antiLon <= -180) antiLon += 360;
+    const coordStr = `${Math.abs(antiLat).toFixed(1)}°${antiLat >= 0 ? 'N' : 'S'}, ${Math.abs(antiLon).toFixed(1)}°${antiLon >= 0 ? 'E' : 'W'}`;
+    return { lat: antiLat, lon: antiLon, coordStr };
+  }
+
   function computeSubsolar(date = new Date()) {
     const start = new Date(date.getFullYear(), 0, 0);
     const doy = Math.floor((date - start) / 86400000);
@@ -729,6 +741,7 @@
     formatMeetingTimesSummary,
     lonLatToXY,
     xyToLonLat,
+    computeAntipode,
     computeSubsolar,
     computeEquationOfTimeMin,
     sampleSolarAnalemma,
