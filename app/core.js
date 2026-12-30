@@ -4,7 +4,7 @@
 ((root) => {
   'use strict';
 
-  const APP_VERSION = '1.4.0';
+  const APP_VERSION = '1.5.0';
   const VALID_THEMES = new Set(['obsidian', 'braun', 'cyber', 'solaris', 'arctic']);
   const VALID_FACES = new Set(['chrono', 'flip', 'orbital', 'editorial', 'word', 'grandfather', 'sundial']);
   const VALID_MODES = new Set(['clock', 'alarms', 'timers', 'stopwatch', 'world', 'sky']);
@@ -368,6 +368,23 @@
     return { open, total: cities.length };
   }
 
+  function findBestMeetingOffset(cities, baseDate = new Date()) {
+    if (!Array.isArray(cities) || !cities.length) return { offsetMin: 0, open: 0, total: 0 };
+    let best = { offsetMin: 0, open: -1, total: cities.length };
+    // Scan -12h..+12h in 30m steps, preferring highest open count, then future >= 0, then closest to now
+    for (let offsetMin = 0; offsetMin <= 720; offsetMin += 30) {
+      const candidate = new Date(baseDate.getTime() + offsetMin * 60000);
+      const { open, total } = countBusinessHoursCities(cities, candidate);
+      if (open > best.open) best = { offsetMin, open, total };
+    }
+    for (let offsetMin = -30; offsetMin >= -720; offsetMin -= 30) {
+      const candidate = new Date(baseDate.getTime() + offsetMin * 60000);
+      const { open, total } = countBusinessHoursCities(cities, candidate);
+      if (open > best.open) best = { offsetMin, open, total };
+    }
+    return best;
+  }
+
   const api = {
     APP_VERSION,
     VALID_THEMES,
@@ -397,6 +414,7 @@
     computeSubsolar,
     inspectEarthPoint,
     countBusinessHoursCities,
+    findBestMeetingOffset,
     boxesOverlap,
     nudgeLabelPosition
   };

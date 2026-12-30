@@ -308,3 +308,14 @@ test('Core.countBusinessHoursCities counts cities inside 09:00–17:00 local wor
   ], fixed);
   assert.deepEqual(res, { open: 3, total: 4 });
 });
+
+test('Core.findBestMeetingOffset finds a 3/3 business-hours overlap window for US + UK cities', () => {
+  const fixed = new Date(Date.UTC(2026, 11, 20, 4, 0, 0)); // 4 AM UTC (nobody in business hours)
+  const best = Core.findBestMeetingOffset([
+    { name: 'Austin, TX', tz: 'America/Chicago' },
+    { name: 'New York', tz: 'America/New_York' },
+    { name: 'London', tz: 'Europe/London' }
+  ], fixed);
+  assert.equal(best.open, 3, `Expected 3/3 overlap window, got ${best.open}/${best.total}`);
+  assert.ok(best.offsetMin > 0 && best.offsetMin <= 720);
+});

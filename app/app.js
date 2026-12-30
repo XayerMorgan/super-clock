@@ -257,6 +257,7 @@
     mapCityPins: $('mapCityPins'),
     subsolarCoords: $('subsolarCoords'),
     worldOverlapPill: $('worldOverlapPill'),
+    btnBestOverlap: $('btnBestOverlap'),
 
     // Night Sky
     skyCanvas: $('skyCanvas'),
@@ -3355,6 +3356,33 @@
       }
     });
 
+    function setWorldScrubberOffset(offsetMin) {
+      worldOffsetMin = Number(offsetMin) || 0;
+      if (els.worldScrubber) els.worldScrubber.value = String(worldOffsetMin);
+      if (worldOffsetMin === 0) {
+        els.scrubberLabel.textContent = 'Live Now';
+        els.btnScrubberReset.classList.add('hidden');
+      } else {
+        const sign = worldOffsetMin > 0 ? '+' : '-';
+        const abs = Math.abs(worldOffsetMin);
+        const h = Math.floor(abs / 60);
+        const m = abs % 60;
+        els.scrubberLabel.textContent = `${sign}${h}h${m ? ` ${m}m` : ''}`;
+        els.btnScrubberReset.classList.remove('hidden');
+      }
+      renderWorldClock();
+    }
+
+    function jumpToBestMeetingOverlap() {
+      if (!state.worldCities.length || !Core.findBestMeetingOffset) return;
+      const best = Core.findBestMeetingOffset(state.worldCities, new Date());
+      setWorldScrubberOffset(best.offsetMin);
+      const label = els.scrubberLabel?.textContent || 'Live Now';
+      showToast(`Best overlap: ${label} (${best.open}/${best.total} Business Hrs)`);
+    }
+
+    els.btnBestOverlap?.addEventListener('click', jumpToBestMeetingOverlap);
+
     function copyAllWorldTimes() {
       if (!state.worldCities.length) return showToast('No world cities to copy');
       const now = new Date(Date.now() + worldOffsetMin * 60000);
@@ -3522,6 +3550,7 @@
         // Quick Timers
         { title: 'Start Pomodoro (25m)', sub: 'Jump to Timers & start 25-minute focus', cat: 'Timer', run: () => { ensureAudio(); applyMode('timers'); addTimer('Pomodoro Focus', 1500, true); showToast('Started 25m Pomodoro Focus'); } },
         { title: 'Start Short Break (5m)', sub: 'Jump to Timers & start 5-minute break', cat: 'Timer', run: () => { ensureAudio(); applyMode('timers'); addTimer('Short Break', 300, true); showToast('Started 5m Short Break'); } },
+        { title: 'Find Best Meeting Window', sub: 'Glide World Map scrubber to peak Business Hours overlap', cat: 'World', run: () => { applyMode('world'); jumpToBestMeetingOverlap(); } },
         { title: 'Copy All World / Meeting Times', sub: 'Copy all pinned cities at current scrubber offset', cat: 'World', run: () => copyAllWorldTimes() }
       ];
       return cmds;
