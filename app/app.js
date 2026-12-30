@@ -252,7 +252,9 @@
     mapLayersMenu: $('mapLayersMenu'),
     mapLayersDot: $('mapLayersDot'),
     btnMapGoldenHour: $('btnMapGoldenHour'),
+    btnSortWorldCities: $('btnSortWorldCities'),
     btnMapResetAll: $('btnMapResetAll'),
+    btnExportMapPng: $('btnExportMapPng'),
     btnExportMapSvg: $('btnExportMapSvg'),
     btnMapZones: $('btnMapZones'),
     btnMapAnalemma: $('btnMapAnalemma'),
@@ -1535,10 +1537,30 @@
   }
 
   function exportWorldMapSvg() {
-    if (!WorldMap?.exportSvg?.(els.worldMapSvg, Core.APP_VERSION || '1.16.0')) return false;
+    if (!WorldMap?.exportSvg?.(els.worldMapSvg, Core.APP_VERSION || '2.1.0')) return false;
     setMapLayersOpen(false);
     showToast('Exported World Map SVG poster');
     return true;
+  }
+
+  function exportWorldMapPng() {
+    if (!WorldMap?.exportPng) return false;
+    setMapLayersOpen(false);
+    showToast('Rendering 2160×1080 PNG poster…');
+    WorldMap.exportPng(els.worldMapSvg, Core.APP_VERSION || '2.1.0', 2160, 1080).then((ok) => {
+      if (ok) showToast('Exported 2160×1080 World Map PNG');
+      else showToast('Could not export PNG');
+    });
+    return true;
+  }
+
+  function sortWorldCitiesGeo() {
+    if (!Core.sortCitiesWestToEast) return;
+    state.worldCities = Core.sortCitiesWestToEast(state.worldCities, CITY_CATALOG);
+    saveState();
+    renderWorldClock();
+    setMapLayersOpen(false);
+    showToast('Sorted World Clock cities West → East');
   }
 
   function clearMapRoute() {
@@ -3666,7 +3688,12 @@
     };
 
     els.btnMapGoldenHour?.addEventListener('click', jumpToHomeGoldenHour);
+    els.btnSortWorldCities?.addEventListener('click', sortWorldCitiesGeo);
     els.btnMapResetAll?.addEventListener('click', resetWorldMapAll);
+
+    els.btnExportMapPng?.addEventListener('click', () => {
+      exportWorldMapPng();
+    });
 
     els.btnExportMapSvg?.addEventListener('click', () => {
       exportWorldMapSvg();
@@ -3915,6 +3942,8 @@
         { title: 'Toggle Annual Solar Analemma', sub: 'Show or hide figure-8 annual Sun path on World Map', cat: 'World', run: () => { applyMode('world'); const shown = toggleMapAnalemma(); showToast(shown ? 'Solar Analemma shown' : 'Solar Analemma hidden'); } },
         { title: 'Jump World Map to Home Golden Hour', sub: 'Glide Time Scrubber to your local sunset Golden Hour', cat: 'World', run: () => { applyMode('world'); jumpToHomeGoldenHour(); } },
         { title: 'Reset World Map View & Overlays', sub: 'Return zoom, season, scrubber, route & probe to live Global defaults', cat: 'World', run: () => { applyMode('world'); resetWorldMapAll(); } },
+        { title: 'Sort World Cities West → East', sub: 'Order pinned city cards geographically matching the World Map', cat: 'World', run: () => { applyMode('world'); sortWorldCitiesGeo(); } },
+        { title: 'Export World Map PNG (2160×1080)', sub: 'Download Retina PNG snapshot of the current World Map', cat: 'World', run: () => { applyMode('world'); exportWorldMapPng(); } },
         { title: 'Export World Map SVG Poster', sub: 'Download current World Map view as standalone vector SVG', cat: 'World', run: () => { applyMode('world'); exportWorldMapSvg(); } },
         { title: 'Play / Pause Night Sky Rotation', sub: 'Animate 24-hour overhead stars, constellations & planets', cat: 'Sky', run: () => { applyMode('sky'); const p = toggleSkyPlay(); showToast(p ? 'Animating 24h Night Sky rotation' : 'Paused Night Sky animation'); } },
         { title: 'Copy All World / Meeting Times', sub: 'Copy all pinned cities at current scrubber offset', cat: 'World', run: () => copyAllWorldTimes() }

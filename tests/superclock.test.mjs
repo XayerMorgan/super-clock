@@ -647,3 +647,30 @@ test('app/night-sky.js modularizes star catalog, 14 constellations, background s
 test('applyMode resets viewport & stage scroll position so top controls are never occluded', () => {
   assert.match(appJs, /function applyMode\(mode\)[\s\S]*?scrollTop\s*=\s*0/);
 });
+
+test('Core.sortCitiesWestToEast orders pinned cities strictly West to East by longitude', () => {
+  const catalog = [
+    { name: 'Phoenix, AZ', tz: 'America/Phoenix', lat: 33.45, lon: -112.07 },
+    { name: 'Austin, TX', tz: 'America/Chicago', lat: 30.27, lon: -97.74 },
+    { name: 'London', tz: 'Europe/London', lat: 51.51, lon: -0.13 },
+    { name: 'Tokyo', tz: 'Asia/Tokyo', lat: 35.68, lon: 139.65 },
+    { name: 'Sydney', tz: 'Australia/Sydney', lat: -33.87, lon: 151.21 }
+  ];
+  const sorted = Core.sortCitiesWestToEast([
+    { name: 'Tokyo', tz: 'Asia/Tokyo' },
+    { name: 'Phoenix, AZ', tz: 'America/Phoenix' },
+    { name: 'Sydney', tz: 'Australia/Sydney' },
+    { name: 'London', tz: 'Europe/London' },
+    { name: 'Austin, TX', tz: 'America/Chicago' }
+  ], catalog);
+  assert.deepEqual(sorted.map((c) => c.name), ['Phoenix, AZ', 'Austin, TX', 'London', 'Tokyo', 'Sydney']);
+});
+
+test('World Map 2160x1080 PNG exporter, West->East sort & Zen topbar clearance are wired', () => {
+  const WorldMap = require(path.join(ROOT, 'app', 'world-map.js'));
+  assert.equal(typeof WorldMap.exportPng, 'function');
+  assert.equal(typeof WorldMap.serializeSvg, 'function');
+  assert.match(html, /id="btnExportMapPng"/);
+  assert.match(html, /id="btnSortWorldCities"/);
+  assert.match(css, /html\[data-size="zen"\] #view-world/);
+});

@@ -329,6 +329,21 @@
       || null;
   }
 
+  /**
+   * Sorts a list of pinned world cities geographically West -> East (-180° to +180°)
+   * so city cards mirror left-to-right World Map geography.
+   */
+  function sortCitiesWestToEast(cities, catalog) {
+    if (!Array.isArray(cities)) return [];
+    return [...cities].sort((a, b) => {
+      const ca = findCityInCatalog(a, catalog);
+      const cb = findCityInCatalog(b, catalog);
+      const lonA = ca && Number.isFinite(ca.lon) ? ca.lon : 0;
+      const lonB = cb && Number.isFinite(cb.lon) ? cb.lon : 0;
+      return lonA - lonB;
+    });
+  }
+
   function formatMeetingTimesSummary(cities, now = new Date(), is24h = false, offsetLabel = 'Live Now') {
     if (!Array.isArray(cities) || !cities.length) return '';
     const header = offsetLabel && offsetLabel !== 'Live Now'
@@ -816,6 +831,7 @@
     approxMoonRaDec,
     approxVisiblePlanets,
     findCityInCatalog,
+    sortCitiesWestToEast,
     formatMeetingTimesSummary,
     lonLatToXY,
     xyToLonLat,
