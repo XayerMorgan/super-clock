@@ -3892,31 +3892,22 @@
         els.mapProbeGroup.classList.remove('hidden');
       }
       syncProbeReticleScale();
-      let antiPart = '';
+      let anti = null;
       if (Core.computeAntipode && Core.lonLatToXY && els.mapAntipodeGroup && els.mapAntipodeRing && els.mapAntipodeDot) {
-        const anti = Core.computeAntipode(lat, lon);
+        anti = Core.computeAntipode(lat, lon);
         const aPt = Core.lonLatToXY(anti.lon, anti.lat, 720, 360);
         els.mapAntipodeRing.setAttribute('cx', aPt.x.toFixed(1));
         els.mapAntipodeRing.setAttribute('cy', aPt.y.toFixed(1));
         els.mapAntipodeDot.setAttribute('cx', aPt.x.toFixed(1));
         els.mapAntipodeDot.setAttribute('cy', aPt.y.toFixed(1));
         els.mapAntipodeGroup.classList.remove('hidden');
-        antiPart = ` · Antipode ${esc(anti.coordStr)}`;
       }
-      const icon = info.phase === 'Daylight' ? '☀️' : info.phase === 'Twilight' ? '🌇' : '🌙';
-      const sunSpan = info.sunrise24 !== '--:--' ? ` · 🌅 ${info.sunrise24}–${info.sunset24}` : '';
       const nearest = Core.findNearestCity ? Core.findNearestCity(lat, lon, CITY_CATALOG, 2500) : null;
-      const alreadyPinned = nearest && state.worldCities.some((c) => c.name === nearest.city.name);
-      const pinBtnHtml = (nearest && !alreadyPinned)
-        ? `<button type="button" class="tt-pin-btn" data-pin-nearest="${esc(nearest.city.name)}" data-pin-tz="${esc(nearest.city.tz)}" title="Add ${esc(nearest.city.name)} (${nearest.km} km away) to World Clock">+ Pin ${esc(nearest.city.name)}</button>`
-        : '';
-      const copyBtnHtml = `<button type="button" class="tt-pin-btn" data-copy-coords="${lat.toFixed(2)}, ${lon.toFixed(2)}" title="Copy decimal latitude, longitude">📋</button>`;
-      positionMapTooltip(
-        e.clientX,
-        e.clientY,
-        `${icon} ${esc(info.coordStr)} · <strong>${esc(info.solarTime24)}</strong>${pinBtnHtml}${copyBtnHtml}<span class="tt-sub">${info.phase} · Solar ${info.altDeg >= 0 ? '+' : ''}${info.altDeg.toFixed(1)}° · Day ${esc(info.dayLengthStr)}${sunSpan}${antiPart}</span>`,
-        true
-      );
+      const alreadyPinned = Boolean(nearest && state.worldCities.some((c) => c.name === nearest.city.name));
+      const probeHtml = WorldMap?.formatProbeTooltip
+        ? WorldMap.formatProbeTooltip({ info, lat, lon, anti, nearest, alreadyPinned, core: Core })
+        : `${esc(info.coordStr)} · <strong>${esc(info.solarTime24)}</strong>`;
+      positionMapTooltip(e.clientX, e.clientY, probeHtml, true);
     });
 
     els.btnMapRoute?.addEventListener('click', () => {
@@ -3956,12 +3947,10 @@
         const res = WorldMap?.renderFlightArc(els.mapFlightArc, routeOriginCity, routeDestCity, Core);
         if (res) {
           const miFmt = Math.round(res.mi).toLocaleString();
-          const kmFmt = Math.round(res.km).toLocaleString();
-          positionMapTooltip(
-            e.clientX,
-            e.clientY,
-            `✈️ ${esc(routeOriginCity.name)} ↔ ${esc(routeDestCity.name)} · <strong>~${esc(res.flight)}</strong><span class="tt-sub">${miFmt} mi (${kmFmt} km) great-circle</span>`
-          );
+          const routeHtml = WorldMap?.formatRouteTooltip
+            ? WorldMap.formatRouteTooltip({ originName: routeOriginCity.name, destName: routeDestCity.name, mi: res.mi, km: res.km, flight: res.flight, core: Core })
+            : `✈️ ${esc(routeOriginCity.name)} ↔ ${esc(routeDestCity.name)}`;
+          positionMapTooltip(e.clientX, e.clientY, routeHtml);
           showToast(`${routeOriginCity.name} ↔ ${routeDestCity.name}: ${miFmt} mi (~${res.flight})`);
         }
         return;

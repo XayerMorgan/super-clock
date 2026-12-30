@@ -586,7 +586,28 @@
     return `🌙 Sub-Lunar Zenith · <strong>${esc(coord)}</strong><span class="tt-sub">${phaseMeta}Moon directly overhead</span>`;
   }
 
-  const api = { W, H, ensureGeometry, buildGrid, buildTzBands, render, renderFlightArc, renderAnalemma, syncReticleScale, serializeSvg, exportSvg, exportPng, animateViewBox, cancelViewBoxAnim, setRegion, formatCityTooltip, formatSunTooltip, formatMoonTooltip };
+  function formatProbeTooltip({ info, lat, lon, anti = null, nearest = null, alreadyPinned = false, core }) {
+    if (!info) return '';
+    const esc = core?.escapeHtml || ((s) => String(s ?? ''));
+    const icon = info.phase === 'Daylight' ? '☀️' : info.phase === 'Twilight' ? '🌇' : '🌙';
+    const sunSpan = info.sunrise24 !== '--:--' ? ` · 🌅 ${esc(info.sunrise24)}–${esc(info.sunset24)}` : '';
+    const evtPart = info.nextSolarEvent ? ` · ${esc(info.nextSolarEvent)}` : '';
+    const antiPart = anti?.coordStr ? ` · Antipode ${esc(anti.coordStr)}` : '';
+    const pinBtnHtml = (nearest?.city && !alreadyPinned)
+      ? `<button type="button" class="tt-pin-btn" data-pin-nearest="${esc(nearest.city.name)}" data-pin-tz="${esc(nearest.city.tz)}" title="Add ${esc(nearest.city.name)} (${nearest.km} km away) to World Clock">+ Pin ${esc(nearest.city.name)}</button>`
+      : '';
+    const copyBtnHtml = `<button type="button" class="tt-pin-btn" data-copy-coords="${Number(lat).toFixed(2)}, ${Number(lon).toFixed(2)}" title="Copy decimal latitude, longitude">📋</button>`;
+    return `${icon} ${esc(info.coordStr)} · <strong>${esc(info.solarTime24)}</strong>${pinBtnHtml}${copyBtnHtml}<span class="tt-sub">${esc(info.phase)} · Solar ${info.altDeg >= 0 ? '+' : ''}${info.altDeg.toFixed(1)}°${evtPart} · Day ${esc(info.dayLengthStr)}${sunSpan}${antiPart}</span>`;
+  }
+
+  function formatRouteTooltip({ originName, destName, mi, km, flight, core }) {
+    const esc = core?.escapeHtml || ((s) => String(s ?? ''));
+    const miFmt = Math.round(Number(mi) || 0).toLocaleString();
+    const kmFmt = Math.round(Number(km) || 0).toLocaleString();
+    return `✈️ ${esc(originName)} ↔ ${esc(destName)} · <strong>~${esc(flight)}</strong><span class="tt-sub">${miFmt} mi (${kmFmt} km) great-circle</span>`;
+  }
+
+  const api = { W, H, ensureGeometry, buildGrid, buildTzBands, render, renderFlightArc, renderAnalemma, syncReticleScale, serializeSvg, exportSvg, exportPng, animateViewBox, cancelViewBoxAnim, setRegion, formatCityTooltip, formatSunTooltip, formatMoonTooltip, formatProbeTooltip, formatRouteTooltip };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {

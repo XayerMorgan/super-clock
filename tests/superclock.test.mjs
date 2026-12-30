@@ -787,3 +787,34 @@ test('World Map focused keyboard shortcuts (F, G, Space) and Command Palette Fit
   assert.match(appJs, /Fit Active Cities on World Map/);
   assert.match(html, /F to fit active cities/);
 });
+
+test('WorldMap.formatProbeTooltip and formatRouteTooltip escape HTML and include countdowns & antipode', () => {
+  const WorldMap = require(path.join(ROOT, 'app', 'world-map.js'));
+  const dt = new Date('2026-06-21T16:00:00Z');
+  const info = Core.inspectEarthPoint(30.27, -97.74, dt);
+  const anti = Core.computeAntipode(30.27, -97.74);
+  const probeHtml = WorldMap.formatProbeTooltip({
+    info,
+    lat: 30.27,
+    lon: -97.74,
+    anti,
+    nearest: { city: { name: '<b>Austin</b>', tz: 'America/Chicago' }, km: 4 },
+    alreadyPinned: false,
+    core: Core
+  });
+  assert.ok(!probeHtml.includes('<b>Austin</b>'));
+  assert.match(probeHtml, /Sunset in \d+h \d{2}m/);
+  assert.match(probeHtml, /Antipode/);
+  assert.match(probeHtml, /data-copy-coords="30\.27, -97\.74"/);
+
+  const routeHtml = WorldMap.formatRouteTooltip({
+    originName: 'Austin',
+    destName: '<Tokyo>',
+    mi: 6500,
+    km: 10461,
+    flight: '12h 20m',
+    core: Core
+  });
+  assert.ok(!routeHtml.includes('<Tokyo>'));
+  assert.match(routeHtml, /6,500 mi/);
+});
