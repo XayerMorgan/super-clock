@@ -2037,7 +2037,8 @@ input:focus, select:focus {
   pointer-events: none;
 }
 
-.map-pin-hit {
+.map-pin-hit,
+.map-celestial-hit {
   cursor: pointer;
 }
 

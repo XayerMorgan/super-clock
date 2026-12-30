@@ -3668,6 +3668,38 @@
       els.worldMapTooltip?.classList.add('hidden');
     });
 
+    // Interactive Subsolar Sun & Sub-Lunar Moon hover tooltips
+    els.mapSunCore?.addEventListener('pointermove', (e) => {
+      if (!Core.computeSubsolar) return;
+      const { declDeg, subLon } = Core.computeSubsolar(getWorldMapDate());
+      const coord = `${Math.abs(declDeg).toFixed(1)}°${declDeg >= 0 ? 'N' : 'S'}, ${Math.abs(subLon).toFixed(1)}°${subLon >= 0 ? 'E' : 'W'}`;
+      positionMapTooltip(
+        e.clientX,
+        e.clientY,
+        `☀️ Subsolar Zenith · <strong>${esc(coord)}</strong><span class="tt-sub">Sun directly overhead (90°) · True Solar Noon</span>`
+      );
+    });
+    els.mapSunCore?.addEventListener('pointerleave', () => {
+      els.worldMapTooltip?.classList.add('hidden');
+    });
+
+    els.mapMoonCore?.addEventListener('pointermove', (e) => {
+      if (!Core.computeSublunar) return;
+      const dt = getWorldMapDate();
+      const moon = Core.computeSublunar(dt);
+      const lunar = Core.computeLunarInfo ? Core.computeLunarInfo(dt) : null;
+      const coord = `${Math.abs(moon.lat).toFixed(1)}°${moon.lat >= 0 ? 'N' : 'S'}, ${Math.abs(moon.lon).toFixed(1)}°${moon.lon >= 0 ? 'E' : 'W'}`;
+      const phaseMeta = lunar ? `${esc(lunar.name)} · ${Math.round(lunar.illum)}% lit · ` : '';
+      positionMapTooltip(
+        e.clientX,
+        e.clientY,
+        `🌙 Sub-Lunar Zenith · <strong>${esc(coord)}</strong><span class="tt-sub">${phaseMeta}Moon directly overhead</span>`
+      );
+    });
+    els.mapMoonCore?.addEventListener('pointerleave', () => {
+      els.worldMapTooltip?.classList.add('hidden');
+    });
+
     const syncMapZoomPill = (vb) => {
       if (!els.btnMapZoomReset) return;
       const isZoomed = vb && vb[2] < 719;
