@@ -374,6 +374,11 @@
     worldCityDropdown: $('worldCityDropdown'),
     btnAddCity: $('btnAddCity'),
     btnCopyWorldTimes: $('btnCopyWorldTimes'),
+    worldFilterBar: $('worldFilterBar'),
+    wfCountAll: $('wfCountAll'),
+    wfCountDay: $('wfCountDay'),
+    wfCountNight: $('wfCountNight'),
+    wfCountWork: $('wfCountWork'),
     worldGrid: $('worldGrid'),
 
     // Settings Drawer
@@ -1458,6 +1463,7 @@
 
   // ==================== WORLD CLOCK + TIME SCRUBBER ====================
   let worldOffsetMin = 0;
+  let worldGridFilter = 'all';
   let citySearchMatches = [];
   let citySearchActiveIdx = 0;
 
@@ -1820,10 +1826,26 @@
       : '<span class="hint">None above horizon</span>';
   }
 
+  function setWorldGridFilter(nextFilter) {
+    worldGridFilter = ['all', 'day', 'night', 'work'].includes(nextFilter) ? nextFilter : 'all';
+    els.worldFilterBar?.querySelectorAll('[data-world-filter]').forEach((btn) => {
+      const isAct = btn.dataset.worldFilter === worldGridFilter;
+      btn.classList.toggle('active', isAct);
+      btn.setAttribute('aria-pressed', String(isAct));
+    });
+    renderWorldClock();
+  }
+
   function renderWorldClock() {
     const now = new Date(Date.now() + worldOffsetMin * 60000);
     const localDay = now.getDate();
     renderWorldMap(getWorldMapDate());
+
+    const counts = Core.countWorldCityStates ? Core.countWorldCityStates(state.worldCities, now) : { all: state.worldCities.length, day: 0, night: 0, work: 0 };
+    if (els.wfCountAll) els.wfCountAll.textContent = String(counts.all);
+    if (els.wfCountDay) els.wfCountDay.textContent = String(counts.day);
+    if (els.wfCountNight) els.wfCountNight.textContent = String(counts.night);
+    if (els.wfCountWork) els.wfCountWork.textContent = String(counts.work);
 
     if (!state.worldCities.length) {
       els.worldGrid.innerHTML = `
@@ -1835,7 +1857,22 @@
       return;
     }
 
-    els.worldGrid.innerHTML = state.worldCities.map((city, idx) => {
+    const filtered = Core.filterWorldCities
+      ? Core.filterWorldCities(state.worldCities, worldGridFilter, now)
+      : state.worldCities.map((city, index) => ({ city, index }));
+
+    if (!filtered.length) {
+      const labelMap = { day: 'Daylight', night: 'Night', work: 'Business Hours (9–5)' };
+      els.worldGrid.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px 16px;">
+          <div>No pinned cities are currently in ${labelMap[worldGridFilter] || worldGridFilter}.</div>
+          <button type="button" class="btn secondary" id="btnClearWorldFilter">Show All Cities</button>
+        </div>
+      `;
+      return;
+    }
+
+    els.worldGrid.innerHTML = filtered.map(({ city, index: idx }) => {
       const parts = new Intl.DateTimeFormat('en-US', {
         timeZone: city.tz,
         hour12: !state.is24h,
@@ -3353,7 +3390,19 @@
       }
     });
 
+    els.worldFilterBar?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-world-filter]');
+      if (!btn) return;
+      setWorldGridFilter(btn.dataset.worldFilter);
+    });
+    els.worldOverlapPill?.addEventListener('click', () => {
+      setWorldGridFilter(worldGridFilter === 'work' ? 'all' : 'work');
+    });
     els.worldGrid.addEventListener('click', (e) => {
+      if (e.target.closest('#btnClearWorldFilter')) {
+        setWorldGridFilter('all');
+        return;
+      }
       if (e.target.closest('#btnRestoreDefaultCities')) {
         state.worldCities = structuredClone(DEFAULT_STATE.worldCities);
         saveState();

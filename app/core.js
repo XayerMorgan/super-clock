@@ -834,6 +834,42 @@
     return scored.slice(0, Math.max(1, limit)).map(({ score, ...rest }) => rest);
   }
 
+  function getCityLocalHour24(tz, now = new Date()) {
+    try {
+      return Number(new Intl.DateTimeFormat('en-US', { timeZone: tz, hour12: false, hour: '2-digit' }).format(now)) % 24;
+    } catch {
+      return now.getUTCHours();
+    }
+  }
+
+  function countWorldCityStates(cities = [], now = new Date()) {
+    const counts = { all: 0, day: 0, night: 0, work: 0 };
+    if (!Array.isArray(cities)) return counts;
+    counts.all = cities.length;
+    for (const c of cities) {
+      if (!c || !c.tz) continue;
+      const hr = getCityLocalHour24(c.tz, now);
+      if (hr >= 6 && hr < 19) counts.day++;
+      else counts.night++;
+      if (hr >= 9 && hr < 17) counts.work++;
+    }
+    return counts;
+  }
+
+  function filterWorldCities(cities = [], filter = 'all', now = new Date()) {
+    if (!Array.isArray(cities)) return [];
+    const list = cities.map((city, index) => ({ city, index }));
+    if (!filter || filter === 'all') return list;
+    return list.filter(({ city }) => {
+      if (!city || !city.tz) return false;
+      const hr = getCityLocalHour24(city.tz, now);
+      if (filter === 'day') return hr >= 6 && hr < 19;
+      if (filter === 'night') return hr < 6 || hr >= 19;
+      if (filter === 'work') return hr >= 9 && hr < 17;
+      return true;
+    });
+  }
+
   const api = {
     APP_VERSION,
     VALID_THEMES,
@@ -860,6 +896,8 @@
     findCityInCatalog,
     sortCitiesWestToEast,
     searchCityCatalog,
+    countWorldCityStates,
+    filterWorldCities,
     formatMeetingTimesSummary,
     lonLatToXY,
     xyToLonLat,

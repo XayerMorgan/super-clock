@@ -795,6 +795,13 @@
             </div>
           </div>
 
+          <div class="world-filter-bar" id="worldFilterBar" role="group" aria-label="Filter World Cities">
+            <button type="button" class="world-filter-pill active" data-world-filter="all" aria-pressed="true">All <span class="wf-count" id="wfCountAll">0</span></button>
+            <button type="button" class="world-filter-pill" data-world-filter="day" aria-pressed="false">☀️ Day <span class="wf-count" id="wfCountDay">0</span></button>
+            <button type="button" class="world-filter-pill" data-world-filter="night" aria-pressed="false">🌙 Night <span class="wf-count" id="wfCountNight">0</span></button>
+            <button type="button" class="world-filter-pill" data-world-filter="work" aria-pressed="false">💼 Work 9–5 <span class="wf-count" id="wfCountWork">0</span></button>
+          </div>
+
           <div class="world-grid" id="worldGrid"></div>
         </div>
       </section>

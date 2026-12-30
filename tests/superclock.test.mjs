@@ -692,3 +692,19 @@ test('Core.searchCityCatalog filters by name/timezone and ranks unpinned prefix 
   assert.match(html, /id="worldCitySearch"/);
   assert.match(html, /id="worldCityDropdown"/);
 });
+
+test('Core.countWorldCityStates and Core.filterWorldCities classify Day, Night, and Work 9-5 accurately', () => {
+  // 2026-06-21T15:00:00Z -> Austin (CDT -5) = 10:00 (Day + Work), London (BST +1) = 16:00 (Day + Work), Tokyo (JST +9) = 00:00 (Night)
+  const ref = new Date('2026-06-21T15:00:00Z');
+  const cities = [
+    { name: 'Austin, TX', tz: 'America/Chicago' },
+    { name: 'London', tz: 'Europe/London' },
+    { name: 'Tokyo', tz: 'Asia/Tokyo' }
+  ];
+  const counts = Core.countWorldCityStates(cities, ref);
+  assert.deepEqual(counts, { all: 3, day: 2, night: 1, work: 2 });
+  assert.deepEqual(Core.filterWorldCities(cities, 'day', ref).map((x) => x.city.name), ['Austin, TX', 'London']);
+  assert.deepEqual(Core.filterWorldCities(cities, 'night', ref).map((x) => x.index), [2]);
+  assert.deepEqual(Core.filterWorldCities(cities, 'work', ref).map((x) => x.city.name), ['Austin, TX', 'London']);
+  assert.match(html, /id="worldFilterBar"/);
+});

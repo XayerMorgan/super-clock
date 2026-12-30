@@ -2307,6 +2307,50 @@ input:focus, select:focus {
   }
 }
 
+.world-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.world-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
+}
+
+.world-filter-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.world-filter-pill.active {
+  border-color: var(--accent);
+  background: rgba(245, 158, 11, 0.14);
+  color: var(--text-primary);
+}
+
+.world-filter-pill .wf-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  opacity: 0.9;
+}
+
+.world-overlap-pill {
+  cursor: pointer;
+}
+
 .world-grid {
   flex: 1;
   overflow-y: auto;
