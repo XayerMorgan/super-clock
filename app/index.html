@@ -699,8 +699,14 @@
 
                 <!-- City Pins (injected by JS) -->
                 <g id="mapCityPins"></g>
+                <!-- Interactive Click-Anywhere Solar Probe Reticle -->
+                <g id="mapProbeGroup" class="hidden" pointer-events="none">
+                  <circle id="mapProbeRing" cx="0" cy="0" r="8" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="2 2" />
+                  <circle id="mapProbeDot" cx="0" cy="0" r="2.5" fill="var(--accent)" />
+                </g>
               </g>
             </svg>
+            <div class="world-map-tooltip hidden" id="worldMapTooltip" role="status" aria-live="polite"></div>
             <div class="world-map-legend">
               <span>☀️ Subsolar: <strong id="subsolarCoords">--</strong></span>
               <button type="button" class="text-btn" id="btnCopyWorldTimes" title="Copy all pinned city times for meeting scheduling">Copy All Times</button>

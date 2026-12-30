@@ -239,6 +239,12 @@
     dockAllergySub: $('dockAllergySub'),
 
     // World Map
+    worldMapCard: $('worldMapCard'),
+    worldMapSvg: $('worldMapSvg'),
+    worldMapTooltip: $('worldMapTooltip'),
+    mapProbeGroup: $('mapProbeGroup'),
+    mapProbeRing: $('mapProbeRing'),
+    mapProbeDot: $('mapProbeDot'),
     mapGrid: $('mapGrid'),
     mapContinents: $('mapContinents'),
     mapLakes: $('mapLakes'),
@@ -3337,6 +3343,67 @@
       showToast(`Copied ${state.worldCities.length} city times (${label})`);
     }
     els.btnCopyWorldTimes?.addEventListener('click', copyAllWorldTimes);
+
+    const positionMapTooltip = (clientX, clientY, htmlContent) => {
+      if (!els.worldMapTooltip || !els.worldMapCard) return;
+      const rect = els.worldMapCard.getBoundingClientRect();
+      const relX = Math.max(70, Math.min(rect.width - 70, clientX - rect.left));
+      const relY = Math.max(52, clientY - rect.top);
+      els.worldMapTooltip.innerHTML = htmlContent;
+      els.worldMapTooltip.style.left = `${relX.toFixed(0)}px`;
+      els.worldMapTooltip.style.top = `${relY.toFixed(0)}px`;
+      els.worldMapTooltip.classList.remove('hidden');
+    };
+
+    els.mapCityPins?.addEventListener('pointermove', (e) => {
+      const pin = e.target.closest('.map-pin-hit');
+      if (!pin) return;
+      const name = pin.getAttribute('data-map-city');
+      const tz = pin.getAttribute('data-map-tz') || 'UTC';
+      const alt = Number(pin.getAttribute('data-map-alt') || 0);
+      const isDay = pin.getAttribute('data-map-day') === '1';
+      const now = new Date(Date.now() + worldOffsetMin * 60000);
+      const timeStr = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: !state.is24h
+      }).format(now);
+      positionMapTooltip(
+        e.clientX,
+        e.clientY,
+        `${isDay ? '☀️' : '🌙'} ${esc(name)} · <strong>${esc(timeStr)}</strong><span class="tt-sub">Sun ${alt >= 0 ? '+' : ''}${alt.toFixed(0)}° · Click to copy</span>`
+      );
+    });
+
+    els.mapCityPins?.addEventListener('pointerleave', () => {
+      els.worldMapTooltip?.classList.add('hidden');
+    });
+
+    els.worldMapSvg?.addEventListener('click', (e) => {
+      if (e.target.closest('.map-pin-hit')) return;
+      if (!els.worldMapSvg || !Core.xyToLonLat) return;
+      const rect = els.worldMapSvg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const svgX = ((e.clientX - rect.left) / rect.width) * 720;
+      const svgY = ((e.clientY - rect.top) / rect.height) * 360;
+      const { lon, lat } = Core.xyToLonLat(svgX, svgY, 720, 360);
+      const now = new Date(Date.now() + worldOffsetMin * 60000);
+      const info = Core.inspectEarthPoint(lat, lon, now);
+      if (els.mapProbeGroup && els.mapProbeRing && els.mapProbeDot) {
+        els.mapProbeRing.setAttribute('cx', svgX.toFixed(1));
+        els.mapProbeRing.setAttribute('cy', svgY.toFixed(1));
+        els.mapProbeDot.setAttribute('cx', svgX.toFixed(1));
+        els.mapProbeDot.setAttribute('cy', svgY.toFixed(1));
+        els.mapProbeGroup.classList.remove('hidden');
+      }
+      const icon = info.phase === 'Daylight' ? '☀️' : info.phase === 'Twilight' ? '🌇' : '🌙';
+      positionMapTooltip(
+        e.clientX,
+        e.clientY,
+        `${icon} ${esc(info.coordStr)} · <strong>${esc(info.solarTime24)}</strong><span class="tt-sub">${info.phase} · Solar ${info.altDeg >= 0 ? '+' : ''}${info.altDeg.toFixed(1)}°</span>`
+      );
+    });
 
     els.mapCityPins?.addEventListener('click', (e) => {
       const pin = e.target.closest('.map-pin-hit');

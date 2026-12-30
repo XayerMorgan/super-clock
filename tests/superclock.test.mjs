@@ -283,3 +283,16 @@ test('Core.lonLatToXY and Core.xyToLonLat round-trip accurately across Austin, T
     assert.ok(Math.abs(back.lon - lon) < 1e-6 && Math.abs(back.lat - lat) < 1e-6);
   }
 });
+
+test('Core.inspectEarthPoint accurately reports Daylight at subsolar point and Night at antipode', () => {
+  const now = new Date(Date.UTC(2026, 5, 21, 12, 0, 0));
+  const { declDeg, subLon } = Core.computeSubsolar(now);
+  const sub = Core.inspectEarthPoint(declDeg, subLon, now);
+  assert.equal(sub.phase, 'Daylight');
+  assert.ok(sub.altDeg > 88, `Expected ~90 deg at subsolar point, got ${sub.altDeg}`);
+
+  const antiLon = subLon > 0 ? subLon - 180 : subLon + 180;
+  const anti = Core.inspectEarthPoint(-declDeg, antiLon, now);
+  assert.equal(anti.phase, 'Night');
+  assert.ok(anti.altDeg < -88, `Expected ~-90 deg at antipode, got ${anti.altDeg}`);
+});

@@ -325,6 +325,33 @@
     return { declDeg, subLon };
   }
 
+  function inspectEarthPoint(lat, lon, date = new Date()) {
+    const RAD = Math.PI / 180;
+    const { declDeg, subLon } = computeSubsolar(date);
+    const sinAlt = Math.sin(lat * RAD) * Math.sin(declDeg * RAD) +
+      Math.cos(lat * RAD) * Math.cos(declDeg * RAD) * Math.cos((lon - subLon) * RAD);
+    const altDeg = Math.asin(Math.max(-1, Math.min(1, sinAlt))) / RAD;
+
+    // Mean local solar time from longitude
+    const utcMin = date.getUTCHours() * 60 + date.getUTCMinutes();
+    const solarMin = (((utcMin + Math.round(lon * 4)) % 1440) + 1440) % 1440;
+    const sh = Math.floor(solarMin / 60);
+    const sm = solarMin % 60;
+
+    let phase = 'Night';
+    if (altDeg > 6) phase = 'Daylight';
+    else if (altDeg > -6) phase = 'Twilight';
+
+    return {
+      lat,
+      lon,
+      altDeg,
+      phase,
+      solarTime24: `${pad2(sh)}:${pad2(sm)}`,
+      coordStr: `${Math.abs(lat).toFixed(1)}°${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? 'E' : 'W'}`
+    };
+  }
+
   const api = {
     APP_VERSION,
     VALID_THEMES,
@@ -352,6 +379,7 @@
     lonLatToXY,
     xyToLonLat,
     computeSubsolar,
+    inspectEarthPoint,
     boxesOverlap,
     nudgeLabelPosition
   };
