@@ -626,8 +626,8 @@ body.is-electron .win-controls {
 }
 
 .chrono-svg {
-  width: min(94cqw, 94cqh, 900px);
-  height: min(94cqw, 94cqh, 900px);
+  width: min(96cqw, 96cqh, 1200px);
+  height: min(96cqw, 96cqh, 1200px);
   filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.45));
 }
 
@@ -676,24 +676,31 @@ body.is-electron .win-controls {
 }
 
 /* --- Face 2: Kinetic Flip Clock --- */
+#face-flip {
+  container-type: size;
+  --flip-u: min(14.6cqw, 56cqh);
+}
+
 .flip-stage {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(8px, 1.8vw, 18px);
+  gap: calc(var(--flip-u) * 0.14);
   position: relative;
+  max-width: 96cqw;
+  max-height: 92cqh;
 }
 
 .flip-group {
   display: flex;
-  gap: clamp(5px, 0.9vw, 10px);
+  gap: calc(var(--flip-u) * 0.08);
 }
 
 .flip-card {
   position: relative;
-  width: clamp(56px, 11vw, 128px);
-  height: clamp(84px, 16vw, 184px);
-  border-radius: 16px;
+  width: calc(var(--flip-u) * 1.02);
+  height: calc(var(--flip-u) * 1.44);
+  border-radius: clamp(10px, calc(var(--flip-u) * 0.13), 28px);
   background: linear-gradient(180deg, var(--flip-bg) 0%, var(--flip-bg) 49.5%, var(--flip-bg-bottom) 50.5%, var(--flip-bg-bottom) 100%);
   border: 1px solid var(--flip-border);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -705,9 +712,9 @@ body.is-electron .win-controls {
 }
 
 .flip-card.small {
-  width: clamp(38px, 6.5vw, 76px);
-  height: clamp(58px, 10vw, 114px);
-  border-radius: 12px;
+  width: calc(var(--flip-u) * 0.64);
+  height: calc(var(--flip-u) * 0.92);
+  border-radius: clamp(8px, calc(var(--flip-u) * 0.1), 22px);
 }
 
 .flip-card::after {
@@ -723,7 +730,7 @@ body.is-electron .win-controls {
 
 .flip-val {
   font-family: var(--font-display);
-  font-size: clamp(46px, 9.5vw, 118px);
+  font-size: calc(var(--flip-u) * 0.92);
   font-weight: 700;
   line-height: 1;
   color: #f8fafc;
@@ -731,7 +738,7 @@ body.is-electron .win-controls {
 }
 
 .flip-card.small .flip-val {
-  font-size: clamp(30px, 5.2vw, 64px);
+  font-size: calc(var(--flip-u) * 0.54);
   color: var(--accent);
 }
 
@@ -748,36 +755,36 @@ body.is-electron .win-controls {
 .flip-colon {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: calc(var(--flip-u) * 0.14);
 }
 
 .flip-colon span {
-  width: 9px;
-  height: 9px;
+  width: clamp(6px, calc(var(--flip-u) * 0.075), 16px);
+  height: clamp(6px, calc(var(--flip-u) * 0.075), 16px);
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 12px var(--accent);
 }
 
 .flip-colon.small {
-  gap: 10px;
+  gap: calc(var(--flip-u) * 0.09);
 }
 
 .flip-colon.small span {
-  width: 6px;
-  height: 6px;
+  width: clamp(4px, calc(var(--flip-u) * 0.05), 11px);
+  height: clamp(4px, calc(var(--flip-u) * 0.05), 11px);
   opacity: 0.7;
 }
 
 .flip-ampm {
   align-self: flex-start;
-  margin-top: 8px;
+  margin-top: calc(var(--flip-u) * 0.06);
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: clamp(11px, calc(var(--flip-u) * 0.11), 24px);
   font-weight: 700;
   letter-spacing: 0.12em;
   color: var(--accent);
-  padding: 4px 8px;
+  padding: clamp(3px, calc(var(--flip-u) * 0.035), 8px) clamp(6px, calc(var(--flip-u) * 0.065), 14px);
   border-radius: 6px;
   background: var(--accent-soft);
 }
@@ -785,12 +792,13 @@ body.is-electron .win-controls {
 /* --- Face 3: Orbital Solar --- */
 #face-orbital {
   container-type: size;
+  --orb-s: min(96cqw, 96cqh, 1200px);
 }
 
 .orbital-wrap {
   position: relative;
-  width: min(94cqw, 94cqh, 880px);
-  height: min(94cqw, 94cqh, 880px);
+  width: var(--orb-s);
+  height: var(--orb-s);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -808,7 +816,7 @@ body.is-electron .win-controls {
 
 .orbital-time {
   font-family: var(--font-display);
-  font-size: clamp(36px, 6.2vw, 62px);
+  font-size: clamp(28px, calc(var(--orb-s) * 0.155), 140px);
   font-weight: 700;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
@@ -817,25 +825,29 @@ body.is-electron .win-controls {
 
 .orbital-sec {
   font-family: var(--font-mono);
-  font-size: clamp(16px, 2.4vw, 24px);
+  font-size: clamp(14px, calc(var(--orb-s) * 0.058), 52px);
   color: var(--accent);
   margin-top: 4px;
 }
 
 .orbital-date {
-  font-size: 11px;
+  font-size: clamp(10px, calc(var(--orb-s) * 0.028), 22px);
   letter-spacing: 0.2em;
   color: var(--text-secondary);
   margin-top: 8px;
 }
 
 /* --- Face 4: Editorial Big --- */
+#face-editorial {
+  container-type: size;
+}
+
 .editorial-wrap {
-  width: min(92%, 780px);
+  width: min(95cqw, 1480px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: clamp(10px, 2.6cqh, 28px);
 }
 
 .editorial-meta {
@@ -843,7 +855,7 @@ body.is-electron .win-controls {
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
-  font-size: 12px;
+  font-size: clamp(11px, min(1.6cqw, 3.2cqh), 20px);
   font-weight: 600;
   letter-spacing: 0.22em;
   color: var(--text-secondary);
@@ -856,9 +868,9 @@ body.is-electron .win-controls {
   align-items: baseline;
   justify-content: center;
   font-family: var(--font-display);
-  font-size: clamp(72px, 16vw, 178px);
+  font-size: min(21cqw, 56cqh);
   font-weight: 700;
-  line-height: 0.92;
+  line-height: 0.9;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
@@ -878,13 +890,13 @@ body.is-electron .win-controls {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  margin-left: 14px;
-  gap: 6px;
+  margin-left: clamp(8px, 1.8cqw, 24px);
+  gap: clamp(4px, 1.2cqh, 12px);
 }
 
 .ed-ampm {
   font-family: var(--font-mono);
-  font-size: clamp(14px, 2vw, 24px);
+  font-size: min(3.2cqw, 8.5cqh);
   font-weight: 700;
   color: var(--text-secondary);
   letter-spacing: 0.1em;
@@ -892,15 +904,15 @@ body.is-electron .win-controls {
 
 .ed-seconds {
   font-family: var(--font-mono);
-  font-size: clamp(22px, 3.6vw, 44px);
+  font-size: min(5.4cqw, 14.5cqh);
   font-weight: 600;
   color: var(--accent);
 }
 
 .editorial-bar-track {
   width: 100%;
-  max-width: 520px;
-  height: 4px;
+  max-width: min(84cqw, 1080px);
+  height: clamp(4px, 0.9cqh, 8px);
   border-radius: var(--radius-pill);
   background: var(--dial-ring);
   overflow: hidden;
@@ -929,8 +941,8 @@ body.is-electron .win-controls {
   align-items: center;
   justify-items: center;
   /* Widen proportionally in landscape stages (e.g. Standard + Info Dock), stay balanced in Compact/Collapsed/Zen */
-  width: min(92cqw, 165cqh, 1120px);
-  height: min(92cqh, 88cqw, 780px);
+  width: min(96cqw, 175cqh, 1500px);
+  height: min(96cqh, 94cqw, 1040px);
   max-width: 100%;
   max-height: 100%;
   box-sizing: border-box;
@@ -946,7 +958,7 @@ body.is-electron .win-controls {
 
 .wm-cell {
   font-family: var(--font-mono);
-  font-size: clamp(10px, min(5.4cqh, 3.6cqw), 38px);
+  font-size: clamp(10px, min(5.8cqh, 4.1cqw), 56px);
   line-height: 1;
   font-weight: 600;
   text-align: center;
@@ -980,8 +992,8 @@ body.is-electron .win-controls {
 }
 
 .grandfather-svg {
-  width: min(92cqw, calc(100cqh - 44px), 940px);
-  height: min(92cqw, calc(100cqh - 44px), 940px);
+  width: min(96cqw, calc(100cqh - 42px), 1200px);
+  height: min(96cqw, calc(100cqh - 42px), 1200px);
   flex-shrink: 0;
   filter: drop-shadow(0 20px 44px rgba(0, 0, 0, 0.55));
   transition: filter var(--transition-med);
@@ -2590,8 +2602,8 @@ html[data-size="zen"] .grandfather-svg {
 
 .sundial-3d-stage {
   position: relative;
-  width: min(94cqw, 920px);
-  height: min(calc(100cqh - 78px), 640px);
+  width: min(96cqw, 1400px);
+  height: min(calc(100cqh - 74px), 960px);
   min-height: 200px;
   border-radius: var(--radius-lg);
   overflow: hidden;
