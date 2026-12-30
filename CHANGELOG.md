@@ -2,6 +2,16 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v1.14.0] — Live Earth Antipode Marker, 1-Click Copy Coords & In-App Help Sync
+
+### Added
+- **Live Diametrically Opposite Earth Antipode Marker (`#mapAntipodeGroup`):** Clicking anywhere on the World Map now plots both the amber solar probe reticle and a cyan dashed Antipode reticle on the exact opposite side of the planet (`Core.computeAntipode()`), showing antipodal coordinates right in the tooltip (`Antipode 21.8°S, 44.7°E`) and clearing cleanly on `Escape`.
+- **1-Click `📋` Copy Coordinates on Earth Solar Probe:** Added a compact copy button (`[data-copy-coords]`) inside the Earth Probe tooltip to copy exact decimal `lat, lon` (`Copied coordinates: 21.82, -135.27`) in one click.
+- **In-App Help Center & `HELP.md` Sync:** Updated the searchable in-app Help Center modal (`#helpModal`) and `HELP.md` to document every World Map capability and shortcut (`⚙ Layers`, `UTC Bands`, `Analemma`, `Golden Hour`, `Play 24h`, `Export SVG`, `Antipode`, `+`/`-`/Arrows/`0`).
+- **Visible `v1.14.0` QC Badge & 48-Test Suite:** Bumped `package.json`, `app/core.js`, and `#appVersionBadge` to `v1.14.0` with **48/48** passing tests.
+
+---
+
 ## [v1.13.0] — Keyboard Map Navigation, Home-to-City Distance & 1-Click Golden Hour Jump
 
 ### Added

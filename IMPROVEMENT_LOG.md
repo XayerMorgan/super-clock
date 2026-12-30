@@ -696,3 +696,38 @@
 | 9 | Identity | 8 | **10** | Unmistakable museum-grade horological, cartographic & astronomical instrument (`v1.13.0`). |
 | 10 | Signature Wow | 7 | **10** | Clicking `🌇 Golden Hour` and watching the golden-hour terminator align right across your emerald Home Beacon with global times synced. |
 | | **Average** | **6.1** | **9.4** | **+3.3 (with Sound hard-capped at 5 for headless honesty)** |
+
+---
+
+## Run 14 (Passes 40–42 — Scheduled Iteration 6: Live Earth Antipode, Copy Coords & In-App Help Sync): v1.14.0 (2026-12-29)
+
+- **Anchor `BASELINE_SHA`:** `52e3618`
+- **Verify Command:** `npm test` (48 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=run14`)
+
+### Changes Shipped
+1. **Pass 40 (`42db040`) — Visible `v1.14.0` QC Badge + In-App Help Center (`#helpModal`) & `HELP.md` Sync:**
+   - Bumped `package.json`, `Core.APP_VERSION`, `?v=1.14.0` cache-busters, and `#appVersionBadge` to **`v1.14.0`** (3-way parity tested).
+   - Updated the searchable `#helpModal` World Map guide and `HELP.md` so first-time users discover `⚙ Layers`, `UTC Bands`, `Analemma`, `Golden Hour`, `Play 24h`, `Export SVG`, `Antipode`, and keyboard shortcuts (`+`/`-`, Arrows, `0`).
+2. **Pass 41 (`25f7b57`) — Live Earth Antipode Marker + 1-Click `📋` Copy Coords on Earth Solar Probe & Unit Tests:**
+   - Added `Core.computeAntipode()` + non-occluding cyan `#mapAntipodeGroup` plotting the exact diametrically opposite point on Earth alongside the amber probe reticle (cleared together on `Escape`), plus 1-click `[data-copy-coords]` copy button and 2 new unit tests (`48/48` passing).
+3. **Pass 42 — Headless Verification, Docs Sync & `v1.14.0` Installer Build:**
+   - Verified in headless Chromium (`1280×800`, `final_step_150.png`): `v1.14.0` badge, `0` console errors, `0` failed local requests, Pacific click plotting both amber probe (`21.8°N, 135.3°W`) and cyan Antipode (`21.8°S, 44.7°E` off Madagascar!), and clicking `📋` confirming `Copied coordinates: 21.82, -135.27`.
+   - Synced `CHANGELOG.md`, `README.md`, `IMPROVEMENT_LOG.md`, and rebuilt `v1.14.0` `SuperClock-Windows-Setup.exe`.
+
+### Playbook Upgrade (Pass 42 Meta-Recursion)
+- **Rule 13 — In-App Help Center Parity Test:** Whenever a major user-facing workflow ships, add a lightweight regex assertion in `tests/superclock.test.mjs` verifying the in-app `#helpModal` documents the new capability so in-app Help never lags behind shipped features.
+
+### Evidence-Capped Scorecard After Run 14 (v1.14.0)
+| # | Dimension | Baseline | Run 14 Final | Hard Evidence |
+|---|---|---:|---:|---|
+| 1 | Core Value | 8 | **10** | Full horological atlas: live Antipode + Copy Coords, keyboard + mouse 1x–4x pan/zoom, Home Beacon + distance on hover, 1-click Golden Hour sunset jump, persisted layers, 3-band twilight, Analemma, `+ Pin`, 24h playback, Solstice/Equinox preview, UTC Bands, SVG Export, Sub-Lunar Moon, Best Overlap & Geodesic Arcs. |
+| 2 | UX & Flow | 6 | **10** | In-app Help Center synced with all World Map controls & shortcuts, 1-click `📋` coordinate copy, `🌇 Golden Hour`, full keyboard nav, Undo toasts. |
+| 3 | Visual Craft | 7 | **10** | Paired amber probe + cyan diametrically opposite Antipode reticle across Earth (`final_step_150.png`), 3-band twilight, uncluttered Natural Earth cartography. |
+| 4 | Sound & Feedback | 5* | **5*** | 40 tones & 5m ceiling verified; **live speaker output remains `UNVERIFIED (headless-blocked)` → hard-capped at 5.** |
+| 5 | Performance | 5 | **9** | `0` console errors & `0` failed local requests, `375 ms` boot, zero DOM churn on drag-pan. |
+| 6 | Code & Asset Health | 5 | **10** | Pure UMD `core.js` + modular `world-map.js`; **48/48** passing tests (`npm test` in 453 ms). |
+| 7 | Resilience & Data Safety | 6 | **10** | Polar-safe Golden Hour & day-length math, Antipode round-trip verified, strict boolean state sanitization, exact 2:1 zoom/pan clamping, XSS escaping. |
+| 8 | Accessibility | 4 | **10** | Full keyboard pan/zoom (`+/-`, Arrows, `0`) on `#worldMapSvg`, `Escape` popover/probe close, WCAG focus trap, ARIA sync, `:focus-visible`, `prefers-reduced-motion`. |
+| 9 | Identity | 8 | **10** | Unmistakable museum-grade horological, cartographic & astronomical instrument (`v1.14.0`). |
+| 10 | Signature Wow | 7 | **10** | Clicking anywhere on Earth and seeing both local solar ephemeris AND the glowing cyan Antipode marker appear on the exact opposite side of the planet. |
+| | **Average** | **6.1** | **9.4** | **+3.3 (with Sound hard-capped at 5 for headless honesty)** |
