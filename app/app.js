@@ -3514,13 +3514,7 @@
         highlightedMapCity = city.name;
         if (Core.focusCityViewBox) {
           const vb = Core.focusCityViewBox(cat.lat, cat.lon, 2.4);
-          currentMapViewBox = vb;
-          els.worldMapSvg?.setAttribute('viewBox', vb.join(' '));
-          els.worldMapSvg?.classList.add('zoomed');
-          if (els.btnMapZoomReset) {
-            els.btnMapZoomReset.classList.remove('hidden');
-            els.btnMapZoomReset.textContent = `${(720 / vb[2]).toFixed(1)}× ↺`;
-          }
+          glideToViewBox(vb);
         }
         renderWorldMap(getWorldMapDate());
         const hl = state.weatherLocation;
@@ -3684,6 +3678,7 @@
     };
 
     const setCustomViewBox = (vb) => {
+      WorldMap?.cancelViewBoxAnim?.();
       const prevW = currentMapViewBox[2];
       currentMapViewBox = vb;
       els.worldMapSvg?.setAttribute('viewBox', vb.join(' '));
@@ -3703,17 +3698,35 @@
       }
     };
 
+    const glideToViewBox = (targetVb) => {
+      const startVb = [...currentMapViewBox];
+      if (!WorldMap?.animateViewBox) {
+        setCustomViewBox(targetVb);
+        return;
+      }
+      WorldMap.animateViewBox(els.worldMapSvg, startVb, targetVb, Core, {
+        durationMs: 220,
+        onFrame: (vb) => {
+          currentMapViewBox = vb;
+        },
+        onDone: (vb) => {
+          currentMapViewBox = vb;
+          els.worldMapSvg?.classList.toggle('zoomed', vb[2] < 719);
+          syncMapZoomPill(vb);
+          renderWorldMap(getWorldMapDate());
+        }
+      });
+    };
+
     const applyMapRegion = (regionKey) => {
       currentMapRegion = (Core.MAP_REGIONS && Core.MAP_REGIONS[regionKey]) ? regionKey : 'global';
-      currentMapViewBox = WorldMap?.setRegion(els.worldMapSvg, currentMapRegion, Core) || [0, 0, 720, 360];
-      els.worldMapSvg?.classList.toggle('zoomed', currentMapViewBox[2] < 719);
-      syncMapZoomPill(currentMapViewBox);
+      const targetVb = (Core.MAP_REGIONS?.[currentMapRegion]?.vb) || [0, 0, 720, 360];
       els.mapRegionBtns?.forEach((b) => {
         const isAct = b.dataset.mapRegion === currentMapRegion;
         b.classList.toggle('active', isAct);
         b.setAttribute('aria-pressed', String(isAct));
       });
-      renderWorldMap(getWorldMapDate());
+      glideToViewBox(targetVb);
     };
 
     els.btnMapZoomReset?.addEventListener('click', () => {

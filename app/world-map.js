@@ -332,7 +332,9 @@
       }
     }
 
-    // Zoom-adaptive vector stroke weights for terminator, ecliptic arc, flight arcs & analemma
+    // Zoom-adaptive vector stroke weights for coastlines, terminator, ecliptic arc & flight arcs
+    if (els.mapContinents) els.mapContinents.setAttribute('stroke-width', (0.55 * zs).toFixed(2));
+    if (els.mapLakes) els.mapLakes.setAttribute('stroke-width', (0.4 * zs).toFixed(2));
     els.terminatorLine.setAttribute('stroke-width', (1.25 * zs).toFixed(2));
     if (els.terminatorGlow) els.terminatorGlow.setAttribute('stroke-width', (7 * zs).toFixed(2));
     if (els.sunArcPath) {
@@ -436,6 +438,41 @@
     return res;
   }
 
+  let vbAnimRaf = null;
+
+  function cancelViewBoxAnim() {
+    if (vbAnimRaf && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(vbAnimRaf);
+      vbAnimRaf = null;
+    }
+  }
+
+  function animateViewBox(svgEl, fromVb, toVb, core, { durationMs = 220, onFrame, onDone } = {}) {
+    cancelViewBoxAnim();
+    const reduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!svgEl || !core?.lerpViewBox || reduced || durationMs <= 0 || typeof requestAnimationFrame !== 'function') {
+      if (svgEl && toVb) svgEl.setAttribute('viewBox', toVb.join(' '));
+      onFrame?.(toVb);
+      onDone?.(toVb);
+      return;
+    }
+    const start = performance.now();
+    const tick = (now) => {
+      const raw = Math.min(1, (now - start) / durationMs);
+      const ease = 1 - Math.pow(1 - raw, 3);
+      const vb = core.lerpViewBox(fromVb, toVb, ease);
+      svgEl.setAttribute('viewBox', vb.join(' '));
+      onFrame?.(vb);
+      if (raw < 1) {
+        vbAnimRaf = requestAnimationFrame(tick);
+      } else {
+        vbAnimRaf = null;
+        onDone?.(toVb);
+      }
+    };
+    vbAnimRaf = requestAnimationFrame(tick);
+  }
+
   function setRegion(svgEl, regionKey, core) {
     const regions = core?.MAP_REGIONS || { global: { vb: [0, 0, 720, 360] } };
     const reg = regions[regionKey] || regions.global;
@@ -443,7 +480,7 @@
     return reg.vb;
   }
 
-  const api = { W, H, ensureGeometry, buildGrid, buildTzBands, render, renderFlightArc, renderAnalemma, syncReticleScale, exportSvg, setRegion };
+  const api = { W, H, ensureGeometry, buildGrid, buildTzBands, render, renderFlightArc, renderAnalemma, syncReticleScale, exportSvg, animateViewBox, cancelViewBoxAnim, setRegion };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {

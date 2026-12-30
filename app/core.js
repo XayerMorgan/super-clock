@@ -4,7 +4,7 @@
 ((root) => {
   'use strict';
 
-  const APP_VERSION = '1.16.0';
+  const APP_VERSION = '1.17.0';
   const VALID_THEMES = new Set(['obsidian', 'braun', 'cyber', 'solaris', 'arctic']);
   const VALID_FACES = new Set(['chrono', 'flip', 'orbital', 'editorial', 'word', 'grandfather', 'sundial']);
   const VALID_MODES = new Set(['clock', 'alarms', 'timers', 'stopwatch', 'world', 'sky']);
@@ -609,6 +609,21 @@
     return [vx, vy, vw, vh];
   }
 
+  /**
+   * Linearly interpolates between two SVG viewBox arrays [vx, vy, vw, vh] for t in [0..1].
+   */
+  function lerpViewBox(fromVb, toVb, t) {
+    const a = fromVb || [0, 0, 720, 360];
+    const b = toVb || [0, 0, 720, 360];
+    const k = Math.max(0, Math.min(1, Number(t) || 0));
+    return [
+      Number((a[0] + (b[0] - a[0]) * k).toFixed(2)),
+      Number((a[1] + (b[1] - a[1]) * k).toFixed(2)),
+      Number((a[2] + (b[2] - a[2]) * k).toFixed(2)),
+      Number((a[3] + (b[3] - a[3]) * k).toFixed(2))
+    ];
+  }
+
   function computeEquationOfTimeMin(doy) {
     const B = (2 * Math.PI / 365) * (doy - 81);
     return 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
@@ -774,6 +789,7 @@
     zoomViewBox,
     panViewBox,
     focusCityViewBox,
+    lerpViewBox,
     boxesOverlap,
     nudgeLabelPosition
   };
