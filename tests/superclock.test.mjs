@@ -818,3 +818,12 @@ test('WorldMap.formatProbeTooltip and formatRouteTooltip escape HTML and include
   assert.ok(!routeHtml.includes('<Tokyo>'));
   assert.match(routeHtml, /6,500 mi/);
 });
+
+test('World Map Sun/Moon zenith focus commands and Help Center v2.6 guide are wired', () => {
+  assert.match(appJs, /Focus Subsolar Sun Zenith/);
+  assert.match(appJs, /Focus Sub-Lunar Moon Zenith/);
+  assert.match(appJs, /els\.mapSunCore\?\.addEventListener\('click'/);
+  assert.match(appJs, /els\.mapMoonCore\?\.addEventListener\('click'/);
+  assert.match(html, /Searchable City Quick-Add/);
+  assert.match(html, /PNG \(2160×1080\)/);
+});

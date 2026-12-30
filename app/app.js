@@ -3570,6 +3570,31 @@
     });
 
     // Interactive Subsolar Sun & Sub-Lunar Moon hover tooltips
+    const focusSubsolarOnMap = () => {
+      if (!Core.computeSubsolar || !Core.focusCityViewBox) return;
+      const { declDeg, subLon } = Core.computeSubsolar(getWorldMapDate());
+      els.mapRegionBtns?.forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
+      glideToViewBox(Core.focusCityViewBox(declDeg, subLon, 260));
+      showToast(`Centered on Subsolar Sun (${Math.abs(declDeg).toFixed(1)}°${declDeg >= 0 ? 'N' : 'S'}, ${Math.abs(subLon).toFixed(1)}°${subLon >= 0 ? 'E' : 'W'})`);
+    };
+
+    const focusSublunarOnMap = () => {
+      if (!Core.computeSublunar || !Core.focusCityViewBox) return;
+      const moon = Core.computeSublunar(getWorldMapDate());
+      els.mapRegionBtns?.forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
+      glideToViewBox(Core.focusCityViewBox(moon.lat, moon.lon, 260));
+      showToast(`Centered on Sub-Lunar Moon (${Math.abs(moon.lat).toFixed(1)}°${moon.lat >= 0 ? 'N' : 'S'}, ${Math.abs(moon.lon).toFixed(1)}°${moon.lon >= 0 ? 'E' : 'W'})`);
+    };
+
+    els.mapSunCore?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      focusSubsolarOnMap();
+    });
+    els.mapMoonCore?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      focusSublunarOnMap();
+    });
+
     els.mapSunCore?.addEventListener('pointermove', (e) => {
       const tip = WorldMap?.formatSunTooltip?.(getWorldMapDate(), Core);
       if (tip) positionMapTooltip(e.clientX, e.clientY, tip);
@@ -4074,6 +4099,8 @@
         { title: 'Toggle UTC Timezone Bands', sub: 'Show or hide 24-hour 15° meridian strips on World Map', cat: 'World', run: () => { applyMode('world'); const shown = toggleMapTzBands(); showToast(shown ? 'UTC timezone bands shown' : 'UTC timezone bands hidden'); } },
         { title: 'Toggle Annual Solar Analemma', sub: 'Show or hide figure-8 annual Sun path on World Map', cat: 'World', run: () => { applyMode('world'); const shown = toggleMapAnalemma(); showToast(shown ? 'Solar Analemma shown' : 'Solar Analemma hidden'); } },
         { title: 'Fit Active Cities on World Map', sub: 'Glide camera to frame all currently filtered/pinned cities', cat: 'World', kbd: 'F', run: () => { applyMode('world'); fitActiveCitiesOnMap(); } },
+        { title: 'Focus Subsolar Sun Zenith', sub: 'Glide World Map camera directly to True Solar Noon overhead', cat: 'World', run: () => { applyMode('world'); focusSubsolarOnMap(); } },
+        { title: 'Focus Sub-Lunar Moon Zenith', sub: 'Glide World Map camera directly to the Moon overhead point', cat: 'World', run: () => { applyMode('world'); focusSublunarOnMap(); } },
         { title: 'Jump World Map to Home Golden Hour', sub: 'Glide Time Scrubber to your local sunset Golden Hour', cat: 'World', run: () => { applyMode('world'); jumpToHomeGoldenHour(); } },
         { title: 'Reset World Map View & Overlays', sub: 'Return zoom, season, scrubber, route & probe to live Global defaults', cat: 'World', run: () => { applyMode('world'); resetWorldMapAll(); } },
         { title: 'Sort World Cities West → East', sub: 'Order pinned city cards geographically matching the World Map', cat: 'World', run: () => { applyMode('world'); sortWorldCitiesGeo(); } },
