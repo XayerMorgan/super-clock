@@ -123,9 +123,10 @@
     return count;
   }
 
-  function render({ els, now, cities, catalog, core, loadScriptOnce, highlightCity = '' }) {
+  function render({ els, now, cities, catalog, core, loadScriptOnce, highlightCity = '', zoomScale = 1 }) {
     if (!els.nightTerminator || !core) return;
     ensureGeometry(els.mapContinents, els.mapLakes, loadScriptOnce);
+    const zs = Math.max(0.32, Math.min(1, Number(zoomScale) || 1));
 
     const { declDeg, subLon } = core.computeSubsolar(now);
     const declRad = declDeg * RAD;
@@ -197,7 +198,7 @@
     });
 
     const occupied = pinItems.map((p) => ({
-      x1: p.cx - 8, y1: p.cy - 8, x2: p.cx + 8, y2: p.cy + 8
+      x1: p.cx - 8 * zs, y1: p.cy - 8 * zs, x2: p.cx + 8 * zs, y2: p.cy + 8 * zs
     }));
     const boxesOverlap = (a, b) => !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
 
@@ -236,30 +237,30 @@
       const halo = document.createElementNS(NS, 'circle');
       halo.setAttribute('cx', p.cx.toFixed(1));
       halo.setAttribute('cy', p.cy.toFixed(1));
-      halo.setAttribute('r', isHighlighted ? '12' : '7');
+      halo.setAttribute('r', ((isHighlighted ? 12 : 7) * zs).toFixed(2));
       halo.setAttribute('fill', p.isDay ? 'var(--accent)' : 'var(--accent-2)');
       halo.setAttribute('opacity', isHighlighted ? '0.52' : '0.28');
 
       const dot = document.createElementNS(NS, 'circle');
       dot.setAttribute('cx', p.cx.toFixed(1));
       dot.setAttribute('cy', p.cy.toFixed(1));
-      dot.setAttribute('r', isHighlighted ? '4.8' : '3.5');
+      dot.setAttribute('r', ((isHighlighted ? 4.8 : 3.5) * zs).toFixed(2));
       dot.setAttribute('fill', p.isDay ? '#fde047' : '#38bdf8');
       dot.setAttribute('stroke', '#090b10');
-      dot.setAttribute('stroke-width', '1');
+      dot.setAttribute('stroke-width', (1 * zs).toFixed(2));
 
       pinG.appendChild(halo);
       pinG.appendChild(dot);
       els.mapCityPins.appendChild(pinG);
 
-      const estW = p.name.length * 5.8 + 8;
-      const estH = 13;
+      const estW = (p.name.length * 5.8 + 8) * zs;
+      const estH = 13 * zs;
       let chosen = null;
       for (const c of candidates) {
-        const lx = p.cx + c.dx;
-        const ly = p.cy + c.dy;
+        const lx = p.cx + c.dx * zs;
+        const ly = p.cy + c.dy * zs;
         const x1 = c.anchor === 'start' ? lx : c.anchor === 'end' ? lx - estW : lx - estW / 2;
-        const box = { x1: x1 - 2, y1: ly - estH + 2, x2: x1 + estW + 2, y2: ly + 3 };
+        const box = { x1: x1 - 2 * zs, y1: ly - estH + 2 * zs, x2: x1 + estW + 2 * zs, y2: ly + 3 * zs };
         if (box.x1 < 4 || box.x2 > W - 4 || box.y1 < 4 || box.y2 > H - 4) continue;
         if (!occupied.some((o) => boxesOverlap(box, o))) {
           chosen = { lx, ly, anchor: c.anchor, leader: c.leader, box };
@@ -268,7 +269,7 @@
       }
       if (!chosen) {
         const lx = Math.max(estW / 2 + 4, Math.min(W - estW / 2 - 4, p.cx));
-        const ly = Math.min(H - 6, p.cy + 18);
+        const ly = Math.min(H - 6, p.cy + 18 * zs);
         chosen = { lx, ly, anchor: 'middle', leader: true, box: { x1: lx - estW / 2, y1: ly - estH, x2: lx + estW / 2, y2: ly } };
       }
 
@@ -278,8 +279,9 @@
         line.setAttribute('x1', p.cx.toFixed(1));
         line.setAttribute('y1', p.cy.toFixed(1));
         line.setAttribute('x2', chosen.lx.toFixed(1));
-        line.setAttribute('y2', (chosen.ly - 3).toFixed(1));
+        line.setAttribute('y2', (chosen.ly - 3 * zs).toFixed(1));
         line.setAttribute('class', 'map-leader-line');
+        line.setAttribute('stroke-width', (0.85 * zs).toFixed(2));
         labelGroup.appendChild(line);
       }
 
@@ -288,6 +290,8 @@
       lbl.setAttribute('y', chosen.ly.toFixed(1));
       lbl.setAttribute('text-anchor', chosen.anchor);
       lbl.setAttribute('class', `map-pin-label${isHighlighted ? ' highlighted' : ''}`);
+      lbl.style.fontSize = `${(9.5 * zs).toFixed(2)}px`;
+      lbl.style.strokeWidth = `${(2.5 * zs).toFixed(2)}px`;
       lbl.textContent = p.name;
       labelGroup.appendChild(lbl);
     });

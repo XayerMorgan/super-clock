@@ -1547,7 +1547,8 @@
       catalog: CITY_CATALOG,
       core: Core,
       loadScriptOnce,
-      highlightCity: highlightedMapCity
+      highlightCity: highlightedMapCity,
+      zoomScale: currentMapViewBox[2] / 720
     });
   }
 
@@ -3539,6 +3540,7 @@
     });
 
     const setCustomViewBox = (vb) => {
+      const prevW = currentMapViewBox[2];
       currentMapViewBox = vb;
       els.worldMapSvg?.setAttribute('viewBox', vb.join(' '));
       const isZoomed = vb[2] < 719;
@@ -3551,6 +3553,9 @@
           b.setAttribute('aria-pressed', String(isAct));
         });
       }
+      if (Math.abs(vb[2] - prevW) > 0.5) {
+        renderWorldMap(getWorldMapDate());
+      }
     };
 
     const applyMapRegion = (regionKey) => {
@@ -3562,6 +3567,7 @@
         b.classList.toggle('active', isAct);
         b.setAttribute('aria-pressed', String(isAct));
       });
+      renderWorldMap(getWorldMapDate());
     };
 
     // Smooth wheel zoom (centered on pointer) + drag-to-pan + double-click reset
