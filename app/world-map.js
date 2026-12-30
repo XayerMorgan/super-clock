@@ -92,6 +92,37 @@
     }
   }
 
+  function buildTzBands(container) {
+    if (!container) return 0;
+    container.innerHTML = '';
+    const bandW = W / 24; // 30px per 15-degree UTC meridian strip
+    let count = 0;
+    for (let i = 0; i < 24; i++) {
+      const utcOffset = i - 12; // -12 .. +11
+      const x = i * bandW;
+      const rect = document.createElementNS(NS, 'rect');
+      rect.setAttribute('x', x.toFixed(1));
+      rect.setAttribute('y', '0');
+      rect.setAttribute('width', bandW.toFixed(1));
+      rect.setAttribute('height', String(H));
+      rect.setAttribute('class', utcOffset === 0 ? 'map-tz-band prime' : (i % 2 === 0 ? 'map-tz-band even' : 'map-tz-band odd'));
+      container.appendChild(rect);
+      count++;
+
+      // Label every 3 hours plus UTC 0 cleanly along top edge
+      if (utcOffset % 3 === 0) {
+        const lbl = document.createElementNS(NS, 'text');
+        lbl.setAttribute('x', (x + bandW / 2).toFixed(1));
+        lbl.setAttribute('y', '11');
+        lbl.setAttribute('text-anchor', 'middle');
+        lbl.setAttribute('class', utcOffset === 0 ? 'map-tz-lbl prime' : 'map-tz-lbl');
+        lbl.textContent = utcOffset === 0 ? 'UTC' : (utcOffset > 0 ? `+${utcOffset}` : `${utcOffset}`);
+        container.appendChild(lbl);
+      }
+    }
+    return count;
+  }
+
   function render({ els, now, cities, catalog, core, loadScriptOnce, highlightCity = '' }) {
     if (!els.nightTerminator || !core) return;
     ensureGeometry(els.mapContinents, els.mapLakes, loadScriptOnce);
@@ -293,7 +324,7 @@
     return reg.vb;
   }
 
-  const api = { W, H, ensureGeometry, buildGrid, render, renderFlightArc, setRegion };
+  const api = { W, H, ensureGeometry, buildGrid, buildTzBands, render, renderFlightArc, setRegion };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {

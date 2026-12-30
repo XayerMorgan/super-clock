@@ -1779,6 +1779,43 @@ input:focus, select:focus {
   color: #090b10;
 }
 
+.map-region-sep {
+  width: 1px;
+  height: 14px;
+  align-self: center;
+  background: var(--border-subtle);
+  margin: 0 2px;
+}
+
+.map-tz-band.even {
+  fill: rgba(255, 255, 255, 0.032);
+}
+
+.map-tz-band.odd {
+  fill: rgba(0, 0, 0, 0.08);
+}
+
+.map-tz-band.prime {
+  fill: rgba(245, 158, 11, 0.09);
+  stroke: var(--accent);
+  stroke-width: 0.45;
+  stroke-opacity: 0.35;
+}
+
+.map-tz-lbl {
+  font-family: var(--font-mono);
+  font-size: 7px;
+  font-weight: 600;
+  fill: var(--text-secondary);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.map-tz-lbl.prime {
+  fill: var(--accent);
+  font-weight: 700;
+}
+
 .world-map-tooltip {
   position: absolute;
   z-index: 12;

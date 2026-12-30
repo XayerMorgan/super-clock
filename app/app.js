@@ -242,7 +242,9 @@
     worldMapCard: $('worldMapCard'),
     worldMapSvg: $('worldMapSvg'),
     worldMapTooltip: $('worldMapTooltip'),
-    mapRegionBtns: document.querySelectorAll('#mapRegionBar .map-region-btn'),
+    mapRegionBtns: document.querySelectorAll('#mapRegionBar .map-region-btn[data-map-region]'),
+    btnMapZones: $('btnMapZones'),
+    mapTzBands: $('mapTzBands'),
     mapProbeGroup: $('mapProbeGroup'),
     mapProbeRing: $('mapProbeRing'),
     mapProbeDot: $('mapProbeDot'),
@@ -1454,6 +1456,16 @@
 
   function buildWorldMapGrid() {
     WorldMap?.buildGrid(els.mapGrid);
+    WorldMap?.buildTzBands?.(els.mapTzBands);
+  }
+
+  function toggleMapTzBands(forceState) {
+    if (!els.mapTzBands) return false;
+    const show = typeof forceState === 'boolean' ? forceState : els.mapTzBands.classList.contains('hidden');
+    els.mapTzBands.classList.toggle('hidden', !show);
+    els.btnMapZones?.classList.toggle('active', show);
+    els.btnMapZones?.setAttribute('aria-pressed', String(show));
+    return show;
   }
 
   function renderWorldMap(now) {
@@ -3465,6 +3477,11 @@
       });
     });
 
+    els.btnMapZones?.addEventListener('click', () => {
+      const shown = toggleMapTzBands();
+      showToast(shown ? 'UTC timezone bands shown (15° meridian strips)' : 'UTC timezone bands hidden');
+    });
+
     els.worldMapSvg?.addEventListener('click', (e) => {
       if (e.target.closest('.map-pin-hit')) return;
       if (!els.worldMapSvg || !Core.xyToLonLat) return;
@@ -3631,6 +3648,7 @@
         { title: 'Start Pomodoro (25m)', sub: 'Jump to Timers & start 25-minute focus', cat: 'Timer', run: () => { ensureAudio(); applyMode('timers'); addTimer('Pomodoro Focus', 1500, true); showToast('Started 25m Pomodoro Focus'); } },
         { title: 'Start Short Break (5m)', sub: 'Jump to Timers & start 5-minute break', cat: 'Timer', run: () => { ensureAudio(); applyMode('timers'); addTimer('Short Break', 300, true); showToast('Started 5m Short Break'); } },
         { title: 'Find Best Meeting Window', sub: 'Glide World Map scrubber to peak Business Hours overlap', cat: 'World', run: () => { applyMode('world'); jumpToBestMeetingOverlap(); } },
+        { title: 'Toggle UTC Timezone Bands', sub: 'Show or hide 24-hour 15° meridian strips on World Map', cat: 'World', run: () => { applyMode('world'); const shown = toggleMapTzBands(); showToast(shown ? 'UTC timezone bands shown' : 'UTC timezone bands hidden'); } },
         { title: 'Copy All World / Meeting Times', sub: 'Copy all pinned cities at current scrubber offset', cat: 'World', run: () => copyAllWorldTimes() }
       ];
       return cmds;
