@@ -341,6 +341,7 @@
     // World Clock
     worldScrubber: $('worldScrubber'),
     scrubberLabel: $('scrubberLabel'),
+    btnScrubberPlay: $('btnScrubberPlay'),
     btnScrubberReset: $('btnScrubberReset'),
     worldCitySelect: $('worldCitySelect'),
     btnAddCity: $('btnAddCity'),
@@ -1444,6 +1445,64 @@
   let routeMeasureActive = false;
   let routeOriginCity = null;
   let routeDestCity = null;
+
+  let worldPlayRaf = null;
+  let worldPlayLastTs = 0;
+
+  function syncScrubberUi() {
+    if (els.worldScrubber) els.worldScrubber.value = Math.round(worldOffsetMin);
+    const rounded = Math.round(worldOffsetMin);
+    if (rounded === 0) {
+      if (els.scrubberLabel) els.scrubberLabel.textContent = 'Live Now';
+      els.btnScrubberReset?.classList.add('hidden');
+    } else {
+      const sign = rounded > 0 ? '+' : '-';
+      const abs = Math.abs(rounded);
+      const h = Math.floor(abs / 60);
+      const m = abs % 60;
+      if (els.scrubberLabel) els.scrubberLabel.textContent = `${sign}${h}h ${m ? `${m}m` : ''}`;
+      els.btnScrubberReset?.classList.remove('hidden');
+    }
+  }
+
+  function stopWorldScrubberPlay() {
+    if (worldPlayRaf) {
+      cancelAnimationFrame(worldPlayRaf);
+      worldPlayRaf = null;
+    }
+    worldPlayLastTs = 0;
+    els.btnScrubberPlay?.classList.remove('active');
+    els.btnScrubberPlay?.setAttribute('aria-pressed', 'false');
+    if (els.btnScrubberPlay) els.btnScrubberPlay.textContent = '▶ Play 24h';
+  }
+
+  function toggleWorldScrubberPlay(forcePlay) {
+    const shouldPlay = typeof forcePlay === 'boolean' ? forcePlay : !worldPlayRaf;
+    if (!shouldPlay) {
+      stopWorldScrubberPlay();
+      return false;
+    }
+    els.btnScrubberPlay?.classList.add('active');
+    els.btnScrubberPlay?.setAttribute('aria-pressed', 'true');
+    if (els.btnScrubberPlay) els.btnScrubberPlay.textContent = '⏸ Pause';
+    worldPlayLastTs = performance.now();
+    const step = (ts) => {
+      if (state.mode !== 'world') {
+        stopWorldScrubberPlay();
+        return;
+      }
+      const dtSec = Math.min(0.1, (ts - worldPlayLastTs) / 1000);
+      worldPlayLastTs = ts;
+      // 24 hours (1440 min) in 12 seconds = 120 min/sec
+      worldOffsetMin += dtSec * 120;
+      if (worldOffsetMin > 720) worldOffsetMin -= 1440;
+      syncScrubberUi();
+      renderWorldClock();
+      worldPlayRaf = requestAnimationFrame(step);
+    };
+    worldPlayRaf = requestAnimationFrame(step);
+    return true;
+  }
 
   function clearMapRoute() {
     routeMeasureActive = false;
@@ -3304,25 +3363,19 @@
 
     // World Clock
     els.worldScrubber.addEventListener('input', (e) => {
+      stopWorldScrubberPlay();
       worldOffsetMin = Number(e.target.value);
-      if (worldOffsetMin === 0) {
-        els.scrubberLabel.textContent = 'Live Now';
-        els.btnScrubberReset.classList.add('hidden');
-      } else {
-        const sign = worldOffsetMin > 0 ? '+' : '-';
-        const abs = Math.abs(worldOffsetMin);
-        const h = Math.floor(abs / 60);
-        const m = abs % 60;
-        els.scrubberLabel.textContent = `${sign}${h}h ${m ? `${m}m` : ''}`;
-        els.btnScrubberReset.classList.remove('hidden');
-      }
+      syncScrubberUi();
       renderWorldClock();
     });
+    els.btnScrubberPlay?.addEventListener('click', () => {
+      const playing = toggleWorldScrubberPlay();
+      showToast(playing ? 'Animating 24h solar rotation' : 'Paused solar animation');
+    });
     els.btnScrubberReset.addEventListener('click', () => {
+      stopWorldScrubberPlay();
       worldOffsetMin = 0;
-      els.worldScrubber.value = 0;
-      els.scrubberLabel.textContent = 'Live Now';
-      els.btnScrubberReset.classList.add('hidden');
+      syncScrubberUi();
       renderWorldClock();
     });
     els.btnAddCity.addEventListener('click', () => {
@@ -3649,6 +3702,7 @@
         { title: 'Start Pomodoro (25m)', sub: 'Jump to Timers & start 25-minute focus', cat: 'Timer', run: () => { ensureAudio(); applyMode('timers'); addTimer('Pomodoro Focus', 1500, true); showToast('Started 25m Pomodoro Focus'); } },
         { title: 'Start Short Break (5m)', sub: 'Jump to Timers & start 5-minute break', cat: 'Timer', run: () => { ensureAudio(); applyMode('timers'); addTimer('Short Break', 300, true); showToast('Started 5m Short Break'); } },
         { title: 'Find Best Meeting Window', sub: 'Glide World Map scrubber to peak Business Hours overlap', cat: 'World', run: () => { applyMode('world'); jumpToBestMeetingOverlap(); } },
+        { title: 'Play / Pause 24h Solar Animation', sub: 'Animate solar terminator & Moon sweep across 24 hours', cat: 'World', run: () => { applyMode('world'); const p = toggleWorldScrubberPlay(); showToast(p ? 'Animating 24h solar rotation' : 'Paused solar animation'); } },
         { title: 'Toggle UTC Timezone Bands', sub: 'Show or hide 24-hour 15° meridian strips on World Map', cat: 'World', run: () => { applyMode('world'); const shown = toggleMapTzBands(); showToast(shown ? 'UTC timezone bands shown' : 'UTC timezone bands hidden'); } },
         { title: 'Copy All World / Meeting Times', sub: 'Copy all pinned cities at current scrubber offset', cat: 'World', run: () => copyAllWorldTimes() }
       ];
