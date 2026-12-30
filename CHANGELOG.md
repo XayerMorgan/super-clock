@@ -2,6 +2,15 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v1.18.0] — Interactive Sun & Moon Zenith Tooltips & 100% Zoom-Adaptive World Map Capstone
+
+### Added
+- **Interactive Subsolar Sun & Sub-Lunar Moon Hover Tooltips:** Hovering `#mapSunCore` now displays live `☀️ Subsolar Zenith` coordinates and True Solar Noon status, while hovering `#mapMoonCore` displays live `🌙 Sub-Lunar Zenith` coordinates, lunar phase name, and illumination percentage (`Waning Gibbous · 64% lit`), with `pointer-events: none` on wide glow halos so city pins are never occluded.
+- **100% Zoom-Adaptive Vector Scale Invariance:** Extended inverse-zoom scaling to `#mapGrid` graticule lines & labels and `#mapSunCore`/`#mapSunGlow`/`#mapMoonCore`/`#mapMoonGlow` orbs, completing uniform cartographic precision across every single SVG layer from `1×` to `4×`.
+- **Visible `v1.18.0` QC Badge & 56-Test Suite:** Bumped `package.json`, `app/core.js`, and `#appVersionBadge` to `v1.18.0` with **56/56** passing tests.
+
+---
+
 ## [v1.17.0] — Smooth 220ms Camera Glide, Fine Engraved Zoomed Coastlines & Live Solar Noon Meridian
 
 ### Added
