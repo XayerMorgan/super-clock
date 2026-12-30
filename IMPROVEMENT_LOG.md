@@ -446,3 +446,40 @@
 | 9 | Identity | 8 | **10** | Unmistakable flagship horological, celestial & global aviation instrument (`v1.6.0`). |
 | 10 | Signature Wow | 7 | **10** | Live Sun + Moon zeniths sweeping across zoomed Natural Earth regions + great-circle flight arcs + Best Overlap + `/` natural-language timers & alarms. |
 | | **Average** | **6.1** | **9.2** | **+3.1 (with Sound hard-capped at 5 for headless honesty)** |
+
+---
+
+## Run 7 (Passes 19–21 — MASTER Directive: World Map Simplification & Cartographic Enhancement): v1.7.0 (2026-12-29)
+
+- **Anchor `BASELINE_SHA`:** `c6739da`
+- **Verify Command:** `npm test` (34 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=run7`)
+
+### Changes Shipped
+1. **Pass 19 (`fe496c2`) — Visible `v1.7.0` QC Badge + Interactive 24-Hour UTC Meridian Timezone Bands:**
+   - Bumped `package.json`, `Core.APP_VERSION`, `?v=1.7.0` asset cache-busters, and visible `#appVersionBadge` to **`v1.7.0`** (enforced by 3-way parity test).
+   - Added `WorldMap.buildTzBands()` rendering 24 alternating 15° UTC meridian strips with an amber-tinted Prime Meridian (`UTC`) and top-edge offset labels (`-12`, `-9`, `-6`, `-3`, `UTC`, `+3`, `+6`, `+9`), toggled via `#btnMapZones` (`UTC Bands`) in `#mapRegionBar` and Command Palette (`Toggle UTC Timezone Bands`), with `pointer-events: none` so pin/probe hit-testing stays 100% unobstructed.
+2. **Pass 20 (`ff0f50c`) — Astronomical Day-Length & Mean Local Sunrise/Sunset on Click-Anywhere Earth Probe:**
+   - Upgraded `Core.inspectEarthPoint(lat, lon, date)` with polar-safe sunrise hour-angle math (`cosH0 = -tan(lat) * tan(decl)`, clamped at `±89.9°` so poles never emit `NaN`), returning `dayHours`, `dayLengthStr` (`11h 47m`, `24h (Polar Day)`, `0h (Polar Night)`), `sunrise24`, and `sunset24`.
+   - Surfaced day length and `🌅 sunrise–sunset` directly in the click-anywhere Earth solar probe tooltip (`#worldMapTooltip`), verified in headless Chromium (`🌙 3.8°N, 41.5°W · 00:38 · Night · Solar -68.5° · Day 11h 47m · 🌅 06:07–17:53`) and 2 new unit tests (`34/34` passing).
+3. **Pass 21 — Responsive Map Legend Polish, Headless Verification, Docs Sync & `v1.7.0` Installer:**
+   - Added `flex-wrap: wrap; gap: 6px 12px;` to `.world-map-legend` and `max-width: calc(100% - 24px)` to `.world-map-tooltip` for clean wrapping at all widths.
+   - Verified `http://localhost:8765/?v=run7` in headless Chromium (`1280×800`): `0` console errors, `0` failed local requests, `v1.7.0` badge, `24` UTC band rects, `8` offset labels, and live Earth solar probe tooltip (`final_step_81.png`).
+   - Synced `CHANGELOG.md`, `README.md`, `IMPROVEMENT_LOG.md`, and rebuilt `v1.7.0` `SuperClock-Windows-Setup.exe`.
+
+### Playbook Upgrade (Pass 21 Meta-Recursion)
+- **Rule 6 — Polar/Singularity Clamping in Astronomical Math:** Any trigonometric latitude formula using `tan(lat)` MUST clamp `lat` to `[-89.9, 89.9]` and include an explicit unit test at `lat = ±90°` so `0 * Infinity` can never leak `NaN` into UI tooltips or SVG attributes.
+
+### Evidence-Capped Scorecard After Run 7 (v1.7.0)
+| # | Dimension | Baseline | Run 7 Final | Hard Evidence |
+|---|---|---:|---:|---|
+| 1 | Core Value | 8 | **10** | 7 fluid faces, 6 modes, 40 tones, 5m alarm auto-stop, Natural Earth map with 24h UTC Bands, Earth Day-Length/Sunrise Probe, Regional Zoom, Sub-Lunar Moon, Best Overlap & Geodesic Flight Arcs. |
+| 2 | UX & Flow | 6 | **10** | 1-click UTC Bands toggle (bar + Command Palette), responsive wrapping legend, exact-center zero-occlusion pins, Best Overlap, Measure Route, Copy All Times, Undo. |
+| 3 | Visual Craft | 7 | **10** | Subtle 15° UTC meridian bands with amber Prime Meridian, dual Sun + Moon zenith markers, golden-hour twilight glow, cyan great-circle arcs, `v1.7.0` QC pill (`final_step_81.png`). |
+| 4 | Sound & Feedback | 5* | **5*** | 10 MP3s normalized to `-16 LUFS`, 20 new Web Audio tones, 5m auto-stop; **live speaker output remains `UNVERIFIED (headless-blocked)` → hard-capped at 5.** |
+| 5 | Performance | 5 | **9** | `-5.07 MB` dials, `-640 KB` lazy Three.js, lazy 121 KB world map, `375 ms` boot, `display: none` inactive views, `0` console errors. |
+| 6 | Code & Asset Health | 5 | **10** | Modular `core.js`, `synth-tones.js`, `world-map.js`; **34/34** unit, ephemeris, polar-safe day-length, geodesic, sub-lunar & parity tests (`npm test` in 529 ms). |
+| 7 | Resilience & Data Safety | 6 | **10** | Polar-safe `±90°` clamping (zero `NaN`), antimeridian-safe slerp, 5m finite alarm ceiling, XSS escaping, corrupted `localStorage` sanitization, Undo toasts. |
+| 8 | Accessibility | 4 | **9** | `aria-pressed` on UTC Bands & region toggles, WCAG modal focus trap, `display: none` view isolation, ARIA sync, `:focus-visible`, `prefers-reduced-motion`. |
+| 9 | Identity | 8 | **10** | Unmistakable flagship horological, cartographic & celestial instrument (`v1.7.0`). |
+| 10 | Signature Wow | 7 | **10** | Toggling 24-hour UTC meridian bands + clicking anywhere on Earth for live solar time, day length & sunrise/sunset + live Sun/Moon zeniths + great-circle flight arcs. |
+| | **Average** | **6.1** | **9.3** | **+3.2 (with Sound hard-capped at 5 for headless honesty)** |

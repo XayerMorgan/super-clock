@@ -2,6 +2,15 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v1.7.0] — Interactive UTC Timezone Bands & Earth Probe Astronomical Day-Length
+
+### Added
+- **24-Hour UTC Meridian Timezone Bands (`#mapTzBands`):** Added a 1-click **`UTC Bands`** toggle in the World Map region bar (and Command Palette) that overlays 24 alternating 15° meridian strips (`UTC-12` to `UTC+11`) with an amber-tinted Prime Meridian (`UTC`) and top-edge offset labels, using `pointer-events: none` so pin clicks and Earth solar probes remain unobstructed.
+- **Astronomical Day-Length & Mean Local Sunrise/Sunset on Earth Solar Probe:** Upgraded `Core.inspectEarthPoint()` with polar-safe sunrise hour-angle math (`cosH0 = -tan(lat) * tan(decl)`) so clicking anywhere on Earth now reports exact day length (`Day 11h 47m`, `24h (Polar Day)`, or `0h (Polar Night)`) and mean local solar sunrise–sunset (`🌅 06:07–17:53`).
+- **Responsive Map Legend & Visible `v1.7.0` QC Badge:** Enabled clean flex-wrapping on `.world-map-legend`, bumped `package.json`, `app/core.js`, and `#appVersionBadge` to `v1.7.0`, and expanded the automated test suite to **34/34 passing tests**.
+
+---
+
 ## [v1.6.0] — Regional Map Zoom Presets & Live Sub-Lunar Moon Marker
 
 ### Added
