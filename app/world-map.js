@@ -9,6 +9,69 @@
   const H = 360;
   const RAD = Math.PI / 180;
 
+  const CITY_CATALOG = [
+    { name: 'Honolulu', tz: 'Pacific/Honolulu', lat: 21.31, lon: -157.86 },
+    { name: 'Anchorage', tz: 'America/Anchorage', lat: 61.22, lon: -149.90 },
+    { name: 'Vancouver', tz: 'America/Vancouver', lat: 49.28, lon: -123.12 },
+    { name: 'Seattle', tz: 'America/Los_Angeles', lat: 47.61, lon: -122.33 },
+    { name: 'San Francisco', tz: 'America/Los_Angeles', lat: 37.77, lon: -122.42 },
+    { name: 'Los Angeles', tz: 'America/Los_Angeles', lat: 34.05, lon: -118.24 },
+    { name: 'Phoenix, AZ', tz: 'America/Phoenix', lat: 33.45, lon: -112.07 },
+    { name: 'Denver', tz: 'America/Denver', lat: 39.74, lon: -104.99 },
+    { name: 'Mexico City', tz: 'America/Mexico_City', lat: 19.43, lon: -99.13 },
+    { name: 'San Marcos, TX', tz: 'America/Chicago', lat: 29.8833, lon: -97.9414 },
+    { name: 'Austin, TX', tz: 'America/Chicago', lat: 30.27, lon: -97.74 },
+    { name: 'Chicago', tz: 'America/Chicago', lat: 41.88, lon: -87.63 },
+    { name: 'Miami', tz: 'America/New_York', lat: 25.76, lon: -80.19 },
+    { name: 'Toronto', tz: 'America/Toronto', lat: 43.65, lon: -79.38 },
+    { name: 'Lima', tz: 'America/Lima', lat: -12.05, lon: -77.04 },
+    { name: 'Washington, DC', tz: 'America/New_York', lat: 38.91, lon: -77.04 },
+    { name: 'Bogota', tz: 'America/Bogota', lat: 4.71, lon: -74.07 },
+    { name: 'New York', tz: 'America/New_York', lat: 40.71, lon: -74.01 },
+    { name: 'Boston', tz: 'America/New_York', lat: 42.36, lon: -71.06 },
+    { name: 'Santiago', tz: 'America/Santiago', lat: -33.45, lon: -70.67 },
+    { name: 'Buenos Aires', tz: 'America/Argentina/Buenos_Aires', lat: -34.60, lon: -58.38 },
+    { name: 'Sao Paulo', tz: 'America/Sao_Paulo', lat: -23.55, lon: -46.63 },
+    { name: 'Reykjavik', tz: 'Atlantic/Reykjavik', lat: 64.15, lon: -21.94 },
+    { name: 'Lisbon', tz: 'Europe/Lisbon', lat: 38.72, lon: -9.14 },
+    { name: 'Casablanca', tz: 'Africa/Casablanca', lat: 33.57, lon: -7.59 },
+    { name: 'Dublin', tz: 'Europe/Dublin', lat: 53.35, lon: -6.26 },
+    { name: 'Madrid', tz: 'Europe/Madrid', lat: 40.42, lon: -3.70 },
+    { name: 'London', tz: 'Europe/London', lat: 51.51, lon: -0.13 },
+    { name: 'UTC', tz: 'UTC', lat: 0, lon: 0 },
+    { name: 'Paris', tz: 'Europe/Paris', lat: 48.86, lon: 2.35 },
+    { name: 'Lagos', tz: 'Africa/Lagos', lat: 6.52, lon: 3.38 },
+    { name: 'Amsterdam', tz: 'Europe/Amsterdam', lat: 52.37, lon: 4.90 },
+    { name: 'Zurich', tz: 'Europe/Zurich', lat: 47.37, lon: 8.54 },
+    { name: 'Rome', tz: 'Europe/Rome', lat: 41.90, lon: 12.50 },
+    { name: 'Berlin', tz: 'Europe/Berlin', lat: 52.52, lon: 13.40 },
+    { name: 'Stockholm', tz: 'Europe/Stockholm', lat: 59.33, lon: 18.07 },
+    { name: 'Athens', tz: 'Europe/Athens', lat: 37.98, lon: 23.73 },
+    { name: 'Johannesburg', tz: 'Africa/Johannesburg', lat: -26.20, lon: 28.05 },
+    { name: 'Istanbul', tz: 'Europe/Istanbul', lat: 41.01, lon: 28.98 },
+    { name: 'Cairo', tz: 'Africa/Cairo', lat: 30.04, lon: 31.24 },
+    { name: 'Nairobi', tz: 'Africa/Nairobi', lat: -1.29, lon: 36.82 },
+    { name: 'Riyadh', tz: 'Asia/Riyadh', lat: 24.71, lon: 46.68 },
+    { name: 'Dubai', tz: 'Asia/Dubai', lat: 25.20, lon: 55.27 },
+    { name: 'Mumbai', tz: 'Asia/Kolkata', lat: 19.08, lon: 72.88 },
+    { name: 'New Delhi', tz: 'Asia/Kolkata', lat: 28.61, lon: 77.21 },
+    { name: 'Bengaluru', tz: 'Asia/Kolkata', lat: 12.97, lon: 77.59 },
+    { name: 'Kathmandu', tz: 'Asia/Kathmandu', lat: 27.72, lon: 85.32 },
+    { name: 'Bangkok', tz: 'Asia/Bangkok', lat: 13.76, lon: 100.50 },
+    { name: 'Singapore', tz: 'Asia/Singapore', lat: 1.35, lon: 103.82 },
+    { name: 'Jakarta', tz: 'Asia/Jakarta', lat: -6.21, lon: 106.85 },
+    { name: 'Hong Kong', tz: 'Asia/Hong_Kong', lat: 22.32, lon: 114.17 },
+    { name: 'Perth', tz: 'Australia/Perth', lat: -31.95, lon: 115.86 },
+    { name: 'Manila', tz: 'Asia/Manila', lat: 14.60, lon: 120.98 },
+    { name: 'Shanghai', tz: 'Asia/Shanghai', lat: 31.23, lon: 121.47 },
+    { name: 'Taipei', tz: 'Asia/Taipei', lat: 25.03, lon: 121.57 },
+    { name: 'Seoul', tz: 'Asia/Seoul', lat: 37.57, lon: 126.98 },
+    { name: 'Tokyo', tz: 'Asia/Tokyo', lat: 35.68, lon: 139.65 },
+    { name: 'Melbourne', tz: 'Australia/Melbourne', lat: -37.81, lon: 144.96 },
+    { name: 'Sydney', tz: 'Australia/Sydney', lat: -33.87, lon: 151.21 },
+    { name: 'Auckland', tz: 'Pacific/Auckland', lat: -36.85, lon: 174.76 }
+  ];
+
   let geometryBuilt = false;
   let dataLoadPromise = null;
 
@@ -619,7 +682,7 @@
     return `🏠 Home · <strong>${esc(homeLoc.name || 'Local')}</strong><span class="tt-sub">${altPart}${evtPart}${dayPart} · Click to focus</span>`;
   }
 
-  const api = { W, H, ensureGeometry, buildGrid, buildTzBands, render, renderFlightArc, renderAnalemma, syncReticleScale, serializeSvg, exportSvg, exportPng, animateViewBox, cancelViewBoxAnim, setRegion, formatCityTooltip, formatSunTooltip, formatMoonTooltip, formatProbeTooltip, formatRouteTooltip, formatHomeTooltip };
+  const api = { W, H, CITY_CATALOG, ensureGeometry, buildGrid, buildTzBands, render, renderFlightArc, renderAnalemma, syncReticleScale, serializeSvg, exportSvg, exportPng, animateViewBox, cancelViewBoxAnim, setRegion, formatCityTooltip, formatSunTooltip, formatMoonTooltip, formatProbeTooltip, formatRouteTooltip, formatHomeTooltip };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {

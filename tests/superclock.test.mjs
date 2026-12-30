@@ -852,3 +852,17 @@ test('WorldMap Home Beacon tooltip, H hotkey, and dynamic versioned data loader 
   assert.match(appJs, /Focus Home Location on World Map/);
   assert.match(appJs, /e\.key === 'h' \|\| e\.key === 'H'/);
 });
+
+test('WorldMap.CITY_CATALOG provides 60 unique global cities with valid IANA timezones & coordinates', () => {
+  const WorldMap = require(path.join(ROOT, 'app', 'world-map.js'));
+  assert.equal(WorldMap.CITY_CATALOG.length, 60);
+  const names = new Set();
+  const ref = new Date('2026-06-21T12:00:00Z');
+  for (const c of WorldMap.CITY_CATALOG) {
+    assert.ok(c.name && !names.has(c.name), `duplicate or empty city: ${c.name}`);
+    names.add(c.name);
+    assert.ok(c.lat >= -90 && c.lat <= 90, `invalid lat for ${c.name}`);
+    assert.ok(c.lon >= -180 && c.lon <= 180, `invalid lon for ${c.name}`);
+    assert.doesNotThrow(() => new Intl.DateTimeFormat('en-US', { timeZone: c.tz }).format(ref), `invalid IANA tz ${c.tz}`);
+  }
+});
