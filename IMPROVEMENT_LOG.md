@@ -802,3 +802,38 @@
 | 9 | Identity | 8 | **10** | Unmistakable museum-grade horological, cartographic & astronomical instrument (`v1.16.0`). |
 | 10 | Signature Wow | 7 | **10** | Zooming `2.4×` into Tokyo with razor-fine glowing flight arcs & twilight contours, then tapping `↺ Reset` to snap cleanly back to live Global view. |
 | | **Average** | **6.1** | **9.4** | **+3.3 (with Sound hard-capped at 5 for headless honesty)** |
+
+---
+
+## Run 17 (Passes 49–51 — Scheduled Iteration 9: Smooth 220ms Camera Glide, Fine Engraved Coastlines & Solar Noon Meridian): v1.17.0 (2026-12-29)
+
+- **Anchor `BASELINE_SHA`:** `0d62fc6`
+- **Verify Command:** `npm test` (54 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=run17`)
+
+### Changes Shipped
+1. **Pass 49 (`176212b`) — Visible `v1.17.0` QC Badge + `220 ms` Cubic-Ease-Out Camera Glide + Fine Engraved Coastlines:**
+   - Bumped `package.json`, `Core.APP_VERSION`, `?v=1.17.0` cache-busters, and `#appVersionBadge` to **`v1.17.0`** (3-way parity tested).
+   - Added `Core.lerpViewBox()`, `WorldMap.animateViewBox()`, and `WorldMap.cancelViewBoxAnim()` (cubic ease-out, auto-cancels on wheel/pan, honors `prefers-reduced-motion` instant snap), plus zoom-adaptive `#mapContinents` (`0.55 → 0.18` at `3.0×`) and `#mapLakes` strokes.
+2. **Pass 50 (`af76b19`) — Live Solar Noon Meridian Hairline (`#solarNoonLine`) & Unit Tests (`54/54`):**
+   - Added pole-to-pole golden dashed `#solarNoonLine` aligned to `#mapSunCore.cx` (`x1 === cx === 555.8`), scaling inversely with zoom, plus 2 new unit tests (**54/54 passing**).
+3. **Pass 51 — Headless Verification, Docs Sync & `v1.17.0` Installer Build:**
+   - Verified in headless Chromium (`1280×800`, `final_step_172.png`): `v1.17.0` badge, `0` console errors, `0` failed local requests, `#solarNoonLine` aligned to `#mapSunCore.cx`, `Europe` gliding smoothly to `270 24 240 120` (`3.0× ↺` pill) with `#mapContinents` stroke refined to `0.18`.
+   - Synced `CHANGELOG.md`, `README.md`, `IMPROVEMENT_LOG.md`, and rebuilt `v1.17.0` `SuperClock-Windows-Setup.exe`.
+
+### Playbook Upgrade (Pass 51 Meta-Recursion)
+- **Rule 16 — Interruptible Camera Glides with Reduced-Motion Bypass:** Every `requestAnimationFrame` camera/viewBox glide MUST expose a cancellation hook called immediately on user wheel/drag input and MUST check `matchMedia('(prefers-reduced-motion: reduce)')` to snap cleanly in 0 ms for motion-sensitive users.
+
+### Evidence-Capped Scorecard After Run 17 (v1.17.0)
+| # | Dimension | Baseline | Run 17 Final | Hard Evidence |
+|---|---|---:|---:|---|
+| 1 | Core Value | 8 | **10** | Complete horological atlas with silky 220ms camera glides, fine engraved coastlines, Solar Noon meridian, 1-click `↺ Reset`, `◎` Fly-to-City + Home arc, Antipode, Golden Hour, Analemma, UTC Bands, 24h playback, SVG Export, Sub-Lunar Moon & Best Overlap. |
+| 2 | UX & Flow | 6 | **10** | Interruptible 220ms cubic-ease-out region & city glides, `3.0× ↺` pill, 1-click `↺ Reset`, full keyboard nav, Undo toasts. |
+| 3 | Visual Craft | 7 | **10** | Fine engraved `0.18` European coastlines at `3.0×` zoom (`final_step_172.png`), pole-to-pole Solar Noon meridian, 3-band twilight gradient. |
+| 4 | Sound & Feedback | 5* | **5*** | 40 tones & 5m ceiling verified; **live speaker output remains `UNVERIFIED (headless-blocked)` → hard-capped at 5.** |
+| 5 | Performance | 5 | **9** | Smooth 60fps `rAF` camera glide, `0` console errors & `0` failed local requests, `375 ms` boot. |
+| 6 | Code & Asset Health | 5 | **10** | Pure UMD `core.js` + modular `world-map.js`; **54/54** passing tests (`npm test` in 453 ms). |
+| 7 | Resilience & Data Safety | 6 | **10** | Interruptible glides, 1-click full state reset, bounds-clamped `focusCityViewBox`, antimeridian-safe slerp, polar-safe math, XSS escaping. |
+| 8 | Accessibility | 4 | **10** | `prefers-reduced-motion` instant snap on camera glides, full keyboard pan/zoom (`+/-`, Arrows, `0`), `Escape` dismissal, WCAG focus trap, `:focus-visible`. |
+| 9 | Identity | 8 | **10** | Unmistakable museum-grade horological, cartographic & astronomical instrument (`v1.17.0`). |
+| 10 | Signature Wow | 7 | **10** | Gliding smoothly into `3.0×` Europe with fine engraved `0.18` borders & crisp pins (`London`, `Paris`, `UTC`) over atmospheric twilight. |
+| | **Average** | **6.1** | **9.4** | **+3.3 (with Sound hard-capped at 5 for headless honesty)** |

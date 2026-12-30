@@ -2,6 +2,16 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v1.17.0] — Smooth 220ms Camera Glide, Fine Engraved Zoomed Coastlines & Live Solar Noon Meridian
+
+### Added
+- **Smooth `220 ms` Cubic-Ease-Out Camera Glide (`WorldMap.animateViewBox` + `Core.lerpViewBox`):** Flying to a Region Preset, clicking `◎` Locate on any city card, or clicking `↺ Reset` now glides smoothly across the globe (auto-canceling on manual wheel/pan and snapping instantaneously under `prefers-reduced-motion`).
+- **Fine Engraved Zoomed Coastlines:** `#mapContinents` (`0.55 → 0.18` at `3.0×`) and `#mapLakes` (`0.40 → 0.13`) borders now scale inversely with zoom so zoomed regions render like a fine engraved atlas.
+- **Live Solar Noon Meridian Hairline (`#solarNoonLine`):** Plots a subtle, zoom-adaptive vertical golden dashed meridian through the Subsolar Longitude (`12:00` Solar Noon) from pole to pole.
+- **Visible `v1.17.0` QC Badge & 54-Test Suite:** Bumped `package.json`, `app/core.js`, and `#appVersionBadge` to `v1.17.0` with **54/54** passing tests.
+
+---
+
 ## [v1.16.0] — Modular World Map Cleanup, Zoom-Adaptive Vector Strokes & 1-Click Reset Map
 
 ### Added & Refactored
