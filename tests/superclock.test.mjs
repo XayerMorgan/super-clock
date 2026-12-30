@@ -616,10 +616,11 @@ test('Core.approxVisiblePlanets computes valid RA/Dec for Venus, Mars, Jupiter, 
 });
 
 test('Night Sky Planisphere Play Night rotation and star/planet inspector pill are wired', () => {
+  const skyJs = fs.readFileSync(path.join(ROOT, 'app', 'night-sky.js'), 'utf8');
   assert.match(html, /id="btnSkyPlay"/);
   assert.match(html, /id="skyInspectPill"/);
   assert.match(appJs, /function toggleSkyPlay\(/);
-  assert.match(appJs, /Core\.approxVisiblePlanets/);
+  assert.match(skyJs, /core\.approxVisiblePlanets/);
 });
 
 test('3D Sundial seasonal shadow preview bar and gnomon latitude engraving are wired', () => {
@@ -633,4 +634,16 @@ test('v2.0.0 release readiness: 60-test milestone & zero syntax errors across al
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   assert.ok(/^\d+\.\d+\.\d+$/.test(pkg.version));
   assert.equal(Core.APP_VERSION, pkg.version);
+});
+
+test('app/night-sky.js modularizes star catalog, 14 constellations, background starfield & renderer', () => {
+  const NightSky = require(path.join(ROOT, 'app', 'night-sky.js'));
+  assert.equal(NightSky.STAR_CATALOG.length, 65);
+  assert.equal(NightSky.CONSTELLATIONS.length, 14);
+  assert.equal(NightSky.BG_STARS.length, 140);
+  assert.equal(typeof NightSky.render, 'function');
+});
+
+test('applyMode resets viewport & stage scroll position so top controls are never occluded', () => {
+  assert.match(appJs, /function applyMode\(mode\)[\s\S]*?scrollTop\s*=\s*0/);
 });
