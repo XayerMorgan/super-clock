@@ -243,6 +243,7 @@
     worldMapSvg: $('worldMapSvg'),
     worldMapTooltip: $('worldMapTooltip'),
     mapRegionBtns: document.querySelectorAll('#mapRegionBar .map-region-btn[data-map-region]'),
+    mapSeasonBtns: document.querySelectorAll('#mapSeasonBar .map-region-btn[data-map-season]'),
     btnMapZones: $('btnMapZones'),
     mapTzBands: $('mapTzBands'),
     mapProbeGroup: $('mapProbeGroup'),
@@ -1441,7 +1442,13 @@
   const WorldMap = window.SuperWorldMap || null;
   let highlightedMapCity = '';
   let currentMapRegion = 'global';
+  let currentMapSeason = 'now';
   let currentMapViewBox = [0, 0, 720, 360];
+
+  function getWorldMapDate() {
+    const base = new Date(Date.now() + worldOffsetMin * 60000);
+    return Core.getSeasonPreviewDate ? Core.getSeasonPreviewDate(base, currentMapSeason) : base;
+  }
   let routeMeasureActive = false;
   let routeOriginCity = null;
   let routeDestCity = null;
@@ -1941,7 +1948,7 @@
   function renderWorldClock() {
     const now = new Date(Date.now() + worldOffsetMin * 60000);
     const localDay = now.getDate();
-    renderWorldMap(now);
+    renderWorldMap(getWorldMapDate());
 
     if (!state.worldCities.length) {
       els.worldGrid.innerHTML = `
@@ -3535,6 +3542,19 @@
       showToast(shown ? 'UTC timezone bands shown (15° meridian strips)' : 'UTC timezone bands hidden');
     });
 
+    els.mapSeasonBtns?.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentMapSeason = btn.dataset.mapSeason || 'now';
+        els.mapSeasonBtns?.forEach((b) => {
+          const isAct = b.dataset.mapSeason === currentMapSeason;
+          b.classList.toggle('active', isAct);
+          b.setAttribute('aria-pressed', String(isAct));
+        });
+        els.worldMapTooltip?.classList.add('hidden');
+        renderWorldMap(getWorldMapDate());
+      });
+    });
+
     els.worldMapSvg?.addEventListener('click', (e) => {
       if (e.target.closest('.map-pin-hit')) return;
       if (!els.worldMapSvg || !Core.xyToLonLat) return;
@@ -3544,7 +3564,7 @@
         ? Core.clientPointToSvgCoords(e.clientX, e.clientY, rect, currentMapViewBox)
         : { x: ((e.clientX - rect.left) / rect.width) * 720, y: ((e.clientY - rect.top) / rect.height) * 360 };
       const { lon, lat } = Core.xyToLonLat(svgX, svgY, 720, 360);
-      const now = new Date(Date.now() + worldOffsetMin * 60000);
+      const now = getWorldMapDate();
       const info = Core.inspectEarthPoint(lat, lon, now);
       if (els.mapProbeGroup && els.mapProbeRing && els.mapProbeDot) {
         els.mapProbeRing.setAttribute('cx', svgX.toFixed(1));

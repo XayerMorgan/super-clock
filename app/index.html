@@ -654,6 +654,12 @@
 
           <!-- Interactive World Map with Live Follow-the-Sun Solar Terminator -->
           <div class="world-map-card" id="worldMapCard">
+            <div class="map-season-bar" id="mapSeasonBar" role="group" aria-label="Seasonal Solar Preview">
+              <button type="button" class="map-region-btn active" data-map-season="now" aria-pressed="true" title="Live current date">Now</button>
+              <button type="button" class="map-region-btn" data-map-season="jun" aria-pressed="false" title="Preview June 21 Solstice terminator & day length">Jun 21</button>
+              <button type="button" class="map-region-btn" data-map-season="eqx" aria-pressed="false" title="Preview March 20 Equinox straight terminator">Equinox</button>
+              <button type="button" class="map-region-btn" data-map-season="dec" aria-pressed="false" title="Preview Dec 21 Solstice terminator & day length">Dec 21</button>
+            </div>
             <div class="map-region-bar" id="mapRegionBar" role="group" aria-label="Map Region Zoom">
               <button type="button" class="map-region-btn active" data-map-region="global">Global</button>
               <button type="button" class="map-region-btn" data-map-region="americas">Americas</button>

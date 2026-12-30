@@ -385,3 +385,24 @@ test('World Map UTC timezone bands overlay is wired with pointer-events none and
   assert.match(appJs, /function toggleMapTzBands\(/);
   assert.match(appJs, /Toggle UTC Timezone Bands/);
 });
+
+test('Core.getSeasonPreviewDate shifts calendar date to Solstice/Equinox while preserving UTC time', () => {
+  const base = new Date(Date.UTC(2026, 9, 15, 14, 30, 0));
+  const jun = Core.getSeasonPreviewDate(base, 'jun');
+  const eqx = Core.getSeasonPreviewDate(base, 'eqx');
+  const dec = Core.getSeasonPreviewDate(base, 'dec');
+
+  assert.equal(jun.getUTCHours(), 14);
+  assert.equal(jun.getUTCMinutes(), 30);
+  assert.ok(Core.computeSubsolar(jun).declDeg > 23.0, 'June 21 declination must be > +23 deg');
+  assert.ok(Math.abs(Core.computeSubsolar(eqx).declDeg) < 1.5, 'March 20 Equinox declination must be near 0 deg');
+  assert.ok(Core.computeSubsolar(dec).declDeg < -23.0, 'Dec 21 declination must be < -23 deg');
+  assert.equal(Core.getSeasonPreviewDate(base, 'now'), base);
+});
+
+test('World Map 24h animated playback and seasonal preview controls are wired', () => {
+  assert.match(html, /id="btnScrubberPlay"/);
+  assert.match(html, /id="mapSeasonBar"/);
+  assert.match(appJs, /function toggleWorldScrubberPlay\(/);
+  assert.match(appJs, /function getWorldMapDate\(/);
+});

@@ -522,6 +522,22 @@
     return { lat: dec, lon };
   }
 
+  /**
+   * Preserves UTC time-of-day while shifting calendar date to a solstice/equinox
+   * for seasonal solar terminator & day-length preview on the World Map.
+   */
+  function getSeasonPreviewDate(baseDate = new Date(), seasonKey = 'now') {
+    if (!seasonKey || seasonKey === 'now') return baseDate;
+    const y = baseDate.getUTCFullYear();
+    const h = baseDate.getUTCHours();
+    const m = baseDate.getUTCMinutes();
+    const s = baseDate.getUTCSeconds();
+    if (seasonKey === 'jun') return new Date(Date.UTC(y, 5, 21, h, m, s));
+    if (seasonKey === 'eqx') return new Date(Date.UTC(y, 2, 20, h, m, s));
+    if (seasonKey === 'dec') return new Date(Date.UTC(y, 11, 21, h, m, s));
+    return baseDate;
+  }
+
   const api = {
     APP_VERSION,
     VALID_THEMES,
@@ -550,6 +566,7 @@
     xyToLonLat,
     computeSubsolar,
     computeSublunar,
+    getSeasonPreviewDate,
     inspectEarthPoint,
     countBusinessHoursCities,
     findBestMeetingOffset,
