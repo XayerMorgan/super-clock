@@ -89,9 +89,9 @@ SUPER CLOCK is engineered as a **multi-system desktop instrument** with platform
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshot-world.png" alt="Natural Earth World Atlas with Live Solar Terminator & Sun/Moon Zeniths" /><br/>
+      <img src="docs/screenshot-world.png" alt="Natural Earth World Atlas with Live Solar Terminator, Filter Spotlight & Sunrise/Sunset Countdowns" /><br/>
       <strong>Natural Earth World Atlas (<code>5</code>)</strong><br/>
-      <sub>3-band twilight, 1×–4× zoom, ⚙ Layers (UTC Bands, Analemma, Golden Hour, SVG Export), Antipode &amp; Geodesic Arcs</sub>
+      <sub>3-band twilight, 1×–4× zoom + Fit (<code>F</code>), Searchable City Quick-Add, Day/Night/Work Filter Spotlight, live UTC/relative badges, Sunrise/Sunset countdowns, Sun/Moon/Home click-focus, ⚙ Layers &amp; 2160×1080 PNG/SVG export</sub>
     </td>
     <td align="center" width="50%">
       <img src="docs/screenshot-sky.png" alt="Planetary Night Sky Planisphere" /><br/>

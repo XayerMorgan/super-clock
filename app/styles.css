@@ -2930,6 +2930,29 @@ html[data-size="compact"] .telemetry-dock {
   grid-template-columns: 1fr;
 }
 
+html[data-size="compact"] .world-toolbar {
+  padding: 10px 12px;
+  gap: 10px;
+}
+
+html[data-size="compact"] .world-add-box {
+  width: 100%;
+}
+
+html[data-size="compact"] .world-city-search-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+html[data-size="compact"] .world-map-legend {
+  gap: 6px;
+  font-size: 11px;
+}
+
+html[data-size="compact"] .world-grid {
+  grid-template-columns: 1fr;
+}
+
 /* Zen Fullscreen Mode */
 html[data-size="zen"] .topbar {
   position: absolute;
