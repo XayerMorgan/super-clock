@@ -2098,7 +2098,10 @@
               <div class="world-city">${isDay ? '☀️' : '🌙'} ${safeName}</div>
               <div class="world-meta">${esc(getP('weekday'))} · ${dayDiff} · ${esc(city.tz.replace('_', ' '))}</div>
             </div>
-            <button class="icon-btn subtle world-remove" data-remove-city="${idx}" title="Remove city" aria-label="Remove ${safeName}">✕</button>
+            <div class="world-card-actions">
+              <button class="icon-btn subtle world-fly" data-fly-city="${idx}" title="Zoom map to ${safeName} &amp; draw flight route from Home" aria-label="Locate ${safeName} on map">◎</button>
+              <button class="icon-btn subtle world-remove" data-remove-city="${idx}" title="Remove city" aria-label="Remove ${safeName}">✕</button>
+            </div>
           </div>
           <div class="world-time">
             ${getP('hour')}:${getP('minute')}${!state.is24h ? `<span class="world-ampm">${getP('dayPeriod')}</span>` : ''}
@@ -3527,6 +3530,38 @@
         saveState();
         renderWorldClock();
         showToast('Default world cities restored');
+        return;
+      }
+      const flyBtn = e.target.closest('[data-fly-city]');
+      if (flyBtn) {
+        const idx = Number(flyBtn.dataset.flyCity);
+        const city = state.worldCities[idx];
+        const cat = city && Core.findCityInCatalog ? Core.findCityInCatalog(city, CITY_CATALOG) : null;
+        if (!cat) return;
+        highlightedMapCity = city.name;
+        if (Core.focusCityViewBox) {
+          const vb = Core.focusCityViewBox(cat.lat, cat.lon, 2.4);
+          currentMapViewBox = vb;
+          els.worldMapSvg?.setAttribute('viewBox', vb.join(' '));
+          els.worldMapSvg?.classList.add('zoomed');
+          if (els.btnMapZoomReset) {
+            els.btnMapZoomReset.classList.remove('hidden');
+            els.btnMapZoomReset.textContent = `${(720 / vb[2]).toFixed(1)}× ↺`;
+          }
+        }
+        renderWorldMap(getWorldMapDate());
+        const hl = state.weatherLocation;
+        let msg = `Located ${city.name} on map`;
+        if (hl && Number.isFinite(hl.lat) && Number.isFinite(hl.lon) && Core.haversineKm(hl.lat, hl.lon, cat.lat, cat.lon) > 50) {
+          const res = WorldMap?.renderFlightArc(els.mapFlightArc, { name: hl.name, lat: hl.lat, lon: hl.lon }, { name: city.name, lat: cat.lat, lon: cat.lon }, Core);
+          if (res) {
+            routeDestCity = { name: city.name, lat: cat.lat, lon: cat.lon };
+            if (els.btnMapRoute) els.btnMapRoute.textContent = 'Clear Route';
+            msg = `Located ${city.name} · ${Math.round(res.mi).toLocaleString()} mi (~${res.flight}) from Home`;
+          }
+        }
+        els.worldMapCard?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        showToast(msg);
         return;
       }
       const btn = e.target.closest('[data-remove-city]');

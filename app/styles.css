@@ -1986,6 +1986,16 @@ input:focus, select:focus {
   cursor: grabbing;
 }
 
+.world-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.world-fly:hover {
+  color: var(--accent);
+}
+
 .world-map-legend {
   display: flex;
   flex-wrap: wrap;

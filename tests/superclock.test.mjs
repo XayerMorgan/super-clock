@@ -532,3 +532,22 @@ test('In-app Help Center & Earth Probe document and wire Antipode, Analemma, Gol
   assert.match(html, /Golden Hour/);
   assert.match(appJs, /data-copy-coords/);
 });
+
+test('Core.focusCityViewBox centers on city coordinates with exact 2:1 aspect ratio and clamps edges', () => {
+  const tokyo = Core.focusCityViewBox(35.68, 139.65, 2.4);
+  assert.equal(tokyo[2], 300);
+  assert.equal(tokyo[3], 150);
+  assert.equal(tokyo[2] / tokyo[3], 2);
+  assert.ok(tokyo[0] >= 0 && tokyo[0] + tokyo[2] <= 720);
+  assert.ok(tokyo[1] >= 0 && tokyo[1] + tokyo[3] <= 360);
+
+  // Extreme corner (Anchorage / high latitude) clamps cleanly inside 720x360
+  const arctic = Core.focusCityViewBox(85, -175, 3);
+  assert.ok(arctic[0] === 0 && arctic[1] === 0 && arctic[2] === 240 && arctic[3] === 120);
+});
+
+test('World Clock cards wire 1-click Fly-to-City + Home flight arc and zoom-adaptive probe reticles', () => {
+  assert.match(appJs, /data-fly-city=/);
+  assert.match(appJs, /function syncProbeReticleScale\(/);
+  assert.match(appJs, /Core\.focusCityViewBox/);
+});
