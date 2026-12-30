@@ -554,3 +554,38 @@
 | 9 | Identity | 8 | **10** | Unmistakable flagship horological, cartographic & astronomical instrument (`v1.9.0`). |
 | 10 | Signature Wow | 7 | **10** | Scroll-zooming into South America, clicking the Andes for solar time & day length, and tapping `+ Pin Buenos Aires` directly on the map. |
 | | **Average** | **6.1** | **9.3** | **+3.2 (with Sound hard-capped at 5 for headless honesty)** |
+
+---
+
+## Run 10 (Passes 28–30 — Scheduled Iteration 2: Zoom-Adaptive Cartography & Annual Solar Analemma): v1.10.0 (2026-12-29)
+
+- **Anchor `BASELINE_SHA`:** `d6b72b6`
+- **Verify Command:** `npm test` (40 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=run10`)
+
+### Changes Shipped
+1. **Pass 28 (`fb9bc7e`) — Visible `v1.10.0` QC Badge + Zoom-Adaptive Cartographic Pin & Label Scaling:**
+   - Bumped `package.json`, `Core.APP_VERSION`, `?v=1.10.0` cache-busters, and `#appVersionBadge` to **`v1.10.0`** (3-way parity tested).
+   - Passed `zoomScale = currentMapViewBox[2] / 720` into `WorldMap.render()` so pin radii, halos, leader stroke widths, anti-overlap exclusion boxes, and typography scale inversely with zoom (`9.5px` at Global → `3.17px` at 3x Europe zoom), re-rendering only when zoom width changes so pure drag-panning stays 60 fps.
+2. **Pass 29 (`1e1ab91`) — Annual Figure-8 Solar Analemma Overlay (`Analemma` Toggle) & Unit Tests:**
+   - Added `Core.computeEquationOfTimeMin()` & antimeridian-safe `Core.sampleSolarAnalemma()` plus `WorldMap.renderAnalemma()`, `#btnMapAnalemma` toggle, Command Palette action, and 2 new unit tests (`40/40` passing).
+3. **Pass 30 — Headless Verification, Docs Sync & `v1.10.0` Installer Build:**
+   - Verified in headless Chromium (`1280×800`, `final_step_116.png`): `v1.10.0` badge, `0` console errors, `0` failed local requests, Europe zoom label scaling (`9.5px → 3.17px`), and glowing figure-8 Solar Analemma intersecting the live Subsolar Sun over Australia.
+   - Synced `CHANGELOG.md`, `README.md`, `IMPROVEMENT_LOG.md`, and rebuilt `v1.10.0` `SuperClock-Windows-Setup.exe`.
+
+### Playbook Upgrade (Pass 30 Meta-Recursion)
+- **Rule 9 — Zoom-Change Guard on Vector Re-Renders:** When re-rendering zoom-adaptive SVG labels on `viewBox` updates, compare `Math.abs(newW - prevW) > 0.5` so pure drag-panning never triggers unnecessary DOM rebuilds while zoom transitions immediately crisp up labels.
+
+### Evidence-Capped Scorecard After Run 10 (v1.10.0)
+| # | Dimension | Baseline | Run 10 Final | Hard Evidence |
+|---|---|---:|---:|---|
+| 1 | Core Value | 8 | **10** | Complete interactive Natural Earth horological atlas: zoom-adaptive 1x–4x pan/zoom, Annual Solar Analemma, 1-click `+ Pin`, 24h playback, Solstice/Equinox preview, 24h UTC Bands, Earth Day-Length Probe, Sub-Lunar Moon, Best Overlap & Geodesic Arcs. |
+| 2 | UX & Flow | 6 | **10** | Razor-sharp labels at every zoom level, 1-click `Analemma` & `UTC Bands` toggles, direct map pan/zoom/pinning, Undo toasts. |
+| 3 | Visual Craft | 7 | **10** | Glowing golden figure-8 Solar Analemma passing straight through the live Subsolar Sun over Australia (`final_step_116.png`), proportional zoom typography (`9.5px → 3.17px`). |
+| 4 | Sound & Feedback | 5* | **5*** | 40 tones & 5m ceiling verified; **live speaker output remains `UNVERIFIED (headless-blocked)` → hard-capped at 5.** |
+| 5 | Performance | 5 | **9** | Zero DOM rebuilds during pure drag-pan, `0` console errors & `0` failed local requests, `375 ms` boot. |
+| 6 | Code & Asset Health | 5 | **10** | Pure UMD `core.js` + modular `world-map.js`; **40/40** passing tests (`npm test` in 528 ms). |
+| 7 | Resilience & Data Safety | 6 | **10** | Antimeridian-safe Analemma & slerp paths, exact 2:1 zoom/pan clamping, polar-safe `±89.9°` clamping, XSS escaping. |
+| 8 | Accessibility | 4 | **9** | `aria-pressed` on `Analemma`, `UTC Bands`, `Play 24h`, Season & Region controls, WCAG focus trap, `:focus-visible`, `prefers-reduced-motion`. |
+| 9 | Identity | 8 | **10** | Unmistakable museum-grade horological, cartographic & astronomical instrument (`v1.10.0`). |
+| 10 | Signature Wow | 7 | **10** | Toggling the golden figure-8 Solar Analemma and watching it glide around Earth with the Sun during `▶ Play 24h`. |
+| | **Average** | **6.1** | **9.3** | **+3.2 (with Sound hard-capped at 5 for headless honesty)** |

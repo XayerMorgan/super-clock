@@ -2,6 +2,15 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v1.10.0] — Zoom-Adaptive Cartography & Annual Figure-8 Solar Analemma
+
+### Added
+- **Zoom-Adaptive Cartographic Pin & Label Scaling:** `WorldMap.render()` now scales city pin radii, halos, leader lines, anti-overlap exclusion boxes, and typography inversely with the SVG `viewBox` zoom level (`9.5px` at Global → `3.17px` at 3x Europe zoom), keeping labels razor-sharp at every zoom level from `1x` to `4x`.
+- **Annual Figure-8 Solar Analemma Overlay (`Analemma` Toggle):** Added `Core.computeEquationOfTimeMin()` and `Core.sampleSolarAnalemma()` (antimeridian-safe) plus `#btnMapAnalemma` (and Command Palette action) to plot the glowing golden figure-8 annual path of the Sun at the current UTC hour, updating live as you scrub or animate time.
+- **Visible `v1.10.0` QC Badge & 40-Test Suite:** Bumped `package.json`, `app/core.js`, and `#appVersionBadge` to `v1.10.0` with **40/40** passing tests.
+
+---
+
 ## [v1.9.0] — Smooth Map Pan/Zoom & 1-Click Nearest-City Pin from Earth Probe
 
 ### Added
