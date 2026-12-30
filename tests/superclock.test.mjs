@@ -551,3 +551,17 @@ test('World Clock cards wire 1-click Fly-to-City + Home flight arc and zoom-adap
   assert.match(appJs, /function syncProbeReticleScale\(/);
   assert.match(appJs, /Core\.focusCityViewBox/);
 });
+
+test('app/world-map.js encapsulates SVG export, zoom-adaptive reticle scaling, and vector stroke scaling', () => {
+  const WorldMap = require(path.join(ROOT, 'app', 'world-map.js'));
+  assert.equal(typeof WorldMap.exportSvg, 'function');
+  assert.equal(typeof WorldMap.syncReticleScale, 'function');
+  assert.equal(WorldMap.syncReticleScale({}, 0.4), 0.4);
+  assert.equal(WorldMap.syncReticleScale({}, 0.1), 0.32, 'Zoom scale must clamp cleanly at 0.32');
+});
+
+test('World Map 1-click Reset All control is wired in Layers popover and Command Palette', () => {
+  assert.match(html, /id="btnMapResetAll"/);
+  assert.match(appJs, /const resetWorldMapAll =/);
+  assert.match(appJs, /Reset World Map View & Overlays/);
+});
