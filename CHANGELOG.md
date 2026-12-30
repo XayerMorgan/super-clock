@@ -2,6 +2,15 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v2.0.1] — Modular `app/night-sky.js`, Mode Scroll-to-Top & Refreshed `v2.0.1` Gallery
+
+### Changed & Polished
+- **Modular Night Sky Engine (`app/night-sky.js`):** Extracted the 65-star J2000 catalog, 14 constellations, 140-star background field, and planetary dome renderer out of `app/app.js` (`-371` net lines removed from `app.js`), mirroring `app/world-map.js` with **62/62** passing tests.
+- **Scroll-to-Top on Mode Switch (`applyMode`):** Automatically resets viewport, `.main-stage`, and active `.view` scroll positions on mode switch so top controls (`#btnSkyPlay`, Time Scrubber, etc.) are never occluded.
+- **Refreshed `docs/` Screenshot Gallery:** Updated `docs/screenshot-world.png`, `docs/screenshot-sky.png`, and added `docs/screenshot-sundial.png` showcasing `v2.0.1` in `README.md`.
+
+---
+
 ## [v2.0.0] — Major Flagship Release: Planetary Night Sky, Seasonal 3D Sundial & Horological World Atlas
 
 ### Added

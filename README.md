@@ -89,14 +89,21 @@ SUPER CLOCK is engineered as a **multi-system desktop instrument** with platform
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshot-world.png" alt="World Map with Live Follow-the-Sun Solar Terminator" /><br/>
-      <strong>World Map &amp; Follow-the-Sun Arc (<code>4</code>)</strong><br/>
-      <sub>Real-time curved night terminator, zero-overlap leader-line pins &amp; ±12h Time Scrubber</sub>
+      <img src="docs/screenshot-world.png" alt="Natural Earth World Atlas with Live Solar Terminator & Sun/Moon Zeniths" /><br/>
+      <strong>Natural Earth World Atlas (<code>5</code>)</strong><br/>
+      <sub>3-band twilight, 1×–4× zoom, ⚙ Layers (UTC Bands, Analemma, Golden Hour, SVG Export), Antipode &amp; Geodesic Arcs</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshot-sky.png" alt="Location-Based Night Sky Planisphere" /><br/>
-      <strong>Night Sky Planisphere (<code>5</code>)</strong><br/>
-      <sub>Live Local Sidereal Time star dome, 14 constellations, Moon/Sun &amp; cloud cover</sub>
+      <img src="docs/screenshot-sky.png" alt="Planetary Night Sky Planisphere" /><br/>
+      <strong>Planetary Night Sky Planisphere (<code>6</code>)</strong><br/>
+      <sub>Live LST star dome, 14 constellations, Venus/Mars/Jupiter/ringed Saturn, ▶ Play Night &amp; Star Inspector</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <img src="docs/screenshot-sundial.png" alt="3D WebGL Sundial with Engraved GNOMON 29.9° & Solstice Shadow Preview" width="76%" /><br/>
+      <strong>3D WebGL Sundial &amp; Nocturnal Lunar Moondial (<code>Sundial</code>)</strong><br/>
+      <sub>Real PCFSoftShadowMap shadow casting, live <code>GNOMON &lt;lat&gt;°</code> engraving &amp; 1-click Solstice/Equinox preview</sub>
     </td>
   </tr>
   <tr>

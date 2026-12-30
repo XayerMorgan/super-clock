@@ -905,3 +905,11 @@
 | 9 | Identity | 8 | **10** | Category-defining horological, cartographic & astronomical instrument (`v2.0.0`). |
 | 10 | Signature Wow | 7 | **10** | 3D WebGL brass sundial with `GNOMON 29.9°` engraving & Solstice shadows + live ringed Saturn on Night Sky + zoom-adaptive Natural Earth World Atlas. |
 | | **Average** | **6.1** | **9.4** | **+3.3 (with Sound hard-capped at 5 for headless honesty)** |
+
+---
+
+## Run 20 (v2.0.1 Polish & Architecture Cleanup): Modular `app/night-sky.js`, Scroll-to-Top & Gallery Refresh (2026-12-30)
+
+- **`9c6eb15`** — Extracted `app/night-sky.js` (`-371` net lines from `app/app.js`), added scroll-to-top reset in `applyMode()`, bumped QC version to **`v2.0.1`**, and expanded `npm test` to **62/62** passing tests (411 ms).
+- Verified `v2.0.1` in headless Chromium (`0` console errors, `0` failed local requests, `night-sky.js?v=2.0.1` HTTP `200`, direct pointer click on `#btnSkyPlay` succeeding with zero occlusion in Standard mode).
+- Refreshed `docs/screenshot-world.png`, `docs/screenshot-sky.png`, and added `docs/screenshot-sundial.png` in `README.md`, and rebuilt **`v2.0.1`** `SuperClock-Windows-Setup.exe`.
