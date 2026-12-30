@@ -475,3 +475,28 @@ test('World Map unified Layers popover and SVG poster export are wired', () => {
   assert.match(appJs, /function exportWorldMapSvg\(/);
   assert.match(appJs, /Export World Map SVG Poster/);
 });
+
+test('Core.sanitizeState persists and sanitizes World Map layer preferences (mapTzBands, mapAnalemma, mapShowHome)', () => {
+  const def = {
+    theme: 'obsidian', face: 'chrono', mode: 'clock', size: 'standard',
+    tempUnit: 'F', opacity: 100, chimeVolume: 80, muted: false, bgDim: 45, bgBlur: 2,
+    alarms: [], worldCities: [{ name: 'Austin, TX', tz: 'America/Chicago' }], austinSeeded: true,
+    mapTzBands: false, mapAnalemma: false, mapShowHome: true
+  };
+  const s1 = Core.sanitizeState({ mapTzBands: true, mapAnalemma: 1, mapShowHome: false }, def);
+  assert.equal(s1.mapTzBands, true);
+  assert.equal(s1.mapAnalemma, true);
+  assert.equal(s1.mapShowHome, false);
+
+  const s2 = Core.sanitizeState({}, def);
+  assert.equal(s2.mapTzBands, false);
+  assert.equal(s2.mapAnalemma, false);
+  assert.equal(s2.mapShowHome, true);
+});
+
+test('World Map live Home Beacon and zoom-level reset pill are wired with pointer-events none', () => {
+  assert.match(html, /id="mapHomeMarker"[^>]*pointer-events="none"/);
+  assert.match(html, /id="btnMapHome"/);
+  assert.match(html, /id="btnMapZoomReset"/);
+  assert.match(appJs, /function toggleMapHomeBeacon\(/);
+});

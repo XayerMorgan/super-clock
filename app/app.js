@@ -254,8 +254,10 @@
     btnExportMapSvg: $('btnExportMapSvg'),
     btnMapZones: $('btnMapZones'),
     btnMapAnalemma: $('btnMapAnalemma'),
+    btnMapHome: $('btnMapHome'),
     mapTzBands: $('mapTzBands'),
     mapAnalemma: $('mapAnalemma'),
+    mapHomeMarker: $('mapHomeMarker'),
     mapProbeGroup: $('mapProbeGroup'),
     mapProbeRing: $('mapProbeRing'),
     mapProbeDot: $('mapProbeDot'),
@@ -1605,6 +1607,16 @@
     return show;
   }
 
+  function toggleMapHomeBeacon(forceState, persist = true) {
+    const show = typeof forceState === 'boolean' ? forceState : !state.mapShowHome;
+    state.mapShowHome = show;
+    els.btnMapHome?.classList.toggle('active', show);
+    els.btnMapHome?.setAttribute('aria-pressed', String(show));
+    if (persist) saveState();
+    renderWorldMap(getWorldMapDate());
+    return show;
+  }
+
   function renderWorldMap(now) {
     if (els.worldOverlapPill && Core.countBusinessHoursCities) {
       const { open, total } = Core.countBusinessHoursCities(state.worldCities, now);
@@ -1619,7 +1631,9 @@
       core: Core,
       loadScriptOnce,
       highlightCity: highlightedMapCity,
-      zoomScale: currentMapViewBox[2] / 720
+      zoomScale: currentMapViewBox[2] / 720,
+      homeLoc: state.weatherLocation,
+      showHome: state.mapShowHome !== false
     });
     if (els.mapAnalemma && !els.mapAnalemma.classList.contains('hidden')) {
       WorldMap?.renderAnalemma?.(els.mapAnalemma, now, Core);
@@ -3745,6 +3759,11 @@
       showToast(shown ? 'Annual Solar Analemma shown for current UTC time' : 'Solar Analemma hidden');
     });
 
+    els.btnMapHome?.addEventListener('click', () => {
+      const shown = toggleMapHomeBeacon();
+      showToast(shown ? `Home beacon shown (${state.weatherLocation?.name || 'Home'})` : 'Home beacon hidden');
+    });
+
     els.mapSeasonBtns?.forEach((btn) => {
       btn.addEventListener('click', () => {
         currentMapSeason = btn.dataset.mapSeason || 'now';
@@ -4241,6 +4260,11 @@
     buildWorldMapGrid();
     if (state.mapTzBands) toggleMapTzBands(true, false);
     if (state.mapAnalemma) toggleMapAnalemma(true, false);
+    if (els.btnMapHome) {
+      const showHome = state.mapShowHome !== false;
+      els.btnMapHome.classList.toggle('active', showHome);
+      els.btnMapHome.setAttribute('aria-pressed', String(showHome));
+    }
     populateWorldCitySelect();
     populateSoundSelects();
     renderTimerList();

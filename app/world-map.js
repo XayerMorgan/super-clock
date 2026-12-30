@@ -123,7 +123,7 @@
     return count;
   }
 
-  function render({ els, now, cities, catalog, core, loadScriptOnce, highlightCity = '', zoomScale = 1 }) {
+  function render({ els, now, cities, catalog, core, loadScriptOnce, highlightCity = '', zoomScale = 1, homeLoc = null, showHome = true }) {
     if (!els.nightTerminator || !core) return;
     ensureGeometry(els.mapContinents, els.mapLakes, loadScriptOnce);
     const zs = Math.max(0.32, Math.min(1, Number(zoomScale) || 1));
@@ -304,6 +304,34 @@
     });
 
     els.mapCityPins.appendChild(labelGroup);
+
+    // Live User Home Location Beacon (emerald compass diamond, zoom-adaptive)
+    if (els.mapHomeMarker) {
+      els.mapHomeMarker.innerHTML = '';
+      if (showHome && homeLoc && Number.isFinite(homeLoc.lat) && Number.isFinite(homeLoc.lon)) {
+        const hx = lonToX(homeLoc.lon);
+        const hy = latToY(homeLoc.lat);
+        const ring = document.createElementNS(NS, 'circle');
+        ring.setAttribute('cx', hx.toFixed(1));
+        ring.setAttribute('cy', hy.toFixed(1));
+        ring.setAttribute('r', (8.5 * zs).toFixed(2));
+        ring.setAttribute('fill', 'rgba(16, 185, 129, 0.16)');
+        ring.setAttribute('stroke', '#34d399');
+        ring.setAttribute('stroke-width', (1.1 * zs).toFixed(2));
+        ring.setAttribute('stroke-dasharray', `${(2.2 * zs).toFixed(1)} ${(1.8 * zs).toFixed(1)}`);
+
+        const d = 3.8 * zs;
+        const diamond = document.createElementNS(NS, 'polygon');
+        diamond.setAttribute('points', `${hx.toFixed(1)},${(hy - d).toFixed(1)} ${(hx + d).toFixed(1)},${hy.toFixed(1)} ${hx.toFixed(1)},${(hy + d).toFixed(1)} ${(hx - d).toFixed(1)},${hy.toFixed(1)}`);
+        diamond.setAttribute('fill', '#34d399');
+        diamond.setAttribute('stroke', '#090b10');
+        diamond.setAttribute('stroke-width', (0.9 * zs).toFixed(2));
+
+        els.mapHomeMarker.appendChild(ring);
+        els.mapHomeMarker.appendChild(diamond);
+      }
+    }
+
     return { declDeg, subLon, pinItems };
   }
 
