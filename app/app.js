@@ -1892,6 +1892,8 @@
       const dayDiff = cityDay === localDay ? 'Today' : (cityDay > localDay || (localDay > 25 && cityDay === 1)) ? 'Tomorrow' : 'Yesterday';
 
       const timeStr = `${getP('hour')}:${getP('minute')}${!state.is24h ? ` ${getP('dayPeriod')}` : ''}`;
+      const offsets = Core.getTimezoneOffsets ? Core.getTimezoneOffsets(city.tz, now) : { utcLabel: '', relLabel: '' };
+      const offsetBadge = offsets.utcLabel ? `<span class="world-offset-badge" title="UTC offset and difference from your local clock">${esc(offsets.utcLabel)} · ${esc(offsets.relLabel)}</span>` : '';
       const safeName = esc(city.name);
       const safeMeta = esc(`${getP('weekday')}, ${city.tz.replace('_', ' ')}`);
       return `
@@ -1899,7 +1901,7 @@
           <div class="world-card-top">
             <div>
               <div class="world-city">${isDay ? '☀️' : '🌙'} ${safeName}</div>
-              <div class="world-meta">${esc(getP('weekday'))} · ${dayDiff} · ${esc(city.tz.replace('_', ' '))}</div>
+              <div class="world-meta">${esc(getP('weekday'))} · ${dayDiff} ${offsetBadge}</div>
             </div>
             <div class="world-card-actions">
               <button class="icon-btn subtle world-fly" data-fly-city="${idx}" title="Zoom map to ${safeName} &amp; draw flight route from Home" aria-label="Locate ${safeName} on map">◎</button>

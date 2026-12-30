@@ -716,3 +716,19 @@ test('World Map synchronizes SVG pin spotlight dimming with active Day/Night/Wor
   assert.match(css, /\.map-pin-hit\.dimmed/);
   assert.match(appJs, /activeFilter:\s*worldGridFilter/);
 });
+
+test('Core.getTimezoneOffsets computes exact UTC and relative delta labels including half-hour zones', () => {
+  const ref = new Date('2026-12-30T18:00:00Z'); // Winter standard time
+  const tokyo = Core.getTimezoneOffsets('Asia/Tokyo', ref, -360); // local = UTC-6
+  assert.equal(tokyo.utcLabel, 'UTC+9');
+  assert.equal(tokyo.relLabel, '+15h');
+  const austin = Core.getTimezoneOffsets('America/Chicago', ref, -360);
+  assert.equal(austin.utcLabel, 'UTC-6');
+  assert.equal(austin.relLabel, 'Local');
+  const india = Core.getTimezoneOffsets('Asia/Kolkata', ref, 0); // local = UTC
+  assert.equal(india.utcLabel, 'UTC+5:30');
+  assert.equal(india.relLabel, '+5.5h');
+  const utc = Core.getTimezoneOffsets('UTC', ref, -360);
+  assert.equal(utc.utcLabel, 'UTC');
+  assert.equal(utc.relLabel, '+6h');
+});

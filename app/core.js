@@ -870,6 +870,49 @@
     });
   }
 
+  function getTimezoneOffsets(tz, now = new Date(), localUtcOffsetMin = -now.getTimezoneOffset()) {
+    let utcOffsetMin = 0;
+    try {
+      const dtf = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+      const parts = dtf.formatToParts(now);
+      const getNum = (t) => Number(parts.find((p) => p.type === t)?.value || 0);
+      const h = getNum('hour') % 24;
+      const asUtcMs = Date.UTC(getNum('year'), getNum('month') - 1, getNum('day'), h, getNum('minute'), getNum('second'));
+      const nowSecMs = Math.floor(now.getTime() / 1000) * 1000;
+      utcOffsetMin = Math.round((asUtcMs - nowSecMs) / 60000);
+    } catch {
+      utcOffsetMin = 0;
+    }
+
+    const absU = Math.abs(utcOffsetMin);
+    const uH = Math.floor(absU / 60);
+    const uM = absU % 60;
+    const utcLabel = utcOffsetMin === 0
+      ? 'UTC'
+      : `UTC${utcOffsetMin > 0 ? '+' : '-'}${uH}${uM ? `:${String(uM).padStart(2, '0')}` : ''}`;
+
+    const relMinutes = utcOffsetMin - localUtcOffsetMin;
+    let relLabel = 'Local';
+    if (relMinutes !== 0) {
+      const sign = relMinutes > 0 ? '+' : '-';
+      const absR = Math.abs(relMinutes);
+      const rH = Math.floor(absR / 60);
+      const rM = absR % 60;
+      relLabel = rM === 0 ? `${sign}${rH}h` : `${sign}${(absR / 60).toFixed(1).replace(/\.0$/, '')}h`;
+    }
+
+    return { utcOffsetMin, utcLabel, relMinutes, relLabel };
+  }
+
   const api = {
     APP_VERSION,
     VALID_THEMES,
@@ -898,6 +941,7 @@
     searchCityCatalog,
     countWorldCityStates,
     filterWorldCities,
+    getTimezoneOffsets,
     formatMeetingTimesSummary,
     lonLatToXY,
     xyToLonLat,
