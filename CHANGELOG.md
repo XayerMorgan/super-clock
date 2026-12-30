@@ -2,6 +2,15 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v1.8.0] — Animated 24-Hour Solar Rotation & Solstice/Equinox Map Preview
+
+### Added
+- **24-Hour Animated Solar Playback (`▶ Play 24h`):** Added a 1-click Play/Pause button in the World Time Scrubber (and Command Palette) that smoothly sweeps the golden-hour terminator, Subsolar Sun, Sub-Lunar Moon, and Business-Hours overlap across a full 24-hour Earth rotation (`requestAnimationFrame`, pauses automatically on manual drag, reset, or mode switch).
+- **1-Click Solstice & Equinox Seasonal Preview (`Now` / `Jun 21` / `Equinox` / `Dec 21`):** Added a top-left frosted seasonal switcher (`#mapSeasonBar`) powered by `Core.getSeasonPreviewDate()` so users can compare Summer Solstice (`23.4°N`), Equinox (`~0°` straight terminator), and Winter Solstice (`23.4°S`) daylight curves and Polar Day/Night instantaneously without changing their clock.
+- **Visible `v1.8.0` QC Badge & 36-Test Suite:** Bumped `package.json`, `app/core.js`, and `#appVersionBadge` to `v1.8.0` with **36/36** passing tests.
+
+---
+
 ## [v1.7.0] — Interactive UTC Timezone Bands & Earth Probe Astronomical Day-Length
 
 ### Added

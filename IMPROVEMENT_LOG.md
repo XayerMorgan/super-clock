@@ -483,3 +483,39 @@
 | 9 | Identity | 8 | **10** | Unmistakable flagship horological, cartographic & celestial instrument (`v1.7.0`). |
 | 10 | Signature Wow | 7 | **10** | Toggling 24-hour UTC meridian bands + clicking anywhere on Earth for live solar time, day length & sunrise/sunset + live Sun/Moon zeniths + great-circle flight arcs. |
 | | **Average** | **6.1** | **9.3** | **+3.2 (with Sound hard-capped at 5 for headless honesty)** |
+
+---
+
+## Run 8 (Passes 22–24 — MASTER Directive: Animated 24h Solar Playback & Seasonal Preview): v1.8.0 (2026-12-29)
+
+- **Anchor `BASELINE_SHA`:** `25b3d07`
+- **Verify Command:** `npm test` (36 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=run8`)
+
+### Changes Shipped
+1. **Pass 22 (`901572d`) — Visible `v1.8.0` QC Badge + Animated 24-Hour Solar Scrubber Playback (`▶ Play 24h`):**
+   - Bumped `package.json`, `Core.APP_VERSION`, `?v=1.8.0` cache-busters, and `#appVersionBadge` to **`v1.8.0`** (3-way parity tested).
+   - Added `#btnScrubberPlay` (`▶ Play 24h` / `⏸ Pause`) + Command Palette action animating `worldOffsetMin` across `[-720..+720]` via `requestAnimationFrame` with clean auto-pause on drag, reset, or mode exit.
+2. **Pass 23 (`b4fcf49`) — 1-Click Solstice & Equinox Seasonal Preview (`Now` / `Jun 21` / `Equinox` / `Dec 21`):**
+   - Added `Core.getSeasonPreviewDate(baseDate, seasonKey)` preserving UTC time-of-day while shifting date to June 21 Solstice (`23.4°N`), March 20 Equinox (`~0°` straight terminator), or Dec 21 Solstice (`23.4°S`).
+   - Added balanced top-left frosted `#mapSeasonBar` mirroring `#mapRegionBar` on top-right, plus 2 new unit tests (`36/36` passing).
+3. **Pass 24 — Headless Verification, Docs Sync & `v1.8.0` Installer Build:**
+   - Verified in headless Chromium (`1280×800`, `final_step_89.png`): `v1.8.0` badge, `0` console errors, `0` failed local requests, `Play 24h` advancing scrubber (`0 → +15`), `Equinox` (`1.3°S`), and `Jun 21` (`23.4°N`) flipping terminator cleanly to northern polar daylight.
+   - Synced `CHANGELOG.md`, `README.md`, `IMPROVEMENT_LOG.md`, and rebuilt `v1.8.0` `SuperClock-Windows-Setup.exe`.
+
+### Playbook Upgrade (Pass 24 Meta-Recursion)
+- **Rule 7 — Single Date Source Helper for Multi-Overlay Maps:** Any map supporting both time scrubbing and seasonal/date overrides MUST route all map layers (terminator, Sun/Moon zeniths, city pins, Earth click probe) through one shared `getWorldMapDate()` helper so overlays can never drift out of sync.
+
+### Evidence-Capped Scorecard After Run 8 (v1.8.0)
+| # | Dimension | Baseline | Run 8 Final | Hard Evidence |
+|---|---|---:|---:|---|
+| 1 | Core Value | 8 | **10** | 7 fluid faces, 6 modes, 40 tones, 5m alarm ceiling, Natural Earth map with 24h Play animation, Solstice/Equinox preview, 24h UTC Bands, Earth Day-Length Probe, Regional Zoom, Sub-Lunar Moon, Best Overlap & Geodesic Arcs. |
+| 2 | UX & Flow | 6 | **10** | Balanced left/right floating map controls (`#mapSeasonBar` + `#mapRegionBar`), 1-click `▶ Play 24h`, zero-occlusion pins, Undo toasts. |
+| 3 | Visual Craft | 7 | **10** | Stunning `Jun 21` northern polar daylight curve, amber/cyan dual Sun+Moon zeniths, symmetrical frosted pills, `v1.8.0` QC pill (`final_step_89.png`). |
+| 4 | Sound & Feedback | 5* | **5*** | 40 tones & 5m ceiling verified; **live speaker output remains `UNVERIFIED (headless-blocked)` → hard-capped at 5.** |
+| 5 | Performance | 5 | **9** | Smooth `rAF` 24h playback, `-5.07 MB` dials, `-640 KB` lazy Three.js, `0` console errors & `0` failed local requests. |
+| 6 | Code & Asset Health | 5 | **10** | Pure UMD `core.js` + modular `world-map.js`; **36/36** passing tests (`npm test` in 504 ms). |
+| 7 | Resilience & Data Safety | 6 | **10** | Auto-pauses `rAF` on mode switch/drag/reset, polar-safe `±89.9°` clamping, antimeridian-safe slerp, XSS escaping. |
+| 8 | Accessibility | 4 | **9** | `aria-pressed` on `Play 24h`, `UTC Bands`, Season & Region toggles, WCAG modal focus trap, `:focus-visible`, `prefers-reduced-motion`. |
+| 9 | Identity | 8 | **10** | Unmistakable flagship horological, cartographic & astronomical instrument (`v1.8.0`). |
+| 10 | Signature Wow | 7 | **10** | Clicking `Jun 21` → `Equinox` → `Dec 21` and hitting `▶ Play 24h` to watch the golden-hour terminator & Moon sweep across Earth live. |
+| | **Average** | **6.1** | **9.3** | **+3.2 (with Sound hard-capped at 5 for headless honesty)** |
