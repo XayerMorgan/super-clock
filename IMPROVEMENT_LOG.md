@@ -1015,3 +1015,24 @@
 
 ### Playbook Upgrade (Pass 72 Meta-Recursion)
 - **Rule 22 — Update Source-Regex Tests Immediately When Extracting Pure Formatters:** When moving inline HTML/tooltip template builders from `app.js` into a feature module (`world-map.js`, `night-sky.js`), update any source-regex assertions in `tests/superclock.test.mjs` to target the new module and add direct functional assertions on the exported formatter.
+
+---
+
+## Run 26 (Passes 73–75 — Complete Map Tooltip Modularization, Celestial Zenith Focus & Help Sync): v2.6.0 (2026-12-30)
+
+- **Anchor `BASELINE_SHA`:** `c57e233`
+- **Verify Command:** `npm test` (74 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=2.6.0`)
+
+### Changes Shipped
+1. **Pass 73 (`cf2cdfc`) — Visible `v2.6.0` QC Badge & Modular `formatProbeTooltip` / `formatRouteTooltip` (`73/73`):**
+   - Bumped `package.json`, `Core.APP_VERSION`, `?v=2.6.0` cache-busters, and `#appVersionBadge` to **`v2.6.0`**.
+   - Extracted `WorldMap.formatProbeTooltip` (adding `nextSolarEvent` countdown to Earth Probe) and `WorldMap.formatRouteTooltip` into `app/world-map.js`, removing all remaining World Map HTML tooltip templates from `app/app.js`.
+2. **Pass 74 (`f88c83f`) — Click-to-Focus Subsolar Sun / Sub-Lunar Moon Zenith & Help Center Sync (`74/74`):**
+   - Wired `#mapSunCore` and `#mapMoonCore` clicks + Command Palette (`Focus Subsolar Sun Zenith`, `Focus Sub-Lunar Moon Zenith`) to smoothly glide directly to the overhead zenith point.
+   - Synced `#helpModal` Tab 3 World Map documentation with all `v2.1–v2.6` capabilities.
+3. **Pass 75 — Headless Verification, Docs Sync & `v2.6.0` Installer Build:**
+   - Verified in headless Chromium (`1280×800`, `final_step_315.png`): `v2.6.0` badge, `0` console errors, `0` failed local requests (`10/10` HTTP `200`), Earth Probe displayed `Sunrise in 11h 21m · Day 11h 10m · 🌅 06:25–17:35 · Antipode 14.2°S, 153.8°E`, and clicking `#mapSunCore` glided cleanly to `Centered on Subsolar Sun (23.2°S, 132.5°W)` (`viewBox="4.96 181.32 180 90"`, `4.0× ↺`).
+   - Synced `CHANGELOG.md`, `IMPROVEMENT_LOG.md`, and rebuilt **`v2.6.0`** `SuperClock-Windows-Setup.exe`.
+
+### Playbook Upgrade (Pass 75 Meta-Recursion)
+- **Rule 23 — Keep In-App Help Center Synced Every Major Feature Cluster:** After shipping a cluster of UI/hotkey upgrades (such as `v2.1–v2.6` World Map enhancements), explicitly audit and update `#helpModal` so first-time users discover every shortcut and capability without leaving the app.

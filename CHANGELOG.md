@@ -2,6 +2,15 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v2.6.0] — Modular Probe/Route Tooltip Engine, Click-to-Focus Sun/Moon Zenith & Synced Help Center
+
+### Refactored & Added
+- **Complete World Map Tooltip Modularization (`app/world-map.js`):** Extracted `WorldMap.formatProbeTooltip` (now including live Sunrise/Sunset countdowns) and `WorldMap.formatRouteTooltip` out of `app/app.js`, consolidating 100% of World Map tooltip rendering inside `app/world-map.js` with XSS-safe unit tests.
+- **Click-to-Focus Subsolar Sun & Sub-Lunar Moon Zenith:** Clicking the golden Sun (`#mapSunCore`) or silver Moon (`#mapMoonCore`) on the World Map — or running `Focus Subsolar Sun Zenith` / `Focus Sub-Lunar Moon Zenith` in `Ctrl+K` — smoothly glides the camera directly to the overhead zenith point.
+- **Synced Help Center Guide & 74-Test Suite:** Updated the in-app Help Center (`#helpModal`) World Map guide with all `v2.1–v2.6` features and bumped 3-way QC to `v2.6.0` with **74/74** passing tests.
+
+---
+
 ## [v2.5.0] — Modular World Map Tooltip Engine & Full Focused-Map Keyboard Shortcuts
 
 ### Refactored & Added
