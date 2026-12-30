@@ -3648,7 +3648,7 @@
       glideToViewBox(targetVb);
     };
 
-    els.btnMapFitCities?.addEventListener('click', () => {
+    const fitActiveCitiesOnMap = () => {
       if (!Core.fitCitiesViewBox) return;
       const now = getWorldMapDate();
       const visible = Core.filterWorldCities
@@ -3662,7 +3662,9 @@
       });
       glideToViewBox(vb);
       showToast(`Framed ${targets.length} ${worldGridFilter === 'all' ? 'pinned' : worldGridFilter} ${targets.length === 1 ? 'city' : 'cities'}`);
-    });
+    };
+
+    els.btnMapFitCities?.addEventListener('click', fitActiveCitiesOnMap);
 
     els.btnMapZoomReset?.addEventListener('click', () => {
       applyMapRegion('global');
@@ -3756,6 +3758,19 @@
         e.preventDefault();
         e.stopPropagation();
         setCustomViewBox(Core.panViewBox(currentMapViewBox, 0, step));
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        e.stopPropagation();
+        fitActiveCitiesOnMap();
+      } else if (e.key === 'g' || e.key === 'G') {
+        e.preventDefault();
+        e.stopPropagation();
+        jumpToHomeGoldenHour();
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        e.stopPropagation();
+        const playing = toggleWorldScrubberPlay();
+        showToast(playing ? 'Animating 24h solar rotation' : 'Paused solar animation');
       }
     });
 
@@ -4069,6 +4084,7 @@
         { title: 'Play / Pause 24h Solar Animation', sub: 'Animate solar terminator & Moon sweep across 24 hours', cat: 'World', run: () => { applyMode('world'); const p = toggleWorldScrubberPlay(); showToast(p ? 'Animating 24h solar rotation' : 'Paused solar animation'); } },
         { title: 'Toggle UTC Timezone Bands', sub: 'Show or hide 24-hour 15° meridian strips on World Map', cat: 'World', run: () => { applyMode('world'); const shown = toggleMapTzBands(); showToast(shown ? 'UTC timezone bands shown' : 'UTC timezone bands hidden'); } },
         { title: 'Toggle Annual Solar Analemma', sub: 'Show or hide figure-8 annual Sun path on World Map', cat: 'World', run: () => { applyMode('world'); const shown = toggleMapAnalemma(); showToast(shown ? 'Solar Analemma shown' : 'Solar Analemma hidden'); } },
+        { title: 'Fit Active Cities on World Map', sub: 'Glide camera to frame all currently filtered/pinned cities', cat: 'World', kbd: 'F', run: () => { applyMode('world'); fitActiveCitiesOnMap(); } },
         { title: 'Jump World Map to Home Golden Hour', sub: 'Glide Time Scrubber to your local sunset Golden Hour', cat: 'World', run: () => { applyMode('world'); jumpToHomeGoldenHour(); } },
         { title: 'Reset World Map View & Overlays', sub: 'Return zoom, season, scrubber, route & probe to live Global defaults', cat: 'World', run: () => { applyMode('world'); resetWorldMapAll(); } },
         { title: 'Sort World Cities West → East', sub: 'Order pinned city cards geographically matching the World Map', cat: 'World', run: () => { applyMode('world'); sortWorldCitiesGeo(); } },

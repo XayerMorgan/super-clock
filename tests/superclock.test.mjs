@@ -780,3 +780,10 @@ test('WorldMap tooltip formatters escape XSS and include Sunrise/Sunset countdow
   assert.match(WorldMap.formatSunTooltip(dt, Core), /Subsolar Zenith/);
   assert.match(WorldMap.formatMoonTooltip(dt, Core), /Sub-Lunar Zenith/);
 });
+
+test('World Map focused keyboard shortcuts (F, G, Space) and Command Palette Fit action are wired', () => {
+  assert.match(appJs, /e\.key === 'f' \|\| e\.key === 'F'/);
+  assert.match(appJs, /e\.key === 'g' \|\| e\.key === 'G'/);
+  assert.match(appJs, /Fit Active Cities on World Map/);
+  assert.match(html, /F to fit active cities/);
+});
