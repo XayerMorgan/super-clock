@@ -3520,15 +3520,81 @@
       els.worldMapTooltip?.classList.add('hidden');
     });
 
+    const setCustomViewBox = (vb) => {
+      currentMapViewBox = vb;
+      els.worldMapSvg?.setAttribute('viewBox', vb.join(' '));
+      const isZoomed = vb[2] < 719;
+      els.worldMapSvg?.classList.toggle('zoomed', isZoomed);
+      if (!isZoomed) {
+        currentMapRegion = 'global';
+        els.mapRegionBtns?.forEach((b) => {
+          const isAct = b.dataset.mapRegion === 'global';
+          b.classList.toggle('active', isAct);
+          b.setAttribute('aria-pressed', String(isAct));
+        });
+      }
+    };
+
     const applyMapRegion = (regionKey) => {
       currentMapRegion = (Core.MAP_REGIONS && Core.MAP_REGIONS[regionKey]) ? regionKey : 'global';
       currentMapViewBox = WorldMap?.setRegion(els.worldMapSvg, currentMapRegion, Core) || [0, 0, 720, 360];
+      els.worldMapSvg?.classList.toggle('zoomed', currentMapViewBox[2] < 719);
       els.mapRegionBtns?.forEach((b) => {
         const isAct = b.dataset.mapRegion === currentMapRegion;
         b.classList.toggle('active', isAct);
         b.setAttribute('aria-pressed', String(isAct));
       });
     };
+
+    // Smooth wheel zoom (centered on pointer) + drag-to-pan + double-click reset
+    let mapPanning = false;
+    let mapDidDrag = false;
+    let mapPanStart = { x: 0, y: 0, vb: [0, 0, 720, 360] };
+
+    els.worldMapSvg?.addEventListener('wheel', (e) => {
+      if (!Core.zoomViewBox || !Core.clientPointToSvgCoords) return;
+      e.preventDefault();
+      const rect = els.worldMapSvg.getBoundingClientRect();
+      const anchor = Core.clientPointToSvgCoords(e.clientX, e.clientY, rect, currentMapViewBox);
+      const factor = e.deltaY < 0 ? 0.82 : 1.22;
+      const nextVb = Core.zoomViewBox(currentMapViewBox, factor, anchor.x, anchor.y);
+      setCustomViewBox(nextVb);
+      els.worldMapTooltip?.classList.add('hidden');
+    }, { passive: false });
+
+    els.worldMapSvg?.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || e.target.closest('.map-pin-hit')) return;
+      if (currentMapViewBox[2] >= 719) return;
+      mapPanning = true;
+      mapDidDrag = false;
+      mapPanStart = { x: e.clientX, y: e.clientY, vb: [...currentMapViewBox] };
+      els.worldMapSvg.classList.add('panning');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!mapPanning || !els.worldMapSvg || !Core.panViewBox) return;
+      const dxPx = e.clientX - mapPanStart.x;
+      const dyPx = e.clientY - mapPanStart.y;
+      if (Math.hypot(dxPx, dyPx) > 4) mapDidDrag = true;
+      const rect = els.worldMapSvg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const scale = Math.min(rect.width / mapPanStart.vb[2], rect.height / mapPanStart.vb[3]);
+      const nextVb = Core.panViewBox(mapPanStart.vb, -dxPx / scale, -dyPx / scale);
+      setCustomViewBox(nextVb);
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!mapPanning) return;
+      mapPanning = false;
+      els.worldMapSvg?.classList.remove('panning');
+    });
+
+    els.worldMapSvg?.addEventListener('dblclick', (e) => {
+      if (e.target.closest('.map-pin-hit')) return;
+      applyMapRegion('global');
+      els.worldMapTooltip?.classList.add('hidden');
+      showToast('Map reset to Global view');
+    });
 
     els.mapRegionBtns?.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -3556,6 +3622,7 @@
     });
 
     els.worldMapSvg?.addEventListener('click', (e) => {
+      if (mapDidDrag) { mapDidDrag = false; return; }
       if (e.target.closest('.map-pin-hit')) return;
       if (!els.worldMapSvg || !Core.xyToLonLat) return;
       const rect = els.worldMapSvg.getBoundingClientRect();

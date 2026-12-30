@@ -1859,6 +1859,15 @@ input:focus, select:focus {
   display: block;
   border-radius: 10px;
   border: 1px solid var(--border-subtle);
+  touch-action: none;
+}
+
+.world-map-svg.zoomed {
+  cursor: grab;
+}
+
+.world-map-svg.panning {
+  cursor: grabbing;
 }
 
 .world-map-legend {

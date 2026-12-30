@@ -4,7 +4,7 @@
 ((root) => {
   'use strict';
 
-  const APP_VERSION = '1.8.0';
+  const APP_VERSION = '1.9.0';
   const VALID_THEMES = new Set(['obsidian', 'braun', 'cyber', 'solaris', 'arctic']);
   const VALID_FACES = new Set(['chrono', 'flip', 'orbital', 'editorial', 'word', 'grandfather', 'sundial']);
   const VALID_MODES = new Set(['clock', 'alarms', 'timers', 'stopwatch', 'world', 'sky']);
@@ -513,6 +513,30 @@
     };
   }
 
+  /**
+   * Smoothly zooms a 2:1 SVG viewBox around (anchorX, anchorY), clamped to 1x..4x inside 720x360.
+   */
+  function zoomViewBox(vb, factor, anchorX = 360, anchorY = 180) {
+    const [vx, vy, vw, vh] = vb || [0, 0, 720, 360];
+    const newW = Math.max(180, Math.min(720, vw * factor));
+    const newH = newW / 2;
+    const rx = vw > 0 ? (anchorX - vx) / vw : 0.5;
+    const ry = vh > 0 ? (anchorY - vy) / vh : 0.5;
+    const nx = Math.max(0, Math.min(720 - newW, anchorX - rx * newW));
+    const ny = Math.max(0, Math.min(360 - newH, anchorY - ry * newH));
+    return [Number(nx.toFixed(2)), Number(ny.toFixed(2)), Number(newW.toFixed(2)), Number(newH.toFixed(2))];
+  }
+
+  /**
+   * Pans a 2:1 SVG viewBox by (dx, dy) in SVG units, clamped inside 720x360.
+   */
+  function panViewBox(vb, dx, dy) {
+    const [vx, vy, vw, vh] = vb || [0, 0, 720, 360];
+    const nx = Math.max(0, Math.min(720 - vw, vx + dx));
+    const ny = Math.max(0, Math.min(360 - vh, vy + dy));
+    return [Number(nx.toFixed(2)), Number(ny.toFixed(2)), vw, vh];
+  }
+
   function computeSublunar(date = new Date()) {
     const { ra, dec } = approxMoonRaDec(date);
     const gmst = computeLSTHours(date, 0);
@@ -575,6 +599,8 @@
     sampleGreatCirclePaths,
     MAP_REGIONS,
     clientPointToSvgCoords,
+    zoomViewBox,
+    panViewBox,
     boxesOverlap,
     nudgeLabelPosition
   };
