@@ -4,7 +4,7 @@
 ((root) => {
   'use strict';
 
-  const APP_VERSION = '2.3.0';
+  const APP_VERSION = '2.4.0';
   const VALID_THEMES = new Set(['obsidian', 'braun', 'cyber', 'solaris', 'arctic']);
   const VALID_FACES = new Set(['chrono', 'flip', 'orbital', 'editorial', 'word', 'grandfather', 'sundial']);
   const VALID_MODES = new Set(['clock', 'alarms', 'timers', 'stopwatch', 'world', 'sky']);
@@ -913,6 +913,40 @@
     return { utcOffsetMin, utcLabel, relMinutes, relLabel };
   }
 
+  function fitCitiesViewBox(cities = [], catalog = [], paddingPct = 0.2, W = 720, H = 360) {
+    if (!Array.isArray(cities) || !cities.length) return [0, 0, W, H];
+    const pts = [];
+    for (const c of cities) {
+      const cat = findCityInCatalog(c, catalog);
+      if (!cat || !Number.isFinite(cat.lat) || !Number.isFinite(cat.lon)) continue;
+      pts.push(lonLatToXY(cat.lon, cat.lat, W, H));
+    }
+    if (!pts.length) return [0, 0, W, H];
+    if (pts.length === 1) {
+      const first = findCityInCatalog(cities[0], catalog);
+      return first ? focusCityViewBox(first.lat, first.lon, 240, W, H) : [0, 0, W, H];
+    }
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const p of pts) {
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.y > maxY) maxY = p.y;
+    }
+    const spanX = maxX - minX;
+    const spanY = maxY - minY;
+    if (spanX > W * 0.85) return [0, 0, W, H];
+    const padMult = 1 + Math.max(0.05, Math.min(0.6, paddingPct)) * 2;
+    let vw = Math.max(180, spanX * padMult, spanY * padMult * 2);
+    vw = Math.min(W, vw);
+    const vh = vw / 2;
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    const vx = Math.max(0, Math.min(W - vw, cx - vw / 2));
+    const vy = Math.max(0, Math.min(H - vh, cy - vh / 2));
+    return [Number(vx.toFixed(1)), Number(vy.toFixed(1)), Number(vw.toFixed(1)), Number(vh.toFixed(1))];
+  }
+
   const api = {
     APP_VERSION,
     VALID_THEMES,
@@ -965,6 +999,7 @@
     zoomViewBox,
     panViewBox,
     focusCityViewBox,
+    fitCitiesViewBox,
     lerpViewBox,
     boxesOverlap,
     nudgeLabelPosition

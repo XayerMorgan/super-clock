@@ -288,6 +288,7 @@
     worldOverlapPill: $('worldOverlapPill'),
     btnBestOverlap: $('btnBestOverlap'),
     btnMapRoute: $('btnMapRoute'),
+    btnMapFitCities: $('btnMapFitCities'),
 
     // Night Sky
     skyCanvas: $('skyCanvas'),
@@ -3668,6 +3669,22 @@
       });
       glideToViewBox(targetVb);
     };
+
+    els.btnMapFitCities?.addEventListener('click', () => {
+      if (!Core.fitCitiesViewBox) return;
+      const now = getWorldMapDate();
+      const visible = Core.filterWorldCities
+        ? Core.filterWorldCities(state.worldCities, worldGridFilter, now).map((x) => x.city)
+        : state.worldCities;
+      const targets = visible.length ? visible : state.worldCities;
+      const vb = Core.fitCitiesViewBox(targets, CITY_CATALOG);
+      els.mapRegionBtns?.forEach((b) => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      glideToViewBox(vb);
+      showToast(`Framed ${targets.length} ${worldGridFilter === 'all' ? 'pinned' : worldGridFilter} ${targets.length === 1 ? 'city' : 'cities'}`);
+    });
 
     els.btnMapZoomReset?.addEventListener('click', () => {
       applyMapRegion('global');

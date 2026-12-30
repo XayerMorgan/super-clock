@@ -732,3 +732,18 @@ test('Core.getTimezoneOffsets computes exact UTC and relative delta labels inclu
   assert.equal(utc.utcLabel, 'UTC');
   assert.equal(utc.relLabel, '+6h');
 });
+
+test('Core.fitCitiesViewBox computes exact 2:1 regional viewBox framing active cities', () => {
+  const catalog = [
+    { name: 'Phoenix, AZ', tz: 'America/Phoenix', lat: 33.45, lon: -112.07 },
+    { name: 'Austin', tz: 'America/Chicago', lat: 30.27, lon: -97.74 },
+    { name: 'New York', tz: 'America/New_York', lat: 40.71, lon: -74.01 }
+  ];
+  const vb = Core.fitCitiesViewBox(catalog, catalog);
+  assert.equal(vb.length, 4);
+  assert.ok(Math.abs(vb[2] / vb[3] - 2) < 0.02, 'viewBox must stay exact 2:1');
+  assert.ok(vb[2] < 360, 'regional US cities should zoom in tightly');
+  assert.ok(vb[0] >= 0 && vb[1] >= 0 && vb[0] + vb[2] <= 720.1 && vb[1] + vb[3] <= 360.1);
+  assert.deepEqual(Core.fitCitiesViewBox([], catalog), [0, 0, 720, 360]);
+  assert.match(html, /id="btnMapFitCities"/);
+});
