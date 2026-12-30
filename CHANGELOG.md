@@ -2,6 +2,15 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v2.4.0] — 1-Click Auto-Fit Active Cities Framing & Live Sunrise/Sunset Countdown Tooltips
+
+### Added & Improved
+- **1-Click `Fit` Active Cities Camera Framing (`Core.fitCitiesViewBox` + `#btnMapFitCities`):** Added a smart `Fit` button in `#mapRegionBar` that computes the tightest exact `2:1` equirectangular `viewBox` around the currently visible/filtered cities and smoothly glides the camera (`220 ms` cubic-ease-out) — e.g., clicking `💼 Work 9–5` then `Fit` zooms cleanly to `4.0×` around your active working-hours team.
+- **Live Sunrise / Sunset Countdown in Map Tooltips (`Core.inspectEarthPoint` `nextSolarEvent`):** Hovering any pinned city (or probing any point on Earth) now displays exact remaining daylight or night (`Sun +30° · Sunset in 3h 13m` / `Sunrise in 6h 25m` / `Polar Day` / `Polar Night`).
+- **70-Test Milestone & Refreshed World Atlas Gallery:** Bumped `package.json`, `app/core.js`, and `#appVersionBadge` to `v2.4.0` with **70/70** passing tests and updated `docs/screenshot-world.png`.
+
+---
+
 ## [v2.3.0] — Synchronized World Map Filter Spotlight & DST-Accurate UTC/Relative Offset Badges
 
 ### Added & Improved

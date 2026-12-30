@@ -975,3 +975,23 @@
 
 ### Playbook Upgrade (Pass 66 Meta-Recursion)
 - **Rule 20 — Single Shared Predicate Across Map & List Views:** Whenever a view pairs a spatial visualization (SVG map) with a companion list/grid, both surfaces MUST invoke the exact same pure predicate (`Core.filterWorldCities`) so spatial highlights and list counts can never drift out of sync.
+
+---
+
+## Run 24 (Passes 67–69 — Smart Auto-Fit Framing & Live Sunrise/Sunset Countdowns): v2.4.0 (2026-12-30)
+
+- **Anchor `BASELINE_SHA`:** `3403a6d`
+- **Verify Command:** `npm test` (70 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=2.4.0`)
+
+### Changes Shipped
+1. **Pass 67 (`e606d59`) — Visible `v2.4.0` QC Badge & 1-Click `Fit` Active Cities Camera Framing (`69/69`):**
+   - Bumped `package.json`, `Core.APP_VERSION`, `?v=2.4.0` cache-busters, and `#appVersionBadge` to **`v2.4.0`**.
+   - Added pure exact-`2:1` `Core.fitCitiesViewBox()` and wired `#btnMapFitCities` (`Fit`) in `#mapRegionBar` to smoothly glide to frame the active filtered city set.
+2. **Pass 68 (`f9fcf6c`) — Live Sunrise / Sunset Countdown in `Core.inspectEarthPoint` & Map Tooltips (`70/70`):**
+   - Added `nextSolarEvent` (`Sunset in 3h 13m` / `Sunrise in …` / `Polar Day` / `Polar Night`) to `Core.inspectEarthPoint()` and surfaced it in pinned city hover tooltips.
+3. **Pass 69 — Headless Verification, Gallery Refresh, Docs Sync & `v2.4.0` Installer Build:**
+   - Verified in headless Chromium (`1280×800`, `final_step_295.png`): `v2.4.0` badge, `0` console errors, `0` failed local requests (`10/10` HTTP `200`), `Work 9–5` + `Fit` glided to `viewBox="83.9 62.8 180 90"` (`4.0× ↺`), and hovering Austin displayed `☀️ Austin · 02:20 PM — Sun +30° · Sunset in 3h 13m · Click to copy`.
+   - Refreshed `docs/screenshot-world.png`, synced `CHANGELOG.md` and `IMPROVEMENT_LOG.md`, and rebuilt **`v2.4.0`** `SuperClock-Windows-Setup.exe`.
+
+### Playbook Upgrade (Pass 69 Meta-Recursion)
+- **Rule 21 — Derive Countdown UX Directly from Existing Ephemeris Fields:** Before adding new math loops, check whether high-value countdown copy (like `Sunset in 3h 13m`) can be derived directly in $O(1)$ from already-computed ephemeris outputs (`solarTime24`, `sunrise24`, `sunset24`) for zero extra frame cost.
