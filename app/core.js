@@ -4,7 +4,7 @@
 ((root) => {
   'use strict';
 
-  const APP_VERSION = '1.14.0';
+  const APP_VERSION = '1.15.0';
   const VALID_THEMES = new Set(['obsidian', 'braun', 'cyber', 'solaris', 'arctic']);
   const VALID_FACES = new Set(['chrono', 'flip', 'orbital', 'editorial', 'word', 'grandfather', 'sundial']);
   const VALID_MODES = new Set(['clock', 'alarms', 'timers', 'stopwatch', 'world', 'sky']);
@@ -596,6 +596,19 @@
     return [Number(nx.toFixed(2)), Number(ny.toFixed(2)), vw, vh];
   }
 
+  /**
+   * Computes a centered, exact 2:1, bounds-clamped viewBox focused on (lat, lon) at zoomFactor (1..4).
+   */
+  function focusCityViewBox(lat, lon, zoomFactor = 2.4) {
+    const z = Math.max(1, Math.min(4, Number(zoomFactor) || 2.4));
+    const vw = Number((720 / z).toFixed(2));
+    const vh = Number((vw / 2).toFixed(2));
+    const { x, y } = lonLatToXY(lon, lat, 720, 360);
+    const vx = Number(Math.max(0, Math.min(720 - vw, x - vw / 2)).toFixed(2));
+    const vy = Number(Math.max(0, Math.min(360 - vh, y - vh / 2)).toFixed(2));
+    return [vx, vy, vw, vh];
+  }
+
   function computeEquationOfTimeMin(doy) {
     const B = (2 * Math.PI / 365) * (doy - 81);
     return 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
@@ -760,6 +773,7 @@
     clientPointToSvgCoords,
     zoomViewBox,
     panViewBox,
+    focusCityViewBox,
     boxesOverlap,
     nudgeLabelPosition
   };

@@ -1621,6 +1621,22 @@
     return show;
   }
 
+  function syncProbeReticleScale() {
+    const zs = Math.max(0.32, Math.min(1, currentMapViewBox[2] / 720));
+    if (els.mapProbeRing && els.mapProbeDot) {
+      els.mapProbeRing.setAttribute('r', (8 * zs).toFixed(2));
+      els.mapProbeRing.setAttribute('stroke-width', (1.2 * zs).toFixed(2));
+      els.mapProbeRing.setAttribute('stroke-dasharray', `${(2 * zs).toFixed(1)} ${(2 * zs).toFixed(1)}`);
+      els.mapProbeDot.setAttribute('r', (2.5 * zs).toFixed(2));
+    }
+    if (els.mapAntipodeRing && els.mapAntipodeDot) {
+      els.mapAntipodeRing.setAttribute('r', (6.5 * zs).toFixed(2));
+      els.mapAntipodeRing.setAttribute('stroke-width', (1.1 * zs).toFixed(2));
+      els.mapAntipodeRing.setAttribute('stroke-dasharray', `${(2 * zs).toFixed(1)} ${(2 * zs).toFixed(1)}`);
+      els.mapAntipodeDot.setAttribute('r', (2 * zs).toFixed(2));
+    }
+  }
+
   function renderWorldMap(now) {
     if (els.worldOverlapPill && Core.countBusinessHoursCities) {
       const { open, total } = Core.countBusinessHoursCities(state.worldCities, now);
@@ -1642,6 +1658,7 @@
     if (els.mapAnalemma && !els.mapAnalemma.classList.contains('hidden')) {
       WorldMap?.renderAnalemma?.(els.mapAnalemma, now, Core);
     }
+    syncProbeReticleScale();
   }
 
   // ==================== NIGHT SKY PLANISPHERE ENGINE (Location-Based Astronomy) ====================
@@ -3875,6 +3892,7 @@
         els.mapProbeDot.setAttribute('cy', svgY.toFixed(1));
         els.mapProbeGroup.classList.remove('hidden');
       }
+      syncProbeReticleScale();
       let antiPart = '';
       if (Core.computeAntipode && Core.lonLatToXY && els.mapAntipodeGroup && els.mapAntipodeRing && els.mapAntipodeDot) {
         const anti = Core.computeAntipode(lat, lon);
