@@ -242,6 +242,7 @@
     worldMapCard: $('worldMapCard'),
     worldMapSvg: $('worldMapSvg'),
     worldMapTooltip: $('worldMapTooltip'),
+    mapRegionBtns: document.querySelectorAll('#mapRegionBar .map-region-btn'),
     mapProbeGroup: $('mapProbeGroup'),
     mapProbeRing: $('mapProbeRing'),
     mapProbeDot: $('mapProbeDot'),
@@ -1434,6 +1435,8 @@
   // ==================== WORLD MAP & FOLLOW-THE-SUN TERMINATOR ====================
   const WorldMap = window.SuperWorldMap || null;
   let highlightedMapCity = '';
+  let currentMapRegion = 'global';
+  let currentMapViewBox = [0, 0, 720, 360];
   let routeMeasureActive = false;
   let routeOriginCity = null;
   let routeDestCity = null;
@@ -3443,13 +3446,31 @@
       els.worldMapTooltip?.classList.add('hidden');
     });
 
+    const applyMapRegion = (regionKey) => {
+      currentMapRegion = (Core.MAP_REGIONS && Core.MAP_REGIONS[regionKey]) ? regionKey : 'global';
+      currentMapViewBox = WorldMap?.setRegion(els.worldMapSvg, currentMapRegion, Core) || [0, 0, 720, 360];
+      els.mapRegionBtns?.forEach((b) => {
+        const isAct = b.dataset.mapRegion === currentMapRegion;
+        b.classList.toggle('active', isAct);
+        b.setAttribute('aria-pressed', String(isAct));
+      });
+    };
+
+    els.mapRegionBtns?.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyMapRegion(btn.dataset.mapRegion);
+        els.worldMapTooltip?.classList.add('hidden');
+      });
+    });
+
     els.worldMapSvg?.addEventListener('click', (e) => {
       if (e.target.closest('.map-pin-hit')) return;
       if (!els.worldMapSvg || !Core.xyToLonLat) return;
       const rect = els.worldMapSvg.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      const svgX = ((e.clientX - rect.left) / rect.width) * 720;
-      const svgY = ((e.clientY - rect.top) / rect.height) * 360;
+      const { x: svgX, y: svgY } = Core.clientPointToSvgCoords
+        ? Core.clientPointToSvgCoords(e.clientX, e.clientY, rect, currentMapViewBox)
+        : { x: ((e.clientX - rect.left) / rect.width) * 720, y: ((e.clientY - rect.top) / rect.height) * 360 };
       const { lon, lat } = Core.xyToLonLat(svgX, svgY, 720, 360);
       const now = new Date(Date.now() + worldOffsetMin * 60000);
       const info = Core.inspectEarthPoint(lat, lon, now);

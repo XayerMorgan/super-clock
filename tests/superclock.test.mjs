@@ -333,3 +333,11 @@ test('Core geodesic flight math: haversineKm, estimateFlightTime, and antimeridi
   const paths = Core.sampleGreatCirclePaths(30.27, -97.74, 35.68, 139.65, 48, 720, 360);
   assert.equal(paths.length, 2, 'Trans-Pacific Austin <-> Tokyo arc must split cleanly into 2 segments across ±180°');
 });
+
+test('Core.clientPointToSvgCoords maps pointer coordinates accurately inside zoomed regional viewBox', () => {
+  const vb = Core.MAP_REGIONS.americas.vb; // [45, 35, 290, 275]
+  const rect = { left: 100, top: 50, width: 580, height: 550 }; // exact 2x scale
+  const mid = Core.clientPointToSvgCoords(100 + 290, 50 + 275, rect, vb);
+  assert.ok(Math.abs(mid.x - (45 + 145)) < 0.01);
+  assert.ok(Math.abs(mid.y - (35 + 137.5)) < 0.01);
+});

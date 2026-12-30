@@ -4,7 +4,7 @@
 ((root) => {
   'use strict';
 
-  const APP_VERSION = '1.5.0';
+  const APP_VERSION = '1.6.0';
   const VALID_THEMES = new Set(['obsidian', 'braun', 'cyber', 'solaris', 'arctic']);
   const VALID_FACES = new Set(['chrono', 'flip', 'orbital', 'editorial', 'word', 'grandfather', 'sundial']);
   const VALID_MODES = new Set(['clock', 'alarms', 'timers', 'stopwatch', 'world', 'sky']);
@@ -454,6 +454,33 @@
     );
   }
 
+  const MAP_REGIONS = {
+    global: { label: 'Global', vb: [0, 0, 720, 360] },
+    americas: { label: 'Americas', vb: [45, 35, 290, 275] },
+    europe: { label: 'Europe', vb: [295, 22, 200, 220] },
+    asia: { label: 'Asia-Pacific', vb: [430, 42, 285, 270] }
+  };
+
+  /**
+   * Maps a client pointer coordinate inside an SVG with preserveAspectRatio="xMidYMid meet"
+   * into exact SVG viewBox coordinates (accurate at any regional zoom level).
+   */
+  function clientPointToSvgCoords(clientX, clientY, rect, vb) {
+    const [vx, vy, vw, vh] = vb || [0, 0, 720, 360];
+    if (!rect || !rect.width || !rect.height) return { x: vx + vw / 2, y: vy + vh / 2 };
+    const scale = Math.min(rect.width / vw, rect.height / vh);
+    const renderedW = vw * scale;
+    const renderedH = vh * scale;
+    const padX = (rect.width - renderedW) / 2;
+    const padY = (rect.height - renderedH) / 2;
+    const x = vx + (clientX - rect.left - padX) / scale;
+    const y = vy + (clientY - rect.top - padY) / scale;
+    return {
+      x: Math.max(0, Math.min(720, x)),
+      y: Math.max(0, Math.min(360, y))
+    };
+  }
+
   const api = {
     APP_VERSION,
     VALID_THEMES,
@@ -487,6 +514,8 @@
     haversineKm,
     estimateFlightTime,
     sampleGreatCirclePaths,
+    MAP_REGIONS,
+    clientPointToSvgCoords,
     boxesOverlap,
     nudgeLabelPosition
   };

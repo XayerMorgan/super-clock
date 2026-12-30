@@ -275,7 +275,14 @@
     return { km, mi, flight, segments: paths.length };
   }
 
-  const api = { W, H, ensureGeometry, buildGrid, render, renderFlightArc };
+  function setRegion(svgEl, regionKey, core) {
+    const regions = core?.MAP_REGIONS || { global: { vb: [0, 0, 720, 360] } };
+    const reg = regions[regionKey] || regions.global;
+    if (svgEl) svgEl.setAttribute('viewBox', reg.vb.join(' '));
+    return reg.vb;
+  }
+
+  const api = { W, H, ensureGeometry, buildGrid, render, renderFlightArc, setRegion };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {
