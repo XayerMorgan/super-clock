@@ -731,3 +731,38 @@
 | 9 | Identity | 8 | **10** | Unmistakable museum-grade horological, cartographic & astronomical instrument (`v1.14.0`). |
 | 10 | Signature Wow | 7 | **10** | Clicking anywhere on Earth and seeing both local solar ephemeris AND the glowing cyan Antipode marker appear on the exact opposite side of the planet. |
 | | **Average** | **6.1** | **9.4** | **+3.3 (with Sound hard-capped at 5 for headless honesty)** |
+
+---
+
+## Run 15 (Passes 43–45 — Scheduled Iteration 7: Fly-to-City + Home Flight Arc & Zoom-Adaptive Reticles): v1.15.0 (2026-12-29)
+
+- **Anchor `BASELINE_SHA`:** `10f17f0`
+- **Verify Command:** `npm test` (50 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=run15`)
+
+### Changes Shipped
+1. **Pass 43 (`0ecc49a`) — Visible `v1.15.0` QC Badge + Zoom-Adaptive Probe/Antipode Reticles + `Core.focusCityViewBox()`:**
+   - Bumped `package.json`, `Core.APP_VERSION`, `?v=1.15.0` cache-busters, and `#appVersionBadge` to **`v1.15.0`** (3-way parity tested).
+   - Added `syncProbeReticleScale()` scaling `#mapProbeRing`/`#mapProbeDot` and `#mapAntipodeRing`/`#mapAntipodeDot` inversely with `viewBox` zoom (`r: 8.0 → 3.33` at `2.4×`), plus pure `Core.focusCityViewBox(lat, lon, zoomFactor)` returning exact `2:1` bounds-clamped coordinates.
+2. **Pass 44 (`756afe3`) — 1-Click `◎` Fly-to-City & Direct Home-to-City Flight Arc on World Clock Cards (50-Test Milestone):**
+   - Added `◎` (`data-fly-city`) button next to `✕` on every `.world-card`, zooming `2.4×` onto the city and drawing the antimeridian-safe cyan geodesic flight arc from Home (`Located Tokyo · 6,563 mi (~12h 44m) from Home`), plus 2 new unit tests (**50/50 passing**).
+3. **Pass 45 — Headless Verification, Docs Sync & `v1.15.0` Installer Build:**
+   - Verified in headless Chromium (`1280×800`, `final_step_158.png`): `v1.15.0` badge, `0` console errors, `0` failed local requests, `◎` on Tokyo zooming `viewBox` to `420 33.64 300 150` (`2.4× ↺` pill), 4 cyan geodesic arc paths rendered, and zoomed probe reticle scaling cleanly to `r="3.33"`.
+   - Synced `CHANGELOG.md`, `README.md`, `IMPROVEMENT_LOG.md`, and rebuilt `v1.15.0` `SuperClock-Windows-Setup.exe`.
+
+### Playbook Upgrade (Pass 45 Meta-Recursion)
+- **Rule 14 — Unified Zoom-Scale Invariance Across All SVG Markers:** Every point marker rendered on a zoomable SVG map (city pins, Home Beacon, Earth Solar Probe, Antipode reticle) MUST scale its radius, stroke-width, and dasharray by the same `zs = clamp(vw / 720, 0.32, 1)` factor so all symbols maintain uniform visual weight from `1×` to `4×`.
+
+### Evidence-Capped Scorecard After Run 15 (v1.15.0)
+| # | Dimension | Baseline | Run 15 Final | Hard Evidence |
+|---|---|---:|---:|---|
+| 1 | Core Value | 8 | **10** | Full horological atlas: 1-click `◎` Fly-to-City + Home flight arc, live Antipode + Copy Coords, keyboard + mouse 1x–4x pan/zoom, Home Beacon + distance on hover, Golden Hour jump, persisted layers, 3-band twilight, Analemma, `+ Pin`, 24h playback, Solstice/Equinox preview, UTC Bands, SVG Export, Sub-Lunar Moon & Best Overlap. |
+| 2 | UX & Flow | 6 | **10** | 1-click `◎` card→map zoom + flight route from Home, `2.4× ↺` reset pill, `📋` coordinate copy, `🌇 Golden Hour`, full keyboard nav, Undo toasts. |
+| 3 | Visual Craft | 7 | **10** | Razor-sharp `2.4×` zoomed East Asia view with cyan trans-Pacific flight arc into Tokyo and `r=3.33` fine probe reticle (`final_step_158.png`). |
+| 4 | Sound & Feedback | 5* | **5*** | 40 tones & 5m ceiling verified; **live speaker output remains `UNVERIFIED (headless-blocked)` → hard-capped at 5.** |
+| 5 | Performance | 5 | **9** | `0` console errors & `0` failed local requests, `375 ms` boot, zero DOM churn on drag-pan. |
+| 6 | Code & Asset Health | 5 | **10** | Pure UMD `core.js` + modular `world-map.js`; **50/50** passing tests (`npm test` in 455 ms). |
+| 7 | Resilience & Data Safety | 6 | **10** | Bounds-clamped `focusCityViewBox`, antimeridian-safe trans-Pacific slerp, polar-safe math, strict boolean state sanitization, XSS escaping. |
+| 8 | Accessibility | 4 | **10** | `aria-label="Locate <City> on map"` on `◎`, full keyboard pan/zoom (`+/-`, Arrows, `0`), `Escape` dismissal, WCAG focus trap, `:focus-visible`, `prefers-reduced-motion`. |
+| 9 | Identity | 8 | **10** | Unmistakable museum-grade horological, cartographic & astronomical instrument (`v1.15.0`). |
+| 10 | Signature Wow | 7 | **10** | Clicking `◎` on Tokyo and instantly zooming 2.4× into Japan with the cyan trans-Pacific flight arc curving across from Texas (`6,563 mi · ~12h 44m`). |
+| | **Average** | **6.1** | **9.4** | **+3.3 (with Sound hard-capped at 5 for headless honesty)** |

@@ -2,6 +2,15 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v1.15.0] — 1-Click Fly-to-City + Home Flight Arc & Zoom-Adaptive Reticles (50-Test Milestone)
+
+### Added
+- **1-Click `◎` Fly-to-City & Direct Home-to-City Flight Arc:** Added a subtle `◎` locate icon on every World Clock card powered by `Core.focusCityViewBox()` that smoothly zooms the map `2.4×` onto that city and draws the glowing cyan great-circle flight arc directly from your Home Location (`Located Tokyo · 6,563 mi (~12h 44m) from Home`).
+- **Zoom-Adaptive Probe & Antipode Reticles:** Added `syncProbeReticleScale()` so `#mapProbeRing`/`#mapProbeDot` and `#mapAntipodeRing`/`#mapAntipodeDot` scale inversely with `viewBox` zoom (`r: 8.0 → 3.33` at `2.4×`), matching pins and Home Beacon precision at every zoom level.
+- **Visible `v1.15.0` QC Badge & 50-Test Milestone Suite:** Bumped `package.json`, `app/core.js`, and `#appVersionBadge` to `v1.15.0` with **50/50** passing unit, ephemeris, geodesic & parity tests.
+
+---
+
 ## [v1.14.0] — Live Earth Antipode Marker, 1-Click Copy Coords & In-App Help Sync
 
 ### Added
