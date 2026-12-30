@@ -599,6 +599,56 @@
     return { paths, minLat, maxLat };
   }
 
+  /**
+   * Computes a closed SVG path for the Earth shadow below a given solar altitude
+   * (0° horizon, -6° civil twilight, -18° astronomical night).
+   */
+  function computeTerminatorBandPath(declDeg, subLon, depressionDeg = 0, W = 720, H = 360) {
+    const RAD = Math.PI / 180;
+    const declRad = (Math.abs(declDeg) < 0.3 ? (declDeg >= 0 ? 0.3 : -0.3) : declDeg) * RAD;
+    const k = Math.sin(depressionDeg * RAD);
+    const a = Math.sin(declRad);
+    const cosD = Math.cos(declRad);
+    const nightY = declRad >= 0 ? H : 0;
+    const dayY = declRad >= 0 ? 0 : H;
+    const latToY = (latRad) => ((90 - (latRad / RAD)) / 180) * H;
+    const normPi = (t) => {
+      let v = t;
+      while (v > Math.PI) v -= 2 * Math.PI;
+      while (v < -Math.PI) v += 2 * Math.PI;
+      return v;
+    };
+
+    const pts = [];
+    for (let x = 0; x <= W; x += 6) {
+      const lon = (x / W) * 360 - 180;
+      const b = cosD * Math.cos((lon - subLon) * RAD);
+      const R = Math.hypot(a, b);
+      let y;
+      if (R < 1e-6) {
+        y = nightY;
+      } else {
+        const ratio = k / R;
+        if (ratio <= -1) {
+          y = nightY;
+        } else if (ratio >= 1) {
+          y = dayY;
+        } else {
+          const phi = Math.atan2(b, a);
+          const as = Math.asin(ratio);
+          const t1 = normPi(as - phi);
+          const t2 = normPi(Math.PI - as - phi);
+          const latRad = Math.abs(t1) <= Math.PI / 2 + 1e-5 ? t1 : t2;
+          const clamped = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, latRad));
+          y = latToY(clamped);
+        }
+      }
+      pts.push([x, y]);
+    }
+    const lineD = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+    return { lineD, fillD: `${lineD} L ${W} ${nightY} L 0 ${nightY} Z`, pts };
+  }
+
   function computeSublunar(date = new Date()) {
     const { ra, dec } = approxMoonRaDec(date);
     const gmst = computeLSTHours(date, 0);
@@ -653,6 +703,7 @@
     computeSubsolar,
     computeEquationOfTimeMin,
     sampleSolarAnalemma,
+    computeTerminatorBandPath,
     computeSublunar,
     getSeasonPreviewDate,
     inspectEarthPoint,

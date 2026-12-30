@@ -454,3 +454,24 @@ test('World Map Solar Analemma overlay and toggle controls are wired with pointe
   assert.match(appJs, /function toggleMapAnalemma\(/);
   assert.match(appJs, /Toggle Annual Solar Analemma/);
 });
+
+test('Core.computeTerminatorBandPath generates layered 0° / -6° / -18° twilight contours', () => {
+  const b0 = Core.computeTerminatorBandPath(23.4, 0, 0, 720, 360);
+  const b6 = Core.computeTerminatorBandPath(23.4, 0, -6, 720, 360);
+  const b18 = Core.computeTerminatorBandPath(23.4, 0, -18, 720, 360);
+  assert.match(b0.fillD, /^M 0\.0 .* L 720 360 L 0 360 Z$/);
+  assert.match(b6.fillD, /^M 0\.0 .* L 720 360 L 0 360 Z$/);
+  assert.match(b18.fillD, /^M 0\.0 .* L 720 360 L 0 360 Z$/);
+  // At subsolar longitude (x=360), deeper depression moves further south (larger y) toward night pole
+  const midIdx = Math.floor(b0.pts.length / 2);
+  assert.ok(b6.pts[midIdx][1] > b0.pts[midIdx][1], '-6° Civil twilight should sit deeper into night hemisphere than 0°');
+  assert.ok(b18.pts[midIdx][1] > b6.pts[midIdx][1], '-18° Astro night should sit deeper into night hemisphere than -6°');
+});
+
+test('World Map unified Layers popover and SVG poster export are wired', () => {
+  assert.match(html, /id="btnMapLayers"/);
+  assert.match(html, /id="mapLayersMenu"/);
+  assert.match(html, /id="btnExportMapSvg"/);
+  assert.match(appJs, /function exportWorldMapSvg\(/);
+  assert.match(appJs, /Export World Map SVG Poster/);
+});

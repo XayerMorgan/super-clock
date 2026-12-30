@@ -726,8 +726,10 @@
 
                 <!-- Follow-the-Sun Ecliptic Arc -->
                 <path id="sunArcPath" fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="5 5" opacity="0.6" />
-                <!-- Real-Time Night Terminator Shadow -->
-                <path id="nightTerminator" fill="#030712" fill-opacity="0.56" />
+                <!-- Layered Atmospheric Twilight & Night Shadow (0° Civil, -6° Nautical, -18° Astro Night) -->
+                <path id="nightTerminator" fill="#030712" fill-opacity="0.26" />
+                <path id="nightCivil" fill="#030712" fill-opacity="0.22" pointer-events="none" />
+                <path id="nightAstro" fill="#02050d" fill-opacity="0.28" pointer-events="none" />
                 <!-- Golden-Hour Twilight Band + Crisp Horizon Line -->
                 <path id="terminatorGlow" fill="none" stroke="var(--accent)" stroke-width="7" opacity="0.16" stroke-linecap="round" />
                 <path id="terminatorLine" fill="none" stroke="var(--accent)" stroke-width="1.25" opacity="0.62" />

@@ -260,6 +260,8 @@
     mapLakes: $('mapLakes'),
     sunArcPath: $('sunArcPath'),
     nightTerminator: $('nightTerminator'),
+    nightCivil: $('nightCivil'),
+    nightAstro: $('nightAstro'),
     terminatorGlow: $('terminatorGlow'),
     terminatorLine: $('terminatorLine'),
     mapSunGlow: $('mapSunGlow'),
@@ -1514,6 +1516,29 @@
       worldPlayRaf = requestAnimationFrame(step);
     };
     worldPlayRaf = requestAnimationFrame(step);
+    return true;
+  }
+
+  function exportWorldMapSvg() {
+    if (!els.worldMapSvg) return false;
+    const cs = getComputedStyle(document.documentElement);
+    const resolveVars = (svgStr) => svgStr.replace(/var\((--[a-zA-Z0-9-]+)\)/g, (_, v) => cs.getPropertyValue(v).trim() || '#f59e0b');
+    const clone = els.worldMapSvg.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', '1440');
+    clone.setAttribute('height', '720');
+    const raw = `<?xml version="1.0" encoding="UTF-8"?>\n${resolveVars(clone.outerHTML)}`;
+    const blob = new Blob([raw], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `super-clock-world-map-v${Core.APP_VERSION || '1.11.0'}.svg`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setMapLayersOpen(false);
+    showToast('Exported World Map SVG poster');
     return true;
   }
 
@@ -3676,6 +3701,10 @@
       }
     });
 
+    els.btnExportMapSvg?.addEventListener('click', () => {
+      exportWorldMapSvg();
+    });
+
     els.btnMapZones?.addEventListener('click', () => {
       const shown = toggleMapTzBands();
       showToast(shown ? 'UTC timezone bands shown (15° meridian strips)' : 'UTC timezone bands hidden');
@@ -3877,6 +3906,7 @@
         { title: 'Play / Pause 24h Solar Animation', sub: 'Animate solar terminator & Moon sweep across 24 hours', cat: 'World', run: () => { applyMode('world'); const p = toggleWorldScrubberPlay(); showToast(p ? 'Animating 24h solar rotation' : 'Paused solar animation'); } },
         { title: 'Toggle UTC Timezone Bands', sub: 'Show or hide 24-hour 15° meridian strips on World Map', cat: 'World', run: () => { applyMode('world'); const shown = toggleMapTzBands(); showToast(shown ? 'UTC timezone bands shown' : 'UTC timezone bands hidden'); } },
         { title: 'Toggle Annual Solar Analemma', sub: 'Show or hide figure-8 annual Sun path on World Map', cat: 'World', run: () => { applyMode('world'); const shown = toggleMapAnalemma(); showToast(shown ? 'Solar Analemma shown' : 'Solar Analemma hidden'); } },
+        { title: 'Export World Map SVG Poster', sub: 'Download current World Map view as standalone vector SVG', cat: 'World', run: () => { applyMode('world'); exportWorldMapSvg(); } },
         { title: 'Copy All World / Meeting Times', sub: 'Copy all pinned cities at current scrubber offset', cat: 'World', run: () => copyAllWorldTimes() }
       ];
       return cmds;

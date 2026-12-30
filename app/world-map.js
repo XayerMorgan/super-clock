@@ -158,21 +158,28 @@
 
     els.sunArcPath.setAttribute('d', `M 0 ${sunY.toFixed(1)} L ${W} ${sunY.toFixed(1)}`);
 
-    // Real astronomical terminator curve: tan(lat) = -cos(lon - subLon) / tan(decl)
-    const tanDecl = Math.tan(Math.abs(declRad) < 0.005 ? (declRad >= 0 ? 0.005 : -0.005) : declRad);
-    const pts = [];
-    for (let x = 0; x <= W; x += 6) {
-      const lon = (x / W) * 360 - 180;
-      const latRad = Math.atan(-Math.cos((lon - subLon) * RAD) / tanDecl);
-      pts.push([x, latToY(latRad / RAD)]);
+    // Layered astronomical twilight & night contours (0° horizon, -6° civil, -18° astro night)
+    if (core.computeTerminatorBandPath) {
+      const band0 = core.computeTerminatorBandPath(declDeg, subLon, 0, W, H);
+      els.terminatorLine.setAttribute('d', band0.lineD);
+      if (els.terminatorGlow) els.terminatorGlow.setAttribute('d', band0.lineD);
+      els.nightTerminator.setAttribute('d', band0.fillD);
+      if (els.nightCivil) els.nightCivil.setAttribute('d', core.computeTerminatorBandPath(declDeg, subLon, -6, W, H).fillD);
+      if (els.nightAstro) els.nightAstro.setAttribute('d', core.computeTerminatorBandPath(declDeg, subLon, -18, W, H).fillD);
+    } else {
+      const tanDecl = Math.tan(Math.abs(declRad) < 0.005 ? (declRad >= 0 ? 0.005 : -0.005) : declRad);
+      const pts = [];
+      for (let x = 0; x <= W; x += 6) {
+        const lon = (x / W) * 360 - 180;
+        const latRad = Math.atan(-Math.cos((lon - subLon) * RAD) / tanDecl);
+        pts.push([x, latToY(latRad / RAD)]);
+      }
+      const lineD = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+      els.terminatorLine.setAttribute('d', lineD);
+      if (els.terminatorGlow) els.terminatorGlow.setAttribute('d', lineD);
+      const nightY = declDeg >= 0 ? H : 0;
+      els.nightTerminator.setAttribute('d', `${lineD} L ${W} ${nightY} L 0 ${nightY} Z`);
     }
-
-    const lineD = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
-    els.terminatorLine.setAttribute('d', lineD);
-    if (els.terminatorGlow) els.terminatorGlow.setAttribute('d', lineD);
-
-    const nightY = declDeg >= 0 ? H : 0;
-    els.nightTerminator.setAttribute('d', `${lineD} L ${W} ${nightY} L 0 ${nightY} Z`);
 
     // City Pins with 16-slot anti-overlap & leader lines
     els.mapCityPins.innerHTML = '';
