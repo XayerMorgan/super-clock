@@ -1832,6 +1832,33 @@ input:focus, select:focus {
   font-weight: 700;
 }
 
+.map-flight-glow {
+  fill: none;
+  stroke: var(--accent-2);
+  stroke-width: 5.5;
+  opacity: 0.22;
+  stroke-linecap: round;
+}
+
+.map-flight-line {
+  fill: none;
+  stroke: var(--accent-2);
+  stroke-width: 1.8;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+}
+
+.text-btn.active {
+  color: var(--accent-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.map-leader-line,
+.map-pin-label {
+  pointer-events: none;
+}
+
 .map-pin-label {
   font-family: var(--font-ui);
   font-size: 9.5px;

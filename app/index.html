@@ -697,6 +697,9 @@
                   <circle id="mapSunCore" cx="360" cy="180" r="6" fill="#fde047" stroke="#f59e0b" stroke-width="2" />
                 </g>
 
+                <!-- Great-Circle Geodesic Flight Arc (injected on route measure) -->
+                <g id="mapFlightArc" pointer-events="none"></g>
+
                 <!-- City Pins (injected by JS) -->
                 <g id="mapCityPins"></g>
                 <!-- Interactive Click-Anywhere Solar Probe Reticle -->
@@ -711,6 +714,7 @@
               <span>☀️ Subsolar: <strong id="subsolarCoords">--</strong></span>
               <span class="world-overlap-pill" id="worldOverlapPill" title="Pinned cities currently between 9 AM and 5 PM local time">0/0 Business Hrs</span>
               <button type="button" class="text-btn" id="btnBestOverlap" title="Jump Time Scrubber to the best upcoming 9 AM–5 PM meeting overlap">Best Overlap</button>
+              <button type="button" class="text-btn" id="btnMapRoute" title="Measure great-circle distance & flight time between two pinned cities">Measure Route</button>
               <button type="button" class="text-btn" id="btnCopyWorldTimes" title="Copy all pinned city times for meeting scheduling">Copy All Times</button>
               <span>🌙 Twilight · Click map to inspect</span>
             </div>

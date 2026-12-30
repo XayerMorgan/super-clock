@@ -160,6 +160,7 @@
     const boxesOverlap = (a, b) => !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
 
     const labelGroup = document.createElementNS(NS, 'g');
+    labelGroup.setAttribute('pointer-events', 'none');
     const candidates = [
       { dx: 8, dy: 3, anchor: 'start', leader: false },
       { dx: -8, dy: 3, anchor: 'end', leader: false },
@@ -253,7 +254,28 @@
     return { declDeg, subLon, pinItems };
   }
 
-  const api = { W, H, ensureGeometry, buildGrid, render };
+  function renderFlightArc(container, fromCity, toCity, core) {
+    if (!container) return null;
+    container.innerHTML = '';
+    if (!fromCity || !toCity || !core) return null;
+    const paths = core.sampleGreatCirclePaths(fromCity.lat, fromCity.lon, toCity.lat, toCity.lon, 48, W, H);
+    paths.forEach((d) => {
+      const glow = document.createElementNS(NS, 'path');
+      glow.setAttribute('d', d);
+      glow.setAttribute('class', 'map-flight-glow');
+      const arc = document.createElementNS(NS, 'path');
+      arc.setAttribute('d', d);
+      arc.setAttribute('class', 'map-flight-line');
+      container.appendChild(glow);
+      container.appendChild(arc);
+    });
+    const km = core.haversineKm(fromCity.lat, fromCity.lon, toCity.lat, toCity.lon);
+    const mi = km * 0.621371;
+    const flight = core.estimateFlightTime(km);
+    return { km, mi, flight, segments: paths.length };
+  }
+
+  const api = { W, H, ensureGeometry, buildGrid, render, renderFlightArc };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {

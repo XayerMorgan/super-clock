@@ -2,6 +2,15 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v1.5.0] — Best-Overlap Meeting Finder & Great-Circle Flight Arc Calculator
+
+### Added
+- **1-Click Best Overlap Meeting Window Finder:** Added `Best Overlap` button in World Clock (and Command Palette) that scans `[-12h..+12h]` in 30-minute steps to find peak 9 AM–5 PM working-hours overlap across all pinned cities and glides the Time Scrubber directly there.
+- **Great-Circle Geodesic Flight Arc & Distance Calculator:** Added `Measure Route` button (or `Shift+Click` any two city pins on the Natural Earth map) to render an antimeridian-safe spherical great-circle flight arc with live miles/km distance and estimated commercial jet flight time (`Escape` clears).
+- **Visible `v1.5.0` QC Badge & 30-Test Suite:** Bumped `package.json`, `app/core.js`, and visible `#appVersionBadge` to `v1.5.0` with 3-way parity testing, geodesic haversine/slerp unit tests, and zero-occlusion `pointer-events: none` map leader lines.
+
+---
+
 ## [v1.4.0] — Interactive Natural Earth World Map, 40 Studio Tones, Fluid Face Scaling & Version QC
 
 ### Added

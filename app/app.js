@@ -255,9 +255,11 @@
     mapSunGlow: $('mapSunGlow'),
     mapSunCore: $('mapSunCore'),
     mapCityPins: $('mapCityPins'),
+    mapFlightArc: $('mapFlightArc'),
     subsolarCoords: $('subsolarCoords'),
     worldOverlapPill: $('worldOverlapPill'),
     btnBestOverlap: $('btnBestOverlap'),
+    btnMapRoute: $('btnMapRoute'),
 
     // Night Sky
     skyCanvas: $('skyCanvas'),
@@ -1432,6 +1434,18 @@
   // ==================== WORLD MAP & FOLLOW-THE-SUN TERMINATOR ====================
   const WorldMap = window.SuperWorldMap || null;
   let highlightedMapCity = '';
+  let routeMeasureActive = false;
+  let routeOriginCity = null;
+  let routeDestCity = null;
+
+  function clearMapRoute() {
+    routeMeasureActive = false;
+    routeOriginCity = null;
+    routeDestCity = null;
+    els.btnMapRoute?.classList.remove('active');
+    if (els.btnMapRoute) els.btnMapRoute.textContent = 'Measure Route';
+    if (els.mapFlightArc) els.mapFlightArc.innerHTML = '';
+  }
 
   function buildWorldMapGrid() {
     WorldMap?.buildGrid(els.mapGrid);
@@ -3454,11 +3468,54 @@
       );
     });
 
+    els.btnMapRoute?.addEventListener('click', () => {
+      if (routeMeasureActive || routeDestCity) {
+        clearMapRoute();
+        els.worldMapTooltip?.classList.add('hidden');
+        showToast('Route cleared');
+      } else {
+        routeMeasureActive = true;
+        routeOriginCity = null;
+        routeDestCity = null;
+        els.btnMapRoute.classList.add('active');
+        els.btnMapRoute.textContent = 'Cancel Route';
+        showToast('Click two city pins on the map to measure great-circle route');
+      }
+    });
+
     els.mapCityPins?.addEventListener('click', (e) => {
       const pin = e.target.closest('.map-pin-hit');
       if (!pin) return;
       const name = pin.getAttribute('data-map-city');
       const tz = pin.getAttribute('data-map-tz') || 'UTC';
+      const lat = Number(pin.getAttribute('data-map-lat'));
+      const lon = Number(pin.getAttribute('data-map-lon'));
+
+      if (routeMeasureActive || e.shiftKey) {
+        if (!routeOriginCity) {
+          routeOriginCity = { name, lat, lon };
+          showToast(`Route origin: ${name} — now click destination pin`);
+          return;
+        }
+        if (routeOriginCity.name === name) return;
+        routeDestCity = { name, lat, lon };
+        routeMeasureActive = false;
+        els.btnMapRoute?.classList.remove('active');
+        if (els.btnMapRoute) els.btnMapRoute.textContent = 'Clear Route';
+        const res = WorldMap?.renderFlightArc(els.mapFlightArc, routeOriginCity, routeDestCity, Core);
+        if (res) {
+          const miFmt = Math.round(res.mi).toLocaleString();
+          const kmFmt = Math.round(res.km).toLocaleString();
+          positionMapTooltip(
+            e.clientX,
+            e.clientY,
+            `✈️ ${esc(routeOriginCity.name)} ↔ ${esc(routeDestCity.name)} · <strong>~${esc(res.flight)}</strong><span class="tt-sub">${miFmt} mi (${kmFmt} km) great-circle</span>`
+          );
+          showToast(`${routeOriginCity.name} ↔ ${routeDestCity.name}: ${miFmt} mi (~${res.flight})`);
+        }
+        return;
+      }
+
       const now = new Date(Date.now() + worldOffsetMin * 60000);
       const timeStr = new Intl.DateTimeFormat('en-US', {
         timeZone: tz,
@@ -3761,6 +3818,12 @@
         if (els.drawer.classList.contains('open')) {
           setDrawerOpen(false);
           if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+          return;
+        }
+        if (state.mode === 'world' && (routeMeasureActive || routeDestCity || (els.mapProbeGroup && !els.mapProbeGroup.classList.contains('hidden')))) {
+          clearMapRoute();
+          els.mapProbeGroup?.classList.add('hidden');
+          els.worldMapTooltip?.classList.add('hidden');
           return;
         }
         if (state.size === 'zen') {

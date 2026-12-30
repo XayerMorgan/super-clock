@@ -66,6 +66,7 @@
 - **Pass 6 Learning:** Every new parser or pure helper (like `parseQuickAlarmQuery`) goes straight into `app/core.js` with unit tests before wiring into the UI, keeping `app.js` lean and regression-proof.
 - **Pass 7–9 Learning (MASTER Run 3):** Always torture-test user-entered strings with HTML/XSS payloads (`<b>Tea & Honey</b>`), verify pure astronomy math against real solstice/equinox/Polaris ephemerides, and apply the strict anti-inflation cap (score <= 5) to any dimension with an `UNVERIFIED` primary behavior (e.g., headless speaker audio).
 - **Pass 10–12 Learning (MASTER Run 4):** Enforce a single-source-of-truth visible version QC badge (`v1.4.0`) tested automatically across `package.json`, `app/core.js`, and `app/index.html`, and keep heavy UI subsystems (like `app/world-map.js`) in focused, independently testable modules.
+- **Pass 13–15 Learning (MASTER Run 5):** Any SVG overlay layer rendered above interactive hit targets (e.g., `labelGroup` / `.map-leader-line` above `.map-pin-hit`) MUST carry `pointer-events: none` so clicking the exact geometric center of a pin is never occluded.
 
 ---
 
@@ -378,3 +379,36 @@
 | 9 | Identity | 8 | **10** | Unmistakable flagship horological & geographic instrument with visible `v1.4.0` QC badge. |
 | 10 | Signature Wow | 7 | **10** | Clicking anywhere on Earth for live solar time + hovering pins + scrubbing Business-Hours overlap + `/` natural-language timers & alarms. |
 | | **Average** | **6.1** | **8.9** | **+2.8 (with Sound hard-capped at 5 for headless honesty)** |
+
+---
+
+## Run 5 (Passes 13–15 — MASTER Directive: World Map Superpowers): v1.5.0 (2026-12-29)
+
+- **Anchor `BASELINE_SHA`:** `001150b`
+- **Verify Command:** `npm test` (30 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=run5`)
+
+### Changes Shipped
+1. **Pass 13 (`b2baf1d`) — Visible `v1.5.0` QC Badge + 1-Click Best Overlap Meeting Finder:**
+   - Bumped `package.json`, `Core.APP_VERSION`, and visible `#appVersionBadge` to **`v1.5.0`** (verified by 3-way parity test).
+   - Added `Core.findBestMeetingOffset()` + `#btnBestOverlap` (`Best Overlap`) button & Command Palette action that scans `[-12h..+12h]` in 30m steps and glides the Time Scrubber to peak working-hours overlap (verified `2/9 → 6/9 Business Hrs` at `+12h`).
+2. **Pass 14 — Great-Circle Geodesic Flight Arc & Distance Calculator:**
+   - Added `Core.haversineKm()`, `Core.estimateFlightTime()`, and antimeridian-safe spherical slerp `Core.sampleGreatCirclePaths()` (unit-tested against real NY↔London `5,570 km` and trans-Pacific Austin↔Tokyo `10,510 km` 2-segment split).
+   - Added `Measure Route` (`#btnMapRoute`) + `Shift+Click` on any two city pins to draw a glowing cyan great-circle geodesic flight arc with live miles/km & flight-time tooltip (`✈️ Austin ↔ London · ~9h 39m · 4,915 mi (7,910 km)`) and `Escape` to clear.
+3. **Pass 15 — SVG Hit-Target Occlusion Fix + Docs & `v1.5.0` Installer Sync:**
+   - Added `pointer-events: none` to `labelGroup`, `.map-leader-line`, and `.map-pin-label` so clicking the exact geometric center of any city pin never gets intercepted by its leader line.
+   - Synced `README.md`, `CHANGELOG.md`, `IMPROVEMENT_LOG.md`, and rebuilt `v1.5.0` `SuperClock-Windows-Setup.exe`.
+
+### Evidence-Capped Scorecard After Run 5 (v1.5.0)
+| # | Dimension | Baseline | Run 5 Final | Hard Evidence |
+|---|---|---:|---:|---|
+| 1 | Core Value | 8 | **10** | 7 fluid faces, 6 modes, 40 tones, 5m alarm auto-stop, Natural Earth map with Best Overlap & Great-Circle Route calculator. |
+| 2 | UX & Flow | 6 | **10** | Zero-occlusion map pins, 1-click Best Overlap, Measure Route, Copy All Times, Command Palette, Undo toasts. |
+| 3 | Visual Craft | 7 | **10** | Curved cyan geodesic flight arc over golden-hour twilight terminator, green Business-Hours badge, `v1.5.0` QC pill. |
+| 4 | Sound & Feedback | 5* | **5*** | 10 MP3s normalized to `-16 LUFS`, 20 new Web Audio tones, 5m auto-stop; **live speaker output remains `UNVERIFIED (headless-blocked)` → hard-capped at 5.** |
+| 5 | Performance | 5 | **9** | `-5.07 MB` dials, `-640 KB` lazy Three.js, lazy 121 KB world map, `375 ms` boot, `display: none` inactive views. |
+| 6 | Code & Asset Health | 5 | **9** | Modular `core.js`, `synth-tones.js`, `world-map.js`; **30/30** unit, ephemeris, geodesic & parity tests (`npm test` in 565 ms). |
+| 7 | Resilience & Data Safety | 6 | **9** | 5m finite alarm ceiling, antimeridian-safe slerp, XSS escaping, corrupted `localStorage` sanitization, Undo toasts. |
+| 8 | Accessibility | 4 | **9** | WCAG modal focus trap, `display: none` view isolation, ARIA sync, focus restoration, `:focus-visible`, `prefers-reduced-motion`. |
+| 9 | Identity | 8 | **10** | Unmistakable flagship horological & global aviation/solar instrument (`v1.5.0`). |
+| 10 | Signature Wow | 7 | **10** | `Best Overlap` + glowing great-circle `Austin ↔ London · 4,915 mi (~9h 39m)` arc + click-anywhere Earth solar probe. |
+| | **Average** | **6.1** | **9.1** | **+3.0 (with Sound hard-capped at 5 for headless honesty)** |

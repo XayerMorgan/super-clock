@@ -319,3 +319,17 @@ test('Core.findBestMeetingOffset finds a 3/3 business-hours overlap window for U
   assert.equal(best.open, 3, `Expected 3/3 overlap window, got ${best.open}/${best.total}`);
   assert.ok(best.offsetMin > 0 && best.offsetMin <= 720);
 });
+
+test('Core geodesic flight math: haversineKm, estimateFlightTime, and antimeridian-safe great-circle arcs', () => {
+  // New York (40.71, -74.01) <-> London (51.51, -0.13) ≈ 5,570 km
+  const nyLonKm = Core.haversineKm(40.71, -74.01, 51.51, -0.13);
+  assert.ok(Math.abs(nyLonKm - 5570) < 60, `Expected NY-London ~5570 km, got ${nyLonKm}`);
+
+  // Austin (30.27, -97.74) <-> Tokyo (35.68, 139.65) ≈ 10,510 km (crosses antimeridian!)
+  const ausTokKm = Core.haversineKm(30.27, -97.74, 35.68, 139.65);
+  assert.ok(Math.abs(ausTokKm - 10510) < 120, `Expected Austin-Tokyo ~10510 km, got ${ausTokKm}`);
+  assert.match(Core.estimateFlightTime(ausTokKm), /^\d+h \d{2}m$/);
+
+  const paths = Core.sampleGreatCirclePaths(30.27, -97.74, 35.68, 139.65, 48, 720, 360);
+  assert.equal(paths.length, 2, 'Trans-Pacific Austin <-> Tokyo arc must split cleanly into 2 segments across ±180°');
+});

@@ -385,6 +385,75 @@
     return best;
   }
 
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const RAD = Math.PI / 180;
+    const dLat = (lat2 - lat1) * RAD;
+    const dLon = (lon2 - lon1) * RAD;
+    const a = Math.sin(dLat / 2) ** 2 +
+      Math.cos(lat1 * RAD) * Math.cos(lat2 * RAD) * Math.sin(dLon / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a)));
+  }
+
+  function estimateFlightTime(km) {
+    const totalMin = Math.max(25, Math.round((km / 860 + 0.45) * 60));
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    return h > 0 ? `${h}h ${pad2(m)}m` : `${m}m`;
+  }
+
+  /**
+   * Spherical linear interpolation (slerp) returning antimeridian-safe SVG path segments.
+   */
+  function sampleGreatCirclePaths(lat1, lon1, lat2, lon2, steps = 48, W = 720, H = 360) {
+    const RAD = Math.PI / 180;
+    const toVec = (lat, lon) => {
+      const phi = lat * RAD;
+      const lam = lon * RAD;
+      return [Math.cos(phi) * Math.cos(lam), Math.cos(phi) * Math.sin(lam), Math.sin(phi)];
+    };
+    const v1 = toVec(lat1, lon1);
+    const v2 = toVec(lat2, lon2);
+    const dot = Math.max(-1, Math.min(1, v1[0] * v2[0] + v1[1] * v2[1] + v1[2] * v2[2]));
+    const omega = Math.acos(dot);
+    const sinO = Math.sin(omega);
+
+    const segments = [];
+    let current = [];
+    let prevX = null;
+
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      let vx, vy, vz;
+      if (sinO < 1e-5) {
+        vx = v1[0] * (1 - t) + v2[0] * t;
+        vy = v1[1] * (1 - t) + v2[1] * t;
+        vz = v1[2] * (1 - t) + v2[2] * t;
+      } else {
+        const w1 = Math.sin((1 - t) * omega) / sinO;
+        const w2 = Math.sin(t * omega) / sinO;
+        vx = v1[0] * w1 + v2[0] * w2;
+        vy = v1[1] * w1 + v2[1] * w2;
+        vz = v1[2] * w1 + v2[2] * w2;
+      }
+      const lat = Math.asin(Math.max(-1, Math.min(1, vz))) / RAD;
+      const lon = Math.atan2(vy, vx) / RAD;
+      const { x, y } = lonLatToXY(lon, lat, W, H);
+
+      // Split cleanly if crossing the ±180° antimeridian
+      if (prevX !== null && Math.abs(x - prevX) > W * 0.45) {
+        if (current.length > 1) segments.push(current);
+        current = [];
+      }
+      current.push([x, y]);
+      prevX = x;
+    }
+    if (current.length > 1) segments.push(current);
+
+    return segments.map((seg) =>
+      seg.map(([x, y], idx) => `${idx === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ')
+    );
+  }
+
   const api = {
     APP_VERSION,
     VALID_THEMES,
@@ -415,6 +484,9 @@
     inspectEarthPoint,
     countBusinessHoursCities,
     findBestMeetingOffset,
+    haversineKm,
+    estimateFlightTime,
+    sampleGreatCirclePaths,
     boxesOverlap,
     nudgeLabelPosition
   };
