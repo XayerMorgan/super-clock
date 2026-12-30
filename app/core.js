@@ -352,6 +352,22 @@
     };
   }
 
+  function countBusinessHoursCities(cities, date = new Date()) {
+    if (!Array.isArray(cities) || !cities.length) return { open: 0, total: 0 };
+    let open = 0;
+    cities.forEach((c) => {
+      try {
+        const hr = Number(new Intl.DateTimeFormat('en-US', {
+          timeZone: c.tz,
+          hour12: false,
+          hour: '2-digit'
+        }).format(date)) % 24;
+        if (hr >= 9 && hr < 17) open++;
+      } catch { /* ignore */ }
+    });
+    return { open, total: cities.length };
+  }
+
   const api = {
     APP_VERSION,
     VALID_THEMES,
@@ -380,6 +396,7 @@
     xyToLonLat,
     computeSubsolar,
     inspectEarthPoint,
+    countBusinessHoursCities,
     boxesOverlap,
     nudgeLabelPosition
   };

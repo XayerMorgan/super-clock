@@ -2,7 +2,18 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
-## [Unreleased / v1.2.0] — 3D Sundial, Dog-Safe Alarms, Command Palette & Performance Overhaul
+## [v1.4.0] — Interactive Natural Earth World Map, 40 Studio Tones, Fluid Face Scaling & Version QC
+
+### Added
+- **Visible Version QC Badge (`v1.4.0`):** Added a crisp version pill right beside `SUPER CLOCK` in the topbar, enforced by automated 3-way parity testing across `package.json`, `app/core.js`, and `app/index.html`.
+- **Modular World Map Engine (`app/world-map.js`) & Interactive Geography:** Extracted map rendering (`-225` lines from `app.js`), added a golden-hour twilight glow band, `EQ`/`23.4°N`/`23.4°S` graticule labels, **floating city pin hover tooltips** (live time + solar altitude), **click-anywhere Earth solar/coordinate inspector** (dashed amber reticle + local solar time + Daylight/Twilight/Night phase), **live Business-Hours overlap pill** (`X/Y Business Hrs`), and bidirectional card-to-map pin highlighting.
+- **20 New Web Audio Studio Alarm & Timer Tones (40 Total Sounds):** Added `app/synth-tones.js` with 20 polyphonic tones across 4 groups + Web Audio `decodeAudioData` MP3 playback (immune to Electron ASAR `<audio>` bugs) and normalized 10 quiet MP3s (`felt-piano.mp3` boosted `+40 dB` to `-16 LUFS`).
+- **5-Minute Finite Alarm Auto-Stop Ceiling:** Recurring alarms and completed timers automatically silence after 5 minutes (`300,000 ms`) while keeping recurring schedules armed for the next day.
+- **Fluid Container-Query Scaling Across All 7 Clock Faces:** Upgraded Kinetic Flip, Editorial, Orbital Solar, Chronograph, Word Matrix, Grandfather, and 3D Sundial to expand edge-to-edge on collapsed-dock and maximized displays.
+
+---
+
+## [v1.2.0] — 3D Sundial, Dog-Safe Alarms, Command Palette & Performance Overhaul
 
 ### Added
 - **3D WebGL Sundial & Lunar Moondial (7th Clock Face):** Interactive brass-gnomon San Marcos, TX sundial & nocturnal moondial with real solar/lunar shadow casting, Auto/Solar/Lunar toggle, drag-to-orbit camera, and `±12h` Play scrubber—lazy-loaded on demand (`vendor/three.min.js` + `sundial3d.js`).

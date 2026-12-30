@@ -256,6 +256,7 @@
     mapSunCore: $('mapSunCore'),
     mapCityPins: $('mapCityPins'),
     subsolarCoords: $('subsolarCoords'),
+    worldOverlapPill: $('worldOverlapPill'),
 
     // Night Sky
     skyCanvas: $('skyCanvas'),
@@ -1436,6 +1437,11 @@
   }
 
   function renderWorldMap(now) {
+    if (els.worldOverlapPill && Core.countBusinessHoursCities) {
+      const { open, total } = Core.countBusinessHoursCities(state.worldCities, now);
+      els.worldOverlapPill.textContent = `${open}/${total} Business Hrs`;
+      els.worldOverlapPill.classList.toggle('good', total > 0 && open * 2 >= total);
+    }
     WorldMap?.render({
       els,
       now,
@@ -3298,6 +3304,21 @@
       renderWorldClock();
       showToast(`Added ${name}`);
     });
+    els.worldGrid.addEventListener('pointerover', (e) => {
+      const card = e.target.closest('[data-copy-city]');
+      const next = card ? card.dataset.copyCity : '';
+      if (next !== highlightedMapCity) {
+        highlightedMapCity = next;
+        renderWorldMap(new Date(Date.now() + worldOffsetMin * 60000));
+      }
+    });
+    els.worldGrid.addEventListener('pointerleave', () => {
+      if (highlightedMapCity) {
+        highlightedMapCity = '';
+        renderWorldMap(new Date(Date.now() + worldOffsetMin * 60000));
+      }
+    });
+
     els.worldGrid.addEventListener('click', (e) => {
       if (e.target.closest('#btnRestoreDefaultCities')) {
         state.worldCities = structuredClone(DEFAULT_STATE.worldCities);

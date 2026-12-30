@@ -296,3 +296,15 @@ test('Core.inspectEarthPoint accurately reports Daylight at subsolar point and N
   assert.equal(anti.phase, 'Night');
   assert.ok(anti.altDeg < -88, `Expected ~-90 deg at antipode, got ${anti.altDeg}`);
 });
+
+test('Core.countBusinessHoursCities counts cities inside 09:00–17:00 local working hours', () => {
+  // 16:00 UTC -> Austin 10:00 (open), Phoenix 09:00 (open), London 16:00 (open), Tokyo 01:00 (closed)
+  const fixed = new Date(Date.UTC(2026, 11, 20, 16, 0, 0));
+  const res = Core.countBusinessHoursCities([
+    { name: 'Austin, TX', tz: 'America/Chicago' },
+    { name: 'Phoenix, AZ', tz: 'America/Phoenix' },
+    { name: 'London', tz: 'Europe/London' },
+    { name: 'Tokyo', tz: 'Asia/Tokyo' }
+  ], fixed);
+  assert.deepEqual(res, { open: 3, total: 4 });
+});

@@ -65,6 +65,7 @@
 - **Pass 5 Learning:** Audit all tabbed/staged views for `opacity: 0` vs `display: none` so inactive views never linger in the accessibility tab order or trigger cross-fade double-panel overlap.
 - **Pass 6 Learning:** Every new parser or pure helper (like `parseQuickAlarmQuery`) goes straight into `app/core.js` with unit tests before wiring into the UI, keeping `app.js` lean and regression-proof.
 - **Pass 7–9 Learning (MASTER Run 3):** Always torture-test user-entered strings with HTML/XSS payloads (`<b>Tea & Honey</b>`), verify pure astronomy math against real solstice/equinox/Polaris ephemerides, and apply the strict anti-inflation cap (score <= 5) to any dimension with an `UNVERIFIED` primary behavior (e.g., headless speaker audio).
+- **Pass 10–12 Learning (MASTER Run 4):** Enforce a single-source-of-truth visible version QC badge (`v1.4.0`) tested automatically across `package.json`, `app/core.js`, and `app/index.html`, and keep heavy UI subsystems (like `app/world-map.js`) in focused, independently testable modules.
 
 ---
 
@@ -343,3 +344,37 @@
 
 ### Flagged for Review (Not Deleted)
 - `app/dials/sundial-sanmarcos.jpg` (173 KB) and `app/dials/moondial-lunar.jpg` (148 KB): unreferenced by code (`sundial3d.js` uses procedural canvas textures); left intact pending your confirmation.
+
+---
+
+## Run 4 (Passes 10–12 — MASTER Directive: Version QC & World Map Component): v1.4.0 (2026-12-29)
+
+- **Anchor `BASELINE_SHA`:** `2c2e882`
+- **Verify Command:** `npm test` (28 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=run4`)
+
+### Changes Shipped
+1. **Pass 10 (`9f4e37a`) — Visible Version QC (`v1.4.0`) + Modular `app/world-map.js` + Twilight Glow Band:**
+   - Bumped `package.json` to `1.4.0`, exported `Core.APP_VERSION = '1.4.0'`, added visible `#appVersionBadge` (`v1.4.0`) in topbar brand mark, and enforced 3-way parity in `npm test`.
+   - Extracted entire World Map rendering engine into `app/world-map.js` (`-225` lines cut from `app/app.js`) with golden-hour twilight glow band (`#terminatorGlow`) and `EQ` / `23.4°N` / `23.4°S` graticule labels.
+2. **Pass 11 (`b04ef9b`) — Interactive Map Pin Hover Tooltips + Click-Anywhere Earth Solar Inspector:**
+   - Hovering any city pin displays frosted tooltip with live local time, Day/Night icon, and solar elevation (`Sun -60° · Click to copy`).
+   - Clicking any open ocean/landmass drops a dashed amber reticle (`#mapProbeGroup`) and displays exact coordinates, mean local solar time, and Daylight/Twilight/Night phase (`Core.inspectEarthPoint`, unit-tested at subsolar `+90°` & antipode `-90°`).
+3. **Pass 12 — Live Business-Hours Overlap Finder + Bidirectional Card-to-Map Highlight + Sync:**
+   - Added `Core.countBusinessHoursCities()` + live `#worldOverlapPill` (`2/9 Business Hrs`, highlights green at ≥50% overlap as you drag the Time Scrubber).
+   - Hovering any World Clock city card highlights & pulses its matching pin + label on the map.
+   - Synced `README.md`, `CHANGELOG.md`, `IMPROVEMENT_LOG.md`, and rebuilt `SuperClock-Windows-Setup.exe` (`v1.4.0`).
+
+### Evidence-Capped Scorecard After Run 4 (v1.4.0)
+| # | Dimension | Baseline | Run 4 Final | Hard Evidence |
+|---|---|---:|---:|---|
+| 1 | Core Value | 8 | **10** | 7 fluidly scaling faces, 6 modes, 40 normalized/Web Audio tones, 5m alarm auto-stop, Natural Earth 110m map with solar probe & Business-Hours overlap. |
+| 2 | UX & Flow | 6 | **9** | Pin hover tooltips, click-anywhere probe, card→map highlight, Copy All Times, Command Palette, Undo toasts. |
+| 3 | Visual Craft | 7 | **9** | Golden-hour twilight glow band, `EQ`/`23.4°` graticule labels, fluid container-query faces (`Kinetic Flip` 92% width), `v1.4.0` QC pill. |
+| 4 | Sound & Feedback | 5* | **5*** | 10 quiet MP3s normalized to `-16 LUFS`, 20 new Web Audio tones, 5m auto-stop; **live speaker audio remains `UNVERIFIED (headless-blocked)` → hard-capped at 5.** |
+| 5 | Performance | 5 | **9** | `-5.07 MB` dials, `-640 KB` lazy Three.js, lazy 121 KB world map, `375 ms` boot, `display: none` inactive views. |
+| 6 | Code & Asset Health | 5 | **9** | Modular `app/core.js`, `app/synth-tones.js`, `app/world-map.js` (`-225` lines from `app.js`), **28/28** unit & parity tests (`npm test` in 473 ms). |
+| 7 | Resilience & Data Safety | 6 | **9** | 5m finite alarm ceiling, XSS escaping, corrupted `localStorage` sanitization, World empty-state recovery, Undo toasts. |
+| 8 | Accessibility | 4 | **9** | WCAG modal focus trap, `display: none` view isolation, ARIA sync, focus restoration, `:focus-visible`, `prefers-reduced-motion`. |
+| 9 | Identity | 8 | **10** | Unmistakable flagship horological & geographic instrument with visible `v1.4.0` QC badge. |
+| 10 | Signature Wow | 7 | **10** | Clicking anywhere on Earth for live solar time + hovering pins + scrubbing Business-Hours overlap + `/` natural-language timers & alarms. |
+| | **Average** | **6.1** | **8.9** | **+2.8 (with Sound hard-capped at 5 for headless honesty)** |

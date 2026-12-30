@@ -1794,6 +1794,23 @@ input:focus, select:focus {
   color: var(--accent);
 }
 
+.world-overlap-pill {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.world-overlap-pill.good {
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(16, 185, 129, 0.12);
+}
+
 .map-graticule-lbl {
   font-family: var(--font-mono);
   font-size: 7px;
