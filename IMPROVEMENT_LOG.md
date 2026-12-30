@@ -1056,3 +1056,23 @@
 
 ### Playbook Upgrade (Pass 78 Meta-Recursion)
 - **Rule 24 — Zero Hardcoded Legacy Query Versions:** Pass `core.APP_VERSION` into all lazy-loaded data scripts (`world-map-data.js?v=...`) so every asset stays synchronized with the 3-way QC version bump automatically.
+
+---
+
+## Run 28 (Passes 79–81 — Modular 60-City Global Catalog & Persistent Geodesic Route Pill): v2.8.0 (2026-12-30)
+
+- **Anchor `BASELINE_SHA`:** `c68fc9a`
+- **Verify Command:** `npm test` (78 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=2.8.0`)
+
+### Changes Shipped
+1. **Pass 79 (`1854327`) — Visible `v2.8.0` QC Badge & Modular 60-City `WorldMap.CITY_CATALOG` (`77/77`):**
+   - Bumped `package.json`, `Core.APP_VERSION`, `?v=2.8.0` cache-busters, and `#appVersionBadge` to **`v2.8.0`**.
+   - Extracted `CITY_CATALOG` out of `app/app.js` (`-39` net lines removed from `app.js`) into `app/world-map.js` and expanded it from `44 → 60` verified global cities across all 6 inhabited continents, validated against `Intl.DateTimeFormat`.
+2. **Pass 80 (`7861118`) — Persistent Click-to-Clear Geodesic Route Distance Pill (`#mapRouteBadge`, `78/78`):**
+   - Added `#mapRouteBadge` next to `#btnMapZoomReset` so active flight arcs display persistent distance & flight duration (`✈️ San Marcos, Texas ↔ Tokyo · 6,563 mi (~12h 44m) ✕`) and clear in 1 click.
+3. **Pass 81 — Headless Verification, Docs Sync & `v2.8.0` Installer Build:**
+   - Verified in headless Chromium (`1280×800`, `final_step_354.png`): `v2.8.0` badge, `0` console errors, `0` failed local requests (`8/8` HTTP `200`), `"Nairobi"` matched in `#worldCityDropdown`, `◎` Tokyo rendered `4` geodesic `<path>` segments + `#mapRouteBadge` (`✈️ San Marcos, Texas ↔ Tokyo · 6,563 mi (~12h 44m) ✕`), and clicking `#mapRouteBadge` cleared the route cleanly.
+   - Synced `CHANGELOG.md`, `IMPROVEMENT_LOG.md`, and rebuilt **`v2.8.0`** `SuperClock-Windows-Setup.exe`.
+
+### Playbook Upgrade (Pass 81 Meta-Recursion)
+- **Rule 25 — Validate Every Catalog Timezone & Coordinate Programmatically:** Whenever expanding a geographic catalog (`WorldMap.CITY_CATALOG`), assert every entry's `lat` (`[-90, 90]`), `lon` (`[-180, 180]`), uniqueness, and `Intl.DateTimeFormat({ timeZone })` validity in `npm test` so typos can never cause runtime crashes.

@@ -2,6 +2,15 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v2.8.0] — Modular 60-City Global Atlas Catalog & Persistent Click-to-Clear Route Distance Pill
+
+### Refactored & Added
+- **Modular 60-City `WorldMap.CITY_CATALOG` (`app/world-map.js`):** Extracted the World City catalog out of `app/app.js` (`-39` net lines removed from `app.js`) into `app/world-map.js` and expanded global coverage from **44 → 60** verified cities across all 6 inhabited continents (adding Seattle, Vancouver, Boston, Washington DC, Bogota, Lima, Santiago, Casablanca, Lagos, Nairobi, Riyadh, New Delhi, Kathmandu, Jakarta, Manila, and Perth), all validated against `Intl.DateTimeFormat`.
+- **Persistent Click-to-Clear Geodesic Route Distance Pill (`#mapRouteBadge`):** Whenever a great-circle route is drawn (via `Measure Route`, `Shift+Click`, or 1-click `◎` Fly-to-City on any card), a persistent pill (`✈️ San Marcos, Texas ↔ Tokyo · 6,563 mi (~12h 44m) ✕`) stays visible on the map overlay and clears the route in 1 click.
+- **Visible `v2.8.0` QC Badge & 78-Test Suite:** Bumped `package.json`, `app/core.js`, and `#appVersionBadge` to `v2.8.0` with **78/78** passing tests.
+
+---
+
 ## [v2.7.0] — Interactive Home Beacon Focus (`H`), Compact World Map Polish & Dynamic Data Versioning
 
 ### Added & Improved
