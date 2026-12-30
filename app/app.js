@@ -1530,23 +1530,7 @@
   }
 
   function exportWorldMapSvg() {
-    if (!els.worldMapSvg) return false;
-    const cs = getComputedStyle(document.documentElement);
-    const resolveVars = (svgStr) => svgStr.replace(/var\((--[a-zA-Z0-9-]+)\)/g, (_, v) => cs.getPropertyValue(v).trim() || '#f59e0b');
-    const clone = els.worldMapSvg.cloneNode(true);
-    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    clone.setAttribute('width', '1440');
-    clone.setAttribute('height', '720');
-    const raw = `<?xml version="1.0" encoding="UTF-8"?>\n${resolveVars(clone.outerHTML)}`;
-    const blob = new Blob([raw], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `super-clock-world-map-v${Core.APP_VERSION || '1.11.0'}.svg`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if (!WorldMap?.exportSvg?.(els.worldMapSvg, Core.APP_VERSION || '1.16.0')) return false;
     setMapLayersOpen(false);
     showToast('Exported World Map SVG poster');
     return true;
@@ -1622,19 +1606,7 @@
   }
 
   function syncProbeReticleScale() {
-    const zs = Math.max(0.32, Math.min(1, currentMapViewBox[2] / 720));
-    if (els.mapProbeRing && els.mapProbeDot) {
-      els.mapProbeRing.setAttribute('r', (8 * zs).toFixed(2));
-      els.mapProbeRing.setAttribute('stroke-width', (1.2 * zs).toFixed(2));
-      els.mapProbeRing.setAttribute('stroke-dasharray', `${(2 * zs).toFixed(1)} ${(2 * zs).toFixed(1)}`);
-      els.mapProbeDot.setAttribute('r', (2.5 * zs).toFixed(2));
-    }
-    if (els.mapAntipodeRing && els.mapAntipodeDot) {
-      els.mapAntipodeRing.setAttribute('r', (6.5 * zs).toFixed(2));
-      els.mapAntipodeRing.setAttribute('stroke-width', (1.1 * zs).toFixed(2));
-      els.mapAntipodeRing.setAttribute('stroke-dasharray', `${(2 * zs).toFixed(1)} ${(2 * zs).toFixed(1)}`);
-      els.mapAntipodeDot.setAttribute('r', (2 * zs).toFixed(2));
-    }
+    WorldMap?.syncReticleScale?.(els, currentMapViewBox[2] / 720);
   }
 
   function renderWorldMap(now) {
@@ -1656,7 +1628,7 @@
       showHome: state.mapShowHome !== false
     });
     if (els.mapAnalemma && !els.mapAnalemma.classList.contains('hidden')) {
-      WorldMap?.renderAnalemma?.(els.mapAnalemma, now, Core);
+      WorldMap?.renderAnalemma?.(els.mapAnalemma, now, Core, currentMapViewBox[2] / 720);
     }
     syncProbeReticleScale();
   }
@@ -3553,7 +3525,7 @@
         const hl = state.weatherLocation;
         let msg = `Located ${city.name} on map`;
         if (hl && Number.isFinite(hl.lat) && Number.isFinite(hl.lon) && Core.haversineKm(hl.lat, hl.lon, cat.lat, cat.lon) > 50) {
-          const res = WorldMap?.renderFlightArc(els.mapFlightArc, { name: hl.name, lat: hl.lat, lon: hl.lon }, { name: city.name, lat: cat.lat, lon: cat.lon }, Core);
+          const res = WorldMap?.renderFlightArc(els.mapFlightArc, { name: hl.name, lat: hl.lat, lon: hl.lon }, { name: city.name, lat: cat.lat, lon: cat.lon }, Core, currentMapViewBox[2] / 720);
           if (res) {
             routeDestCity = { name: city.name, lat: cat.lat, lon: cat.lon };
             if (els.btnMapRoute) els.btnMapRoute.textContent = 'Clear Route';

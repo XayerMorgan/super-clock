@@ -332,21 +332,80 @@
       }
     }
 
+    // Zoom-adaptive vector stroke weights for terminator, ecliptic arc, flight arcs & analemma
+    els.terminatorLine.setAttribute('stroke-width', (1.25 * zs).toFixed(2));
+    if (els.terminatorGlow) els.terminatorGlow.setAttribute('stroke-width', (7 * zs).toFixed(2));
+    if (els.sunArcPath) {
+      els.sunArcPath.setAttribute('stroke-width', (1.4 * zs).toFixed(2));
+      els.sunArcPath.setAttribute('stroke-dasharray', `${(5 * zs).toFixed(1)} ${(5 * zs).toFixed(1)}`);
+    }
+    if (els.mapFlightArc) {
+      els.mapFlightArc.querySelectorAll('.map-flight-line').forEach((el) => {
+        el.style.strokeWidth = `${(1.8 * zs).toFixed(2)}px`;
+        el.style.strokeDasharray = `${(5 * zs).toFixed(1)} ${(4 * zs).toFixed(1)}`;
+      });
+      els.mapFlightArc.querySelectorAll('.map-flight-glow').forEach((el) => {
+        el.style.strokeWidth = `${(5.5 * zs).toFixed(2)}px`;
+      });
+    }
+
     return { declDeg, subLon, pinItems };
   }
 
-  function renderFlightArc(container, fromCity, toCity, core) {
+  function syncReticleScale(els, zoomScale = 1) {
+    const zs = Math.max(0.32, Math.min(1, Number(zoomScale) || 1));
+    if (els?.mapProbeRing && els?.mapProbeDot) {
+      els.mapProbeRing.setAttribute('r', (8 * zs).toFixed(2));
+      els.mapProbeRing.setAttribute('stroke-width', (1.2 * zs).toFixed(2));
+      els.mapProbeRing.setAttribute('stroke-dasharray', `${(2 * zs).toFixed(1)} ${(2 * zs).toFixed(1)}`);
+      els.mapProbeDot.setAttribute('r', (2.5 * zs).toFixed(2));
+    }
+    if (els?.mapAntipodeRing && els?.mapAntipodeDot) {
+      els.mapAntipodeRing.setAttribute('r', (6.5 * zs).toFixed(2));
+      els.mapAntipodeRing.setAttribute('stroke-width', (1.1 * zs).toFixed(2));
+      els.mapAntipodeRing.setAttribute('stroke-dasharray', `${(2 * zs).toFixed(1)} ${(2 * zs).toFixed(1)}`);
+      els.mapAntipodeDot.setAttribute('r', (2 * zs).toFixed(2));
+    }
+    return zs;
+  }
+
+  function exportSvg(svgEl, version = '1.16.0') {
+    if (!svgEl || typeof document === 'undefined') return false;
+    const cs = getComputedStyle(document.documentElement);
+    const resolveVars = (svgStr) => svgStr.replace(/var\((--[a-zA-Z0-9-]+)\)/g, (_, v) => cs.getPropertyValue(v).trim() || '#f59e0b');
+    const clone = svgEl.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', '1440');
+    clone.setAttribute('height', '720');
+    const raw = `<?xml version="1.0" encoding="UTF-8"?>\n${resolveVars(clone.outerHTML)}`;
+    const blob = new Blob([raw], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `super-clock-world-map-v${version}.svg`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return true;
+  }
+
+  function renderFlightArc(container, fromCity, toCity, core, zoomScale = 1) {
     if (!container) return null;
     container.innerHTML = '';
     if (!fromCity || !toCity || !core) return null;
+    const zs = Math.max(0.32, Math.min(1, Number(zoomScale) || 1));
     const paths = core.sampleGreatCirclePaths(fromCity.lat, fromCity.lon, toCity.lat, toCity.lon, 48, W, H);
     paths.forEach((d) => {
       const glow = document.createElementNS(NS, 'path');
       glow.setAttribute('d', d);
       glow.setAttribute('class', 'map-flight-glow');
+      glow.style.strokeWidth = `${(5.5 * zs).toFixed(2)}px`;
       const arc = document.createElementNS(NS, 'path');
       arc.setAttribute('d', d);
       arc.setAttribute('class', 'map-flight-line');
+      arc.style.strokeWidth = `${(1.8 * zs).toFixed(2)}px`;
+      arc.style.strokeDasharray = `${(5 * zs).toFixed(1)} ${(4 * zs).toFixed(1)}`;
       container.appendChild(glow);
       container.appendChild(arc);
     });
@@ -356,17 +415,21 @@
     return { km, mi, flight, segments: paths.length };
   }
 
-  function renderAnalemma(container, now, core) {
+  function renderAnalemma(container, now, core, zoomScale = 1) {
     if (!container || !core?.sampleSolarAnalemma) return null;
     container.innerHTML = '';
+    const zs = Math.max(0.32, Math.min(1, Number(zoomScale) || 1));
     const res = core.sampleSolarAnalemma(now, 73, W, H);
     res.paths.forEach((d) => {
       const glow = document.createElementNS(NS, 'path');
       glow.setAttribute('d', d);
       glow.setAttribute('class', 'map-analemma-glow');
+      glow.style.strokeWidth = `${(4.5 * zs).toFixed(2)}px`;
       const line = document.createElementNS(NS, 'path');
       line.setAttribute('d', d);
       line.setAttribute('class', 'map-analemma-line');
+      line.style.strokeWidth = `${(1.25 * zs).toFixed(2)}px`;
+      line.style.strokeDasharray = `${(3 * zs).toFixed(1)} ${(3 * zs).toFixed(1)}`;
       container.appendChild(glow);
       container.appendChild(line);
     });
@@ -380,7 +443,7 @@
     return reg.vb;
   }
 
-  const api = { W, H, ensureGeometry, buildGrid, buildTzBands, render, renderFlightArc, renderAnalemma, setRegion };
+  const api = { W, H, ensureGeometry, buildGrid, buildTzBands, render, renderFlightArc, renderAnalemma, syncReticleScale, exportSvg, setRegion };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {
