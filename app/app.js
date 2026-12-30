@@ -3501,10 +3501,11 @@
         els.mapProbeGroup.classList.remove('hidden');
       }
       const icon = info.phase === 'Daylight' ? '☀️' : info.phase === 'Twilight' ? '🌇' : '🌙';
+      const sunSpan = info.sunrise24 !== '--:--' ? ` · 🌅 ${info.sunrise24}–${info.sunset24}` : '';
       positionMapTooltip(
         e.clientX,
         e.clientY,
-        `${icon} ${esc(info.coordStr)} · <strong>${esc(info.solarTime24)}</strong><span class="tt-sub">${info.phase} · Solar ${info.altDeg >= 0 ? '+' : ''}${info.altDeg.toFixed(1)}°</span>`
+        `${icon} ${esc(info.coordStr)} · <strong>${esc(info.solarTime24)}</strong><span class="tt-sub">${info.phase} · Solar ${info.altDeg >= 0 ? '+' : ''}${info.altDeg.toFixed(1)}° · Day ${esc(info.dayLengthStr)}${sunSpan}</span>`
       );
     });
 

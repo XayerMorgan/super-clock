@@ -355,3 +355,33 @@ test('Core.computeSublunar tracks live sub-lunar coordinates and shifts ~174 deg
   while (delta < 0) delta += 360;
   assert.ok(delta > 165 && delta < 185, `Expected ~174 deg westward lunar shift in 12h, got ${delta.toFixed(1)}`);
 });
+
+test('Core.inspectEarthPoint computes exact day length and polar extremes (Equator, Polar Day, Polar Night)', () => {
+  const juneSolstice = new Date(Date.UTC(2026, 5, 21, 12, 0, 0));
+  const decSolstice = new Date(Date.UTC(2026, 11, 21, 12, 0, 0));
+
+  const eq = Core.inspectEarthPoint(0, 0, juneSolstice);
+  assert.ok(Math.abs(eq.dayHours - 12) < 0.05, `Expected ~12h at Equator, got ${eq.dayHours}`);
+  assert.equal(eq.sunrise24, '06:00');
+  assert.equal(eq.sunset24, '18:00');
+
+  const arcticJune = Core.inspectEarthPoint(75, 15, juneSolstice);
+  assert.equal(arcticJune.dayHours, 24);
+  assert.equal(arcticJune.dayLengthStr, '24h (Polar Day)');
+  assert.equal(arcticJune.sunrise24, '--:--');
+
+  const arcticDec = Core.inspectEarthPoint(75, 15, decSolstice);
+  assert.equal(arcticDec.dayHours, 0);
+  assert.equal(arcticDec.dayLengthStr, '0h (Polar Night)');
+
+  // North pole boundary should never produce NaN
+  const northPole = Core.inspectEarthPoint(90, 0, juneSolstice);
+  assert.ok(Number.isFinite(northPole.dayHours));
+});
+
+test('World Map UTC timezone bands overlay is wired with pointer-events none and toggle controls', () => {
+  assert.match(html, /id="mapTzBands"[^>]*pointer-events="none"/);
+  assert.match(html, /id="btnMapZones"/);
+  assert.match(appJs, /function toggleMapTzBands\(/);
+  assert.match(appJs, /Toggle UTC Timezone Bands/);
+});

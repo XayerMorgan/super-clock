@@ -342,12 +342,44 @@
     if (altDeg > 6) phase = 'Daylight';
     else if (altDeg > -6) phase = 'Twilight';
 
+    // Astronomical day length & mean local solar sunrise/sunset
+    const safeLat = Math.max(-89.9, Math.min(89.9, lat));
+    const cosH0 = -Math.tan(safeLat * RAD) * Math.tan(declDeg * RAD);
+    let dayHours = 12;
+    let dayLengthStr = '12h 00m';
+    let sunrise24 = '06:00';
+    let sunset24 = '18:00';
+    if (cosH0 <= -1) {
+      dayHours = 24;
+      dayLengthStr = '24h (Polar Day)';
+      sunrise24 = '--:--';
+      sunset24 = '--:--';
+    } else if (cosH0 >= 1) {
+      dayHours = 0;
+      dayLengthStr = '0h (Polar Night)';
+      sunrise24 = '--:--';
+      sunset24 = '--:--';
+    } else {
+      const halfDayHours = (Math.acos(cosH0) / RAD) / 15;
+      dayHours = halfDayHours * 2;
+      const totalMin = Math.round(dayHours * 60);
+      dayLengthStr = `${Math.floor(totalMin / 60)}h ${pad2(totalMin % 60)}m`;
+      const riseMin = Math.max(0, Math.min(1439, Math.round((12 - halfDayHours) * 60)));
+      const setMin = Math.max(0, Math.min(1439, Math.round((12 + halfDayHours) * 60)));
+      sunrise24 = `${pad2(Math.floor(riseMin / 60))}:${pad2(riseMin % 60)}`;
+      sunset24 = `${pad2(Math.floor(setMin / 60))}:${pad2(setMin % 60)}`;
+    }
+
     return {
       lat,
       lon,
       altDeg,
       phase,
       solarTime24: `${pad2(sh)}:${pad2(sm)}`,
+      dayHours,
+      dayLengthStr,
+      sunrise24,
+      sunset24,
       coordStr: `${Math.abs(lat).toFixed(1)}°${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? 'E' : 'W'}`
     };
   }
