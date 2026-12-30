@@ -123,7 +123,7 @@
     return count;
   }
 
-  function render({ els, now, cities, catalog, core, loadScriptOnce, highlightCity = '', zoomScale = 1, homeLoc = null, showHome = true }) {
+  function render({ els, now, cities, catalog, core, loadScriptOnce, highlightCity = '', zoomScale = 1, homeLoc = null, showHome = true, activeFilter = 'all' }) {
     if (!els.nightTerminator || !core) return;
     ensureGeometry(els.mapContinents, els.mapLakes, loadScriptOnce);
     const zs = Math.max(0.32, Math.min(1, Number(zoomScale) || 1));
@@ -193,8 +193,11 @@
       els.nightTerminator.setAttribute('d', `${lineD} L ${W} ${nightY} L 0 ${nightY} Z`);
     }
 
-    // City Pins with 16-slot anti-overlap & leader lines
+    // City Pins with 16-slot anti-overlap, leader lines & synchronized filter spotlight
     els.mapCityPins.innerHTML = '';
+    const activeMatchSet = activeFilter && activeFilter !== 'all' && core.filterWorldCities
+      ? new Set(core.filterWorldCities(cities, activeFilter, now).map(({ city }) => `${city.name}|${city.tz}`))
+      : null;
     const pinItems = [];
     cities.forEach((city) => {
       const cat = core.findCityInCatalog(city, catalog);
@@ -212,7 +215,8 @@
         cx,
         cy,
         altDeg,
-        isDay: altDeg > 0
+        isDay: altDeg > 0,
+        dimmed: Boolean(activeMatchSet && !activeMatchSet.has(`${city.name}|${city.tz}`))
       });
     });
 
@@ -244,8 +248,9 @@
 
     pinItems.forEach((p) => {
       const isHighlighted = highlightCity && p.name.toLowerCase() === highlightCity.toLowerCase();
+      const dimCls = p.dimmed && !isHighlighted ? ' dimmed' : '';
       const pinG = document.createElementNS(NS, 'g');
-      pinG.setAttribute('class', `map-pin-hit${isHighlighted ? ' highlighted' : ''}`);
+      pinG.setAttribute('class', `map-pin-hit${isHighlighted ? ' highlighted' : ''}${dimCls}`);
       pinG.setAttribute('data-map-city', p.name);
       pinG.setAttribute('data-map-tz', p.tz || 'UTC');
       pinG.setAttribute('data-map-lat', p.lat.toFixed(2));
@@ -299,7 +304,7 @@
         line.setAttribute('y1', p.cy.toFixed(1));
         line.setAttribute('x2', chosen.lx.toFixed(1));
         line.setAttribute('y2', (chosen.ly - 3 * zs).toFixed(1));
-        line.setAttribute('class', 'map-leader-line');
+        line.setAttribute('class', `map-leader-line${dimCls}`);
         line.setAttribute('stroke-width', (0.85 * zs).toFixed(2));
         labelGroup.appendChild(line);
       }
@@ -308,7 +313,7 @@
       lbl.setAttribute('x', chosen.lx.toFixed(1));
       lbl.setAttribute('y', chosen.ly.toFixed(1));
       lbl.setAttribute('text-anchor', chosen.anchor);
-      lbl.setAttribute('class', `map-pin-label${isHighlighted ? ' highlighted' : ''}`);
+      lbl.setAttribute('class', `map-pin-label${isHighlighted ? ' highlighted' : ''}${dimCls}`);
       lbl.style.fontSize = `${(9.5 * zs).toFixed(2)}px`;
       lbl.style.strokeWidth = `${(2.5 * zs).toFixed(2)}px`;
       lbl.textContent = p.name;

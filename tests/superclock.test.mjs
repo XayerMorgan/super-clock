@@ -708,3 +708,11 @@ test('Core.countWorldCityStates and Core.filterWorldCities classify Day, Night, 
   assert.deepEqual(Core.filterWorldCities(cities, 'work', ref).map((x) => x.city.name), ['Austin, TX', 'London']);
   assert.match(html, /id="worldFilterBar"/);
 });
+
+test('World Map synchronizes SVG pin spotlight dimming with active Day/Night/Work filter', () => {
+  const wmJs = fs.readFileSync(path.join(ROOT, 'app', 'world-map.js'), 'utf8');
+  assert.match(wmJs, /activeFilter\s*=\s*'all'/);
+  assert.match(wmJs, /core\.filterWorldCities/);
+  assert.match(css, /\.map-pin-hit\.dimmed/);
+  assert.match(appJs, /activeFilter:\s*worldGridFilter/);
+});

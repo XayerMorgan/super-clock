@@ -1696,7 +1696,8 @@
       highlightCity: highlightedMapCity,
       zoomScale: currentMapViewBox[2] / 720,
       homeLoc: state.weatherLocation,
-      showHome: state.mapShowHome !== false
+      showHome: state.mapShowHome !== false,
+      activeFilter: worldGridFilter
     });
     if (els.mapAnalemma && !els.mapAnalemma.classList.contains('hidden')) {
       WorldMap?.renderAnalemma?.(els.mapAnalemma, now, Core, currentMapViewBox[2] / 720);

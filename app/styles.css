@@ -2351,6 +2351,13 @@ input:focus, select:focus {
   cursor: pointer;
 }
 
+.map-pin-hit.dimmed,
+.map-pin-label.dimmed,
+.map-leader-line.dimmed {
+  opacity: 0.22;
+  transition: opacity 180ms ease;
+}
+
 .world-grid {
   flex: 1;
   overflow-y: auto;
