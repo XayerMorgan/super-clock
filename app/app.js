@@ -244,6 +244,10 @@
     worldMapTooltip: $('worldMapTooltip'),
     mapRegionBtns: document.querySelectorAll('#mapRegionBar .map-region-btn[data-map-region]'),
     mapSeasonBtns: document.querySelectorAll('#mapSeasonBar .map-region-btn[data-map-season]'),
+    btnMapLayers: $('btnMapLayers'),
+    mapLayersMenu: $('mapLayersMenu'),
+    mapLayersDot: $('mapLayersDot'),
+    btnExportMapSvg: $('btnExportMapSvg'),
     btnMapZones: $('btnMapZones'),
     btnMapAnalemma: $('btnMapAnalemma'),
     mapTzBands: $('mapTzBands'),
@@ -1527,12 +1531,29 @@
     WorldMap?.buildTzBands?.(els.mapTzBands);
   }
 
+  function syncMapLayersIndicator() {
+    const anyActive = Boolean(
+      (els.mapTzBands && !els.mapTzBands.classList.contains('hidden')) ||
+      (els.mapAnalemma && !els.mapAnalemma.classList.contains('hidden')) ||
+      currentMapSeason !== 'now'
+    );
+    els.mapLayersDot?.classList.toggle('hidden', !anyActive);
+  }
+
+  function setMapLayersOpen(open) {
+    if (!els.mapLayersMenu || !els.btnMapLayers) return;
+    els.mapLayersMenu.classList.toggle('hidden', !open);
+    els.btnMapLayers.classList.toggle('active', open);
+    els.btnMapLayers.setAttribute('aria-expanded', String(open));
+  }
+
   function toggleMapTzBands(forceState) {
     if (!els.mapTzBands) return false;
     const show = typeof forceState === 'boolean' ? forceState : els.mapTzBands.classList.contains('hidden');
     els.mapTzBands.classList.toggle('hidden', !show);
     els.btnMapZones?.classList.toggle('active', show);
     els.btnMapZones?.setAttribute('aria-pressed', String(show));
+    syncMapLayersIndicator();
     return show;
   }
 
@@ -1543,6 +1564,7 @@
     els.btnMapAnalemma?.classList.toggle('active', show);
     els.btnMapAnalemma?.setAttribute('aria-pressed', String(show));
     if (show) WorldMap?.renderAnalemma?.(els.mapAnalemma, getWorldMapDate(), Core);
+    syncMapLayersIndicator();
     return show;
   }
 
@@ -3642,6 +3664,18 @@
       });
     });
 
+    els.btnMapLayers?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = els.mapLayersMenu && !els.mapLayersMenu.classList.contains('hidden');
+      setMapLayersOpen(!isOpen);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (els.mapLayersMenu && !els.mapLayersMenu.classList.contains('hidden') && !e.target.closest('#mapLayersWrap')) {
+        setMapLayersOpen(false);
+      }
+    });
+
     els.btnMapZones?.addEventListener('click', () => {
       const shown = toggleMapTzBands();
       showToast(shown ? 'UTC timezone bands shown (15° meridian strips)' : 'UTC timezone bands hidden');
@@ -3660,6 +3694,7 @@
           b.classList.toggle('active', isAct);
           b.setAttribute('aria-pressed', String(isAct));
         });
+        syncMapLayersIndicator();
         els.worldMapTooltip?.classList.add('hidden');
         renderWorldMap(getWorldMapDate());
       });
