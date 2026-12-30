@@ -3565,10 +3565,14 @@
         const mi = Math.round(Core.haversineKm(hl.lat, hl.lon, lat, lon) * 0.621371);
         if (mi > 35) distPart = ` · ${mi.toLocaleString()} mi from Home`;
       }
+      const probe = (Number.isFinite(lat) && Number.isFinite(lon) && Core.inspectEarthPoint)
+        ? Core.inspectEarthPoint(lat, lon, getWorldMapDate())
+        : null;
+      const solarEvt = probe?.nextSolarEvent ? ` · ${esc(probe.nextSolarEvent)}` : '';
       positionMapTooltip(
         e.clientX,
         e.clientY,
-        `${isDay ? '☀️' : '🌙'} ${esc(name)} · <strong>${esc(timeStr)}</strong><span class="tt-sub">Sun ${alt >= 0 ? '+' : ''}${alt.toFixed(0)}°${distPart} · Click to copy</span>`
+        `${isDay ? '☀️' : '🌙'} ${esc(name)} · <strong>${esc(timeStr)}</strong><span class="tt-sub">Sun ${alt >= 0 ? '+' : ''}${alt.toFixed(0)}°${solarEvt}${distPart} · Click to copy</span>`
       );
     });
 

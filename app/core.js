@@ -428,16 +428,19 @@
     let dayLengthStr = '12h 00m';
     let sunrise24 = '06:00';
     let sunset24 = '18:00';
+    let nextSolarEvent = '';
     if (cosH0 <= -1) {
       dayHours = 24;
       dayLengthStr = '24h (Polar Day)';
       sunrise24 = '--:--';
       sunset24 = '--:--';
+      nextSolarEvent = 'Polar Day';
     } else if (cosH0 >= 1) {
       dayHours = 0;
       dayLengthStr = '0h (Polar Night)';
       sunrise24 = '--:--';
       sunset24 = '--:--';
+      nextSolarEvent = 'Polar Night';
     } else {
       const halfDayHours = (Math.acos(cosH0) / RAD) / 15;
       dayHours = halfDayHours * 2;
@@ -447,6 +450,18 @@
       const setMin = Math.max(0, Math.min(1439, Math.round((12 + halfDayHours) * 60)));
       sunrise24 = `${pad2(Math.floor(riseMin / 60))}:${pad2(riseMin % 60)}`;
       sunset24 = `${pad2(Math.floor(setMin / 60))}:${pad2(setMin % 60)}`;
+      const curMin = sh * 60 + sm;
+      const fmtDelta = (m) => {
+        const d = ((m % 1440) + 1440) % 1440;
+        const dh = Math.floor(d / 60);
+        const dm = d % 60;
+        return dh > 0 ? `${dh}h ${pad2(dm)}m` : `${dm}m`;
+      };
+      if (curMin >= riseMin && curMin < setMin) {
+        nextSolarEvent = `Sunset in ${fmtDelta(setMin - curMin)}`;
+      } else {
+        nextSolarEvent = `Sunrise in ${fmtDelta(riseMin - curMin)}`;
+      }
     }
 
     return {
@@ -459,6 +474,7 @@
       dayLengthStr,
       sunrise24,
       sunset24,
+      nextSolarEvent,
       coordStr: `${Math.abs(lat).toFixed(1)}°${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? 'E' : 'W'}`
     };
   }

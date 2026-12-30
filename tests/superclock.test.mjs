@@ -747,3 +747,13 @@ test('Core.fitCitiesViewBox computes exact 2:1 regional viewBox framing active c
   assert.deepEqual(Core.fitCitiesViewBox([], catalog), [0, 0, 720, 360]);
   assert.match(html, /id="btnMapFitCities"/);
 });
+
+test('Core.inspectEarthPoint computes nextSolarEvent countdown for Day, Night, and Polar extremes', () => {
+  const juneNoon = new Date('2026-06-21T12:00:00Z');
+  const eqDay = Core.inspectEarthPoint(0, 0, juneNoon);
+  assert.match(eqDay.nextSolarEvent, /^Sunset in \d+h \d{2}m$/);
+  const eqNight = Core.inspectEarthPoint(0, 180, juneNoon);
+  assert.match(eqNight.nextSolarEvent, /^Sunrise in \d+h \d{2}m$/);
+  assert.equal(Core.inspectEarthPoint(85, 0, juneNoon).nextSolarEvent, 'Polar Day');
+  assert.equal(Core.inspectEarthPoint(-85, 0, juneNoon).nextSolarEvent, 'Polar Night');
+});
