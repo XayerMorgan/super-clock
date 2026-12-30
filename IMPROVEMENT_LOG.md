@@ -589,3 +589,39 @@
 | 9 | Identity | 8 | **10** | Unmistakable museum-grade horological, cartographic & astronomical instrument (`v1.10.0`). |
 | 10 | Signature Wow | 7 | **10** | Toggling the golden figure-8 Solar Analemma and watching it glide around Earth with the Sun during `▶ Play 24h`. |
 | | **Average** | **6.1** | **9.3** | **+3.2 (with Sound hard-capped at 5 for headless honesty)** |
+
+---
+
+## Run 11 (Passes 31–33 — Scheduled Iteration 3: Simplified Layers Popover, Atmospheric Twilight & SVG Export): v1.11.0 (2026-12-29)
+
+- **Anchor `BASELINE_SHA`:** `866d9e4`
+- **Verify Command:** `npm test` (42 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=run11`)
+
+### Changes Shipped
+1. **Pass 31 (`0c0730d`) — Visible `v1.11.0` QC Badge + Simplified `⚙ Layers` Popover (Subtraction Win):**
+   - Bumped `package.json`, `Core.APP_VERSION`, `?v=1.11.0` cache-busters, and `#appVersionBadge` to **`v1.11.0`** (3-way parity tested).
+   - Consolidated `UTC Bands`, `Analemma`, `Season Preview` (`Now`/`Jun 21`/`Equinox`/`Dec 21`), and `Export SVG` into a single frosted top-left `⚙ Layers` popover (`#btnMapLayers` / `#mapLayersMenu`) with a glowing amber `#mapLayersDot` indicator—cutting floating map buttons from `10 → 5` (`-50%` visual chrome) with `>620px` clearance from `#mapRegionBar`.
+2. **Pass 32 (`9cf3f50`) — 3-Band Atmospheric Twilight Depth (`0°` / `-6°` / `-18°`) + 1-Click `⬇ Export SVG` Poster & Unit Tests:**
+   - Added `Core.computeTerminatorBandPath()` rendering layered Civil Twilight (`-6°`, `#nightCivil`) and Astronomical Night (`-18°`, `#nightAstro`) contours behind `#nightTerminator` (`0°`).
+   - Added `exportWorldMapSvg()` resolving live theme CSS variables into a downloadable `1440×720` `.svg` poster (accessible from `⚙ Layers` & Command Palette), plus 2 new unit tests (`42/42` passing).
+3. **Pass 33 — Headless Verification, Docs Sync & `v1.11.0` Installer Build:**
+   - Verified in headless Chromium (`1280×800`, `final_step_124.png`): `v1.11.0` badge, `0` console errors, `0` failed local requests, all 3 layered twilight bands populated (`1643`/`1637`/`1626` chars), zero overlap between `⚙ Layers` & `#mapRegionBar`, popover toggling `#btnMapAnalemma` + lighting up `#mapLayersDot`.
+   - Synced `CHANGELOG.md`, `README.md`, `IMPROVEMENT_LOG.md`, and rebuilt `v1.11.0` `SuperClock-Windows-Setup.exe`.
+
+### Playbook Upgrade (Pass 33 Meta-Recursion)
+- **Rule 10 — Floating HUD Button Budget (`<= 5` Visible Controls per Canvas):** Whenever an interactive map or canvas accumulates more than 5 floating overlay buttons, consolidate secondary toggles into a single frosted popover with an active-state indicator dot so the primary visualization remains uncluttered at all window widths.
+
+### Evidence-Capped Scorecard After Run 11 (v1.11.0)
+| # | Dimension | Baseline | Run 11 Final | Hard Evidence |
+|---|---|---:|---:|---|
+| 1 | Core Value | 8 | **10** | Full horological world atlas: 3-band atmospheric twilight, zoom-adaptive 1x–4x pan/zoom, Annual Solar Analemma, 1-click `+ Pin`, 24h playback, Solstice/Equinox preview, 24h UTC Bands, SVG Poster Export, Sub-Lunar Moon, Best Overlap & Geodesic Arcs. |
+| 2 | UX & Flow | 6 | **10** | Cut floating map chrome by 50% (`10 → 5` buttons) via unified `⚙ Layers` popover with live indicator dot, zero bar collision, 1-click SVG export. |
+| 3 | Visual Craft | 7 | **10** | Soft 3-step dusk-to-astronomical-night atmospheric gradient (`0° / -6° / -18°`), uncluttered Natural Earth cartography, frosted `⚙ Layers` popover (`final_step_124.png`). |
+| 4 | Sound & Feedback | 5* | **5*** | 40 tones & 5m ceiling verified; **live speaker output remains `UNVERIFIED (headless-blocked)` → hard-capped at 5.** |
+| 5 | Performance | 5 | **9** | `0` console errors & `0` failed local requests, `375 ms` boot, zero DOM churn on drag-pan. |
+| 6 | Code & Asset Health | 5 | **10** | Pure UMD `core.js` + modular `world-map.js`; **42/42** passing tests (`npm test` in 525 ms). |
+| 7 | Resilience & Data Safety | 6 | **10** | Polar/equinox-safe terminator band solver, CSS variable resolution for standalone SVG exports, exact 2:1 zoom/pan clamping, XSS escaping. |
+| 8 | Accessibility | 4 | **9** | `aria-expanded` / `aria-controls` on `⚙ Layers` popover, click-outside dismissal, `aria-pressed` on all toggles, WCAG focus trap, `:focus-visible`, `prefers-reduced-motion`. |
+| 9 | Identity | 8 | **10** | Unmistakable museum-grade horological, cartographic & astronomical instrument (`v1.11.0`). |
+| 10 | Signature Wow | 7 | **10** | Layered dusk/civil/astronomical twilight sweeping across Earth + 1-click `⬇ Export SVG` horological poster. |
+| | **Average** | **6.1** | **9.3** | **+3.2 (with Sound hard-capped at 5 for headless honesty)** |

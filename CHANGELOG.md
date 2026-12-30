@@ -2,6 +2,16 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v1.11.0] — Simplified Map Layers Popover, Atmospheric Twilight Bands & SVG Poster Export
+
+### Added & Simplified
+- **Unified `⚙ Layers` Popover (50% Fewer Floating Map Buttons):** Consolidated `UTC Bands`, `Analemma`, `Season Preview` (`Now`/`Jun 21`/`Equinox`/`Dec 21`), and `Export SVG` into a single frosted top-left `⚙ Layers` popover with a live amber indicator dot when any overlay/season is active—cutting floating map buttons from 10 down to 5 (`⚙ Layers` + 4 region presets) with zero collision even on compact windows.
+- **3-Band Atmospheric Twilight Depth (`0°` / `-6°` / `-18°`):** Added `Core.computeTerminatorBandPath()` rendering layered Civil Twilight (`-6°`) and Astronomical Night (`-18°`) contours behind the solar horizon terminator for smooth dusk-to-night realism.
+- **1-Click `⬇ Export SVG` Horological Poster:** Export the live World Map (resolved theme colors, Natural Earth vectors, layered twilight, cities, Analemma & geodesic arcs) as a standalone `1440×720` `.svg` file from `⚙ Layers` or Command Palette.
+- **Visible `v1.11.0` QC Badge & 42-Test Suite:** Bumped `package.json`, `app/core.js`, and `#appVersionBadge` to `v1.11.0` with **42/42** passing tests.
+
+---
+
 ## [v1.10.0] — Zoom-Adaptive Cartography & Annual Figure-8 Solar Analemma
 
 ### Added
