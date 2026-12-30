@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=1.18.0" />
+  <link rel="stylesheet" href="styles.css?v=2.0.0" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -30,7 +30,7 @@
         <div class="brand-mark">
           <span class="brand-dot"></span>
           <span class="brand-title">SUPER CLOCK</span>
-          <span class="brand-version" id="appVersionBadge" title="Super Clock Release Version">v1.18.0</span>
+          <span class="brand-version" id="appVersionBadge" title="Super Clock Release Version">v2.0.0</span>
         </div>
         <div class="status-pills" id="statusPills">
           <span class="status-pill hidden" id="pillOnTop" title="Always on Top active">PINNED</span>
@@ -792,7 +792,8 @@
       <section class="view" id="view-sky">
         <div class="sky-layout">
           <div class="sky-dome-card">
-            <canvas id="skyCanvas" class="sky-canvas" width="640" height="640" aria-label="Live Night Sky Star Map"></canvas>
+            <div class="sky-inspect-pill hidden" id="skyInspectPill" role="status" aria-live="polite"></div>
+            <canvas id="skyCanvas" class="sky-canvas" width="640" height="640" aria-label="Live Night Sky Star and Planet Map"></canvas>
             <div class="sky-caption">
               <span id="skyLocLabel">Location: --</span>
               <span id="skyLstLabel">LST: --:--</span>
@@ -804,6 +805,7 @@
               <div class="section-header">
                 <h3>Sky Time Scrubber</h3>
                 <span class="scrubber-offset" id="skyScrubberLabel">Live Now</span>
+                <button type="button" class="text-btn" id="btnSkyPlay" aria-pressed="false" title="Animate 24-hour Night Sky rotation">▶ Play Night</button>
               </div>
               <input type="range" id="skyScrubber" min="-720" max="720" step="15" value="0" />
               <div class="sky-toggles">
@@ -1204,9 +1206,9 @@
     <div class="win-resize-grip no-drag" id="winResizeGrip" title="Drag to resize window" aria-hidden="true"></div>
   </div>
 
-  <script src="core.js?v=1.18.0"></script>
-  <script src="synth-tones.js?v=1.18.0"></script>
-  <script src="world-map.js?v=1.18.0"></script>
-  <script src="app.js?v=1.18.0"></script>
+  <script src="core.js?v=2.0.0"></script>
+  <script src="synth-tones.js?v=2.0.0"></script>
+  <script src="world-map.js?v=2.0.0"></script>
+  <script src="app.js?v=2.0.0"></script>
 </body>
 </html>

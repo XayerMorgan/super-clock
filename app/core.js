@@ -4,7 +4,7 @@
 ((root) => {
   'use strict';
 
-  const APP_VERSION = '1.18.0';
+  const APP_VERSION = '2.0.0';
   const VALID_THEMES = new Set(['obsidian', 'braun', 'cyber', 'solaris', 'arctic']);
   const VALID_FACES = new Set(['chrono', 'flip', 'orbital', 'editorial', 'word', 'grandfather', 'sundial']);
   const VALID_MODES = new Set(['clock', 'alarms', 'timers', 'stopwatch', 'world', 'sky']);
@@ -267,6 +267,55 @@
     const ra = Math.atan2(Math.sin(lon) * Math.cos(eps) - Math.tan(lat) * Math.sin(eps), Math.cos(lon)) * (12 / Math.PI);
     const dec = Math.asin(Math.sin(lat) * Math.cos(eps) + Math.cos(lat) * Math.sin(eps) * Math.sin(lon)) * (180 / Math.PI);
     return { ra: ((ra % 24) + 24) % 24, dec };
+  }
+
+  /**
+   * Low-precision J2000 Keplerian ephemeris for the 4 bright naked-eye planets
+   * (Venus, Mars, Jupiter, Saturn) — 100% offline, accurate to ~1 deg for planisphere display.
+   */
+  function approxVisiblePlanets(date = new Date()) {
+    const RAD = Math.PI / 180;
+    const d = date.getTime() / 86400000 - 10957.5; // days since J2000.0
+    const T = d / 36525;
+    const helio = ({ a, e, I, L0, Lr, wbar, Om }) => {
+      const L = (L0 + Lr * T) % 360;
+      const M = ((L - wbar) % 360) * RAD;
+      const E = M + e * Math.sin(M) * (1 + e * Math.cos(M));
+      const xv = a * (Math.cos(E) - e);
+      const yv = a * Math.sqrt(1 - e * e) * Math.sin(E);
+      const v = Math.atan2(yv, xv);
+      const r = Math.hypot(xv, yv);
+      const w = (wbar - Om) * RAD;
+      const om = Om * RAD;
+      const inc = I * RAD;
+      const u = v + w;
+      return [
+        r * (Math.cos(om) * Math.cos(u) - Math.sin(om) * Math.sin(u) * Math.cos(inc)),
+        r * (Math.sin(om) * Math.cos(u) + Math.cos(om) * Math.sin(u) * Math.cos(inc)),
+        r * (Math.sin(u) * Math.sin(inc))
+      ];
+    };
+    const earth = helio({ a: 1.0000, e: 0.0167, I: 0.000, L0: 100.464, Lr: 35999.373, wbar: 102.937, Om: 0.0 });
+    const eps = 23.4393 * RAD;
+    const specs = [
+      { id: 'venus', name: 'Venus', color: '#fef08a', radius: 4.5, el: { a: 0.7233, e: 0.0068, I: 3.395, L0: 181.980, Lr: 58517.816, wbar: 131.564, Om: 76.680 } },
+      { id: 'mars', name: 'Mars', color: '#f87171', radius: 3.8, el: { a: 1.5237, e: 0.0934, I: 1.850, L0: 355.433, Lr: 19140.300, wbar: 336.060, Om: 49.558 } },
+      { id: 'jupiter', name: 'Jupiter', color: '#fdba74', radius: 4.6, el: { a: 5.2026, e: 0.0485, I: 1.303, L0: 34.351, Lr: 3034.906, wbar: 14.331, Om: 100.464 } },
+      { id: 'saturn', name: 'Saturn', color: '#fde68a', radius: 4.0, hasRing: true, el: { a: 9.5549, e: 0.0555, I: 2.489, L0: 50.077, Lr: 1222.114, wbar: 93.057, Om: 113.665 } }
+    ];
+    return specs.map((p) => {
+      const pos = helio(p.el);
+      const gx = pos[0] - earth[0];
+      const gy = pos[1] - earth[1];
+      const gz = pos[2] - earth[2];
+      const xEq = gx;
+      const yEq = gy * Math.cos(eps) - gz * Math.sin(eps);
+      const zEq = gy * Math.sin(eps) + gz * Math.cos(eps);
+      let ra = (Math.atan2(yEq, xEq) / RAD) / 15;
+      while (ra < 0) ra += 24;
+      const dec = Math.atan2(zEq, Math.hypot(xEq, yEq)) / RAD;
+      return { id: p.id, name: p.name, ra, dec, color: p.color, radius: p.radius, hasRing: Boolean(p.hasRing) };
+    });
   }
 
   function findCityInCatalog(city, catalog) {
@@ -765,6 +814,7 @@
     raDecToAltAz,
     approxSunRaDec,
     approxMoonRaDec,
+    approxVisiblePlanets,
     findCityInCatalog,
     formatMeetingTimesSummary,
     lonLatToXY,

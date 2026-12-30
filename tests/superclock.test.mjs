@@ -599,3 +599,25 @@ test('World Map achieves 100% zoom-adaptive scaling across graticule, coastlines
   assert.match(mapJs, /els\.mapGrid\.querySelectorAll\('line'\)/);
   assert.match(mapJs, /els\.mapContinents\.setAttribute\('stroke-width', \(0\.55 \* zs\)/);
 });
+
+test('Core.approxVisiblePlanets computes valid RA/Dec for Venus, Mars, Jupiter, and Saturn', () => {
+  const d1 = new Date(Date.UTC(2026, 11, 30, 3, 0, 0));
+  const d2 = new Date(Date.UTC(2027, 5, 30, 3, 0, 0));
+  const p1 = Core.approxVisiblePlanets(d1);
+  const p2 = Core.approxVisiblePlanets(d2);
+  assert.equal(p1.length, 4);
+  assert.deepEqual(p1.map((p) => p.name), ['Venus', 'Mars', 'Jupiter', 'Saturn']);
+  p1.forEach((p) => {
+    assert.ok(p.ra >= 0 && p.ra < 24, `${p.name} RA out of bounds: ${p.ra}`);
+    assert.ok(p.dec >= -30 && p.dec <= 30, `${p.name} Dec out of bounds: ${p.dec}`);
+  });
+  // Planets should move over 6 months
+  assert.ok(Math.abs(p1[0].ra - p2[0].ra) > 1, 'Venus RA should shift noticeably over 6 months');
+});
+
+test('Night Sky Planisphere Play Night rotation and star/planet inspector pill are wired', () => {
+  assert.match(html, /id="btnSkyPlay"/);
+  assert.match(html, /id="skyInspectPill"/);
+  assert.match(appJs, /function toggleSkyPlay\(/);
+  assert.match(appJs, /Core\.approxVisiblePlanets/);
+});

@@ -289,10 +289,12 @@
 
     // Night Sky
     skyCanvas: $('skyCanvas'),
+    skyInspectPill: $('skyInspectPill'),
     skyLocLabel: $('skyLocLabel'),
     skyLstLabel: $('skyLstLabel'),
     skyScrubber: $('skyScrubber'),
     skyScrubberLabel: $('skyScrubberLabel'),
+    btnSkyPlay: $('btnSkyPlay'),
     btnSkyReset: $('btnSkyReset'),
     chkConstLines: $('chkConstLines'),
     chkSkyLabels: $('chkSkyLabels'),
@@ -1637,6 +1639,63 @@
 
   // ==================== NIGHT SKY PLANISPHERE ENGINE (Location-Based Astronomy) ====================
   let skyOffsetMin = 0;
+  let skyPlayRaf = null;
+  let skyPlayLastTs = 0;
+  let skyHitTargets = [];
+
+  function syncSkyScrubberUi() {
+    if (els.skyScrubber) els.skyScrubber.value = Math.round(skyOffsetMin);
+    const rounded = Math.round(skyOffsetMin);
+    if (rounded === 0) {
+      if (els.skyScrubberLabel) els.skyScrubberLabel.textContent = 'Live Now';
+      els.btnSkyReset?.classList.add('hidden');
+    } else {
+      const sign = rounded > 0 ? '+' : '-';
+      const abs = Math.abs(rounded);
+      const h = Math.floor(abs / 60);
+      const m = abs % 60;
+      if (els.skyScrubberLabel) els.skyScrubberLabel.textContent = `${sign}${h}h ${m ? `${m}m` : ''}`;
+      els.btnSkyReset?.classList.remove('hidden');
+    }
+  }
+
+  function stopSkyPlay() {
+    if (skyPlayRaf) {
+      cancelAnimationFrame(skyPlayRaf);
+      skyPlayRaf = null;
+    }
+    skyPlayLastTs = 0;
+    els.btnSkyPlay?.classList.remove('active');
+    els.btnSkyPlay?.setAttribute('aria-pressed', 'false');
+    if (els.btnSkyPlay) els.btnSkyPlay.textContent = '▶ Play Night';
+  }
+
+  function toggleSkyPlay(forcePlay) {
+    const shouldPlay = typeof forcePlay === 'boolean' ? forcePlay : !skyPlayRaf;
+    if (!shouldPlay) {
+      stopSkyPlay();
+      return false;
+    }
+    els.btnSkyPlay?.classList.add('active');
+    els.btnSkyPlay?.setAttribute('aria-pressed', 'true');
+    if (els.btnSkyPlay) els.btnSkyPlay.textContent = '⏸ Pause';
+    skyPlayLastTs = performance.now();
+    const step = (ts) => {
+      if (state.mode !== 'sky') {
+        stopSkyPlay();
+        return;
+      }
+      const dtSec = Math.min(0.1, (ts - skyPlayLastTs) / 1000);
+      skyPlayLastTs = ts;
+      skyOffsetMin += dtSec * 90; // 24h sky rotation in 16s
+      if (skyOffsetMin > 720) skyOffsetMin -= 1440;
+      syncSkyScrubberUi();
+      renderNightSky();
+      skyPlayRaf = requestAnimationFrame(step);
+    };
+    skyPlayRaf = requestAnimationFrame(step);
+    return true;
+  }
 
   // Real J2000 Bright Star Catalog: [id, name, raHours, decDeg, mag, color]
   const STAR_CATALOG = [
@@ -1847,12 +1906,16 @@
     });
 
     // Compute visible catalog stars
+    skyHitTargets = [];
     const starMap = new Map();
     STAR_CATALOG.forEach(([id, name, ra, dec, mag, color]) => {
       const hz = raDecToAltAz(ra, dec, lat, lst);
       if (hz.altDeg > 0) {
         const pt = project(hz.altDeg, hz.azDeg);
-        starMap.set(id, { id, name, mag, color, ...pt, altDeg: hz.altDeg });
+        starMap.set(id, { id, name, mag, color, ...pt, altDeg: hz.altDeg, azDeg: hz.azDeg });
+        if (name) {
+          skyHitTargets.push({ x: pt.x, y: pt.y, name, kind: `Star (mag ${mag.toFixed(1)})`, altDeg: hz.altDeg, azDeg: hz.azDeg });
+        }
       }
     });
 
@@ -1945,9 +2008,54 @@
       }
     });
 
+    // Draw bright naked-eye planets (Venus, Mars, Jupiter, Saturn) if above horizon
+    if (Core.approxVisiblePlanets) {
+      Core.approxVisiblePlanets(now).forEach((pl) => {
+        const hz = raDecToAltAz(pl.ra, pl.dec, lat, lst);
+        if (hz.altDeg <= 0) return;
+        const pt = project(hz.altDeg, hz.azDeg);
+        skyHitTargets.push({ x: pt.x, y: pt.y, name: pl.name, kind: 'Planet', altDeg: hz.altDeg, azDeg: hz.azDeg });
+        const pg = ctx.createRadialGradient(pt.x, pt.y, 1, pt.x, pt.y, pl.radius * 3.4);
+        pg.addColorStop(0, pl.color);
+        pg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pl.radius * 3.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (pl.hasRing) {
+          ctx.save();
+          ctx.translate(pt.x, pt.y);
+          ctx.rotate(-0.35);
+          ctx.strokeStyle = 'rgba(253, 230, 138, 0.85)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, pl.radius * 2.1, pl.radius * 0.65, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.fillStyle = pl.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pl.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (showLabels) {
+          ctx.font = '700 10.5px Inter, sans-serif';
+          ctx.fillStyle = pl.color;
+          ctx.textAlign = 'left';
+          const tw = ctx.measureText(pl.name).width;
+          const pos = Core.nudgeLabelPosition
+            ? Core.nudgeLabelPosition(pt.x + pl.radius + 5, pt.y + 3, tw, 11, 'left', placedLabelBoxes, cx, cy, R)
+            : { x: pt.x + pl.radius + 5, y: pt.y + 3 };
+          ctx.fillText(pl.name, pos.x, pos.y);
+        }
+      });
+    }
+
     // Draw Moon if above horizon
     if (moonHz.altDeg > 0) {
       const mp = project(moonHz.altDeg, moonHz.azDeg);
+      skyHitTargets.push({ x: mp.x, y: mp.y, name: 'Moon', kind: 'Lunar Orb', altDeg: moonHz.altDeg, azDeg: moonHz.azDeg });
       const mg = ctx.createRadialGradient(mp.x, mp.y, 2, mp.x, mp.y, 18);
       mg.addColorStop(0, 'rgba(253, 230, 138, 0.9)');
       mg.addColorStop(1, 'rgba(253, 230, 138, 0)');
@@ -4056,31 +4164,53 @@
       showToast(`Copied ${name}: ${timeStr}`);
     });
 
-    // Night Sky Scrubber & Toggles
+    // Night Sky Scrubber, Play Rotation & Star/Planet Inspector
     els.skyScrubber.addEventListener('input', (e) => {
+      stopSkyPlay();
       skyOffsetMin = Number(e.target.value);
-      if (skyOffsetMin === 0) {
-        els.skyScrubberLabel.textContent = 'Live Now';
-        els.btnSkyReset.classList.add('hidden');
-      } else {
-        const sign = skyOffsetMin > 0 ? '+' : '-';
-        const abs = Math.abs(skyOffsetMin);
-        const h = Math.floor(abs / 60);
-        const m = abs % 60;
-        els.skyScrubberLabel.textContent = `${sign}${h}h ${m ? `${m}m` : ''}`;
-        els.btnSkyReset.classList.remove('hidden');
-      }
+      syncSkyScrubberUi();
       renderNightSky();
     });
+    els.btnSkyPlay?.addEventListener('click', () => {
+      const playing = toggleSkyPlay();
+      showToast(playing ? 'Animating 24h Night Sky rotation' : 'Paused Night Sky animation');
+    });
     els.btnSkyReset.addEventListener('click', () => {
+      stopSkyPlay();
       skyOffsetMin = 0;
-      els.skyScrubber.value = 0;
-      els.skyScrubberLabel.textContent = 'Live Now';
-      els.btnSkyReset.classList.add('hidden');
+      syncSkyScrubberUi();
       renderNightSky();
     });
     els.chkConstLines.addEventListener('change', renderNightSky);
     els.chkSkyLabels.addEventListener('change', renderNightSky);
+
+    const inspectSkyAtPointer = (e) => {
+      if (!els.skyCanvas || !els.skyInspectPill || !skyHitTargets.length) return;
+      const rect = els.skyCanvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const sx = ((e.clientX - rect.left) / rect.width) * els.skyCanvas.width;
+      const sy = ((e.clientY - rect.top) / rect.height) * els.skyCanvas.height;
+      let best = null;
+      let bestDist = 20;
+      for (const t of skyHitTargets) {
+        const d = Math.hypot(t.x - sx, t.y - sy);
+        if (d < bestDist) {
+          bestDist = d;
+          best = t;
+        }
+      }
+      if (best) {
+        els.skyInspectPill.innerHTML = `✨ <strong>${esc(best.name)}</strong> · ${esc(best.kind)} · Alt ${best.altDeg.toFixed(0)}° / Az ${best.azDeg.toFixed(0)}°`;
+        els.skyInspectPill.classList.remove('hidden');
+      } else {
+        els.skyInspectPill.classList.add('hidden');
+      }
+    };
+    els.skyCanvas?.addEventListener('pointermove', inspectSkyAtPointer);
+    els.skyCanvas?.addEventListener('click', inspectSkyAtPointer);
+    els.skyCanvas?.addEventListener('pointerleave', () => {
+      els.skyInspectPill?.classList.add('hidden');
+    });
 
     // ==================== HOROLOGICAL COMMAND PALETTE ====================
     let cmdSelectedIdx = 0;
@@ -4143,6 +4273,7 @@
         { title: 'Jump World Map to Home Golden Hour', sub: 'Glide Time Scrubber to your local sunset Golden Hour', cat: 'World', run: () => { applyMode('world'); jumpToHomeGoldenHour(); } },
         { title: 'Reset World Map View & Overlays', sub: 'Return zoom, season, scrubber, route & probe to live Global defaults', cat: 'World', run: () => { applyMode('world'); resetWorldMapAll(); } },
         { title: 'Export World Map SVG Poster', sub: 'Download current World Map view as standalone vector SVG', cat: 'World', run: () => { applyMode('world'); exportWorldMapSvg(); } },
+        { title: 'Play / Pause Night Sky Rotation', sub: 'Animate 24-hour overhead stars, constellations & planets', cat: 'Sky', run: () => { applyMode('sky'); const p = toggleSkyPlay(); showToast(p ? 'Animating 24h Night Sky rotation' : 'Paused Night Sky animation'); } },
         { title: 'Copy All World / Meeting Times', sub: 'Copy all pinned cities at current scrubber offset', cat: 'World', run: () => copyAllWorldTimes() }
       ];
       return cmds;

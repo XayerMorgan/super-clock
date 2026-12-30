@@ -2124,6 +2124,7 @@ input:focus, select:focus {
 }
 
 .sky-dome-card {
+  position: relative;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
@@ -2140,6 +2141,29 @@ input:focus, select:focus {
   height: min(100%, 480px, 58vh);
   border-radius: 50%;
   box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55), inset 0 0 0 1px var(--border-strong);
+  cursor: crosshair;
+}
+
+.sky-inspect-pill {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-strong);
+  border: 1px solid var(--accent);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.48);
+  font-size: 11px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.sky-inspect-pill strong {
+  color: var(--accent);
+  font-family: var(--font-mono);
 }
 
 .sky-caption {
