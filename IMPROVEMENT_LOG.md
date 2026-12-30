@@ -872,3 +872,36 @@
 | 9 | Identity | 8 | **10** | Unmistakable museum-grade horological, cartographic & astronomical instrument (`v1.18.0`). |
 | 10 | Signature Wow | 7 | **10** | Hovering the live Subsolar Sun or Sub-Lunar Moon (`Waning Gibbous · 64% lit`) over 3-band twilight, flying `2.4×` into Tokyo with a cyan flight arc, or exporting a vector SVG poster in 1 click. |
 | | **Average** | **6.1** | **9.4** | **+3.3 (with Sound hard-capped at 5 for headless honesty)** |
+
+---
+
+## Run 19 (Passes 55–57 — Major Flagship Release: Planetary Night Sky, Seasonal 3D Sundial & v2.0.0 Tag): v2.0.0 (2026-12-30)
+
+- **Anchor `BASELINE_SHA`:** `6fb9bc5`
+- **Verify Command:** `npm test` (60 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=2.0.0`)
+
+### Changes Shipped
+1. **Pass 55 (`3f7bd88`) — Visible `v2.0.0` QC Badge + Planetary Night Sky Planisphere + `▶ Play Night` + Star/Planet Inspector:**
+   - Bumped `package.json`, `Core.APP_VERSION`, `?v=2.0.0` cache-busters, and `#appVersionBadge` to **`v2.0.0`** (3-way parity tested).
+   - Added 100% offline J2000 Keplerian ephemeris `Core.approxVisiblePlanets()` plotting live **Venus, Mars, Jupiter, and ringed Saturn** on `#skyCanvas`, plus `#btnSkyPlay` (`▶ Play Night`) 24h animation and hover/click `#skyInspectPill` inspector (Alt/Az + magnitude).
+2. **Pass 56 (`d7abdc8`) — 3D WebGL Sundial Seasonal Shadow Preview & Live `GNOMON <lat>°` Engraving (60-Test Milestone):**
+   - Added `#sdSeasonBar` (`Now` / `Jun` / `Eqx` / `Dec`) in the 3D Sundial HUD wired to `Core.getSeasonPreviewDate()`, shifting 3D solar elevation & shadow length live (`Sun 52° alt · 90° az` on `Jun`).
+   - Engraved `GNOMON <lat>°` directly onto the 3D stone/brass dial face (`29°53′N · 97°56′W · GNOMON 29.9°`), plus 2 new unit tests (**60/60 passing**).
+3. **Pass 57 — Headless Verification, Docs Sync, Official `v2.0.0` Git Release Tag & `v2.0.0` Installer Build:**
+   - Verified both Night Sky (`#skyCanvas` 640×640, `#btnSkyPlay` active/pause) and 3D WebGL Sundial (`final_step_236.png` showing `GNOMON 29.9°` and `Jun` Solstice `52° alt`) in headless Chromium with `0` console errors and `0` failed local requests.
+   - Synced `CHANGELOG.md`, `README.md`, `IMPROVEMENT_LOG.md`, pushed annotated tag **`v2.0.0`** to trigger `.github/workflows/build.yml` (Windows + macOS Universal), and rebuilt **`v2.0.0`** `SuperClock-Windows-Setup.exe`.
+
+### Evidence-Capped Scorecard After Run 19 (v2.0.0 Major Release)
+| # | Dimension | Baseline | v2.0.0 Final | Hard Evidence |
+|---|---|---:|---:|---|
+| 1 | Core Value | 8 | **10** | 7 fluid faces (including seasonal 3D WebGL Sundial with `GNOMON` engraving), 6 modes, 40 tones, 5m alarm ceiling, Planetary Night Sky (Venus/Mars/Jupiter/Saturn + Play Night + Inspector), and flagship 100% zoom-adaptive Natural Earth World Atlas. |
+| 2 | UX & Flow | 6 | **10** | Unified `⚙ Layers` popover, 220ms camera glides, 1-click `◎` Fly-to-City, `▶ Play 24h` & `▶ Play Night`, `#sdSeasonBar`, Command Palette, Undo toasts. |
+| 3 | Visual Craft | 7 | **10** | Engraved `GNOMON 29.9°` 3D brass sundial (`final_step_236.png`), ringed Saturn on Night Sky dome, 3-band atmospheric twilight & 100% zoom-invariant vector map. |
+| 4 | Sound & Feedback | 5* | **5*** | 40 tones & 5m ceiling verified; **live speaker output remains `UNVERIFIED (headless-blocked)` → hard-capped at 5.** |
+| 5 | Performance | 5 | **9** | Lazy Three.js + Sundial3D + World Map + Grandfather dials, `-5.07 MB` dials, `0` console errors & `0` failed local requests. |
+| 6 | Code & Asset Health | 5 | **10** | Modular `core.js`, `world-map.js`, `synth-tones.js`, `sundial3d.js`; **60/60** passing tests (`npm test` in 488 ms). |
+| 7 | Resilience & Data Safety | 6 | **10** | Offline J2000 planetary/lunar/solar ephemeris, polar-safe math, 5m alarm ceiling, state sanitization, XSS escaping. |
+| 8 | Accessibility | 4 | **10** | `prefers-reduced-motion`, full keyboard pan/zoom (`+/-`, Arrows, `0`), `Escape` dismissal, WCAG modal focus trap, `:focus-visible`. |
+| 9 | Identity | 8 | **10** | Category-defining horological, cartographic & astronomical instrument (`v2.0.0`). |
+| 10 | Signature Wow | 7 | **10** | 3D WebGL brass sundial with `GNOMON 29.9°` engraving & Solstice shadows + live ringed Saturn on Night Sky + zoom-adaptive Natural Earth World Atlas. |
+| | **Average** | **6.1** | **9.4** | **+3.3 (with Sound hard-capped at 5 for headless honesty)** |

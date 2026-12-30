@@ -2,6 +2,20 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v2.0.0] — Major Flagship Release: Planetary Night Sky, Seasonal 3D Sundial & Horological World Atlas
+
+### Added
+- **Planetary Night Sky Planisphere (`app/core.js` + `app/app.js`):**
+  - Added 100% offline J2000 Keplerian ephemeris (`Core.approxVisiblePlanets()`) plotting live **Venus**, **Mars**, **Jupiter**, and **Saturn** (complete with tilted ring!) across the overhead Night Sky dome (`#skyCanvas`).
+  - Added **`▶ Play Night`** (`#btnSkyPlay` & Command Palette) for smooth 24-hour animated sky rotation.
+  - Added interactive **Star & Planet Inspector** (`#skyInspectPill`) showing name, magnitude/type, and live Altitude/Azimuth on hover or click.
+- **Seasonal 3D WebGL Sundial & Gnomon Latitude Engraving (`app/sundial3d.js`):**
+  - Added **`Now` / `Jun` / `Eqx` / `Dec`** seasonal shadow preview bar (`#sdSeasonBar`) so users can watch how the 3D brass gnomon shadow & solar altitude shift across Summer Solstice, Equinox, and Winter Solstice in real time.
+  - Engraved the exact live **`GNOMON <lat>°`** horological latitude angle directly onto the 3D WebGL stone/brass dial face (`29°53′N · 97°56′W · GNOMON 29.9°`).
+- **60-Test Milestone & Official `v2.0.0` Release Tag:** Bumped `package.json`, `app/core.js`, and `#appVersionBadge` to **`v2.0.0`** with **60/60** passing unit, ephemeris, geodesic, planetary & parity tests, and tagged `v2.0.0` for automated Windows + macOS Universal builds.
+
+---
+
 ## [v1.18.0] — Interactive Sun & Moon Zenith Tooltips & 100% Zoom-Adaptive World Map Capstone
 
 ### Added
