@@ -12,7 +12,7 @@
   let geometryBuilt = false;
   let dataLoadPromise = null;
 
-  function ensureGeometry(mapContinents, mapLakes, loadScriptOnce) {
+  function ensureGeometry(mapContinents, mapLakes, loadScriptOnce, version = '2.7.0') {
     if (geometryBuilt || !mapContinents) return;
     if (root.SUPER_WORLD_MAP) {
       const fragC = document.createDocumentFragment();
@@ -38,8 +38,8 @@
       return;
     }
     if (!dataLoadPromise && typeof loadScriptOnce === 'function') {
-      dataLoadPromise = loadScriptOnce('world-map-data.js?v=1.4.0')
-        .then(() => ensureGeometry(mapContinents, mapLakes, loadScriptOnce))
+      dataLoadPromise = loadScriptOnce(`world-map-data.js?v=${version}`)
+        .then(() => ensureGeometry(mapContinents, mapLakes, loadScriptOnce, version))
         .catch(() => { dataLoadPromise = null; });
     }
   }
@@ -125,7 +125,7 @@
 
   function render({ els, now, cities, catalog, core, loadScriptOnce, highlightCity = '', zoomScale = 1, homeLoc = null, showHome = true, activeFilter = 'all' }) {
     if (!els.nightTerminator || !core) return;
-    ensureGeometry(els.mapContinents, els.mapLakes, loadScriptOnce);
+    ensureGeometry(els.mapContinents, els.mapLakes, loadScriptOnce, core.APP_VERSION || '2.7.0');
     const zs = Math.max(0.32, Math.min(1, Number(zoomScale) || 1));
 
     const { declDeg, subLon } = core.computeSubsolar(now);
@@ -339,6 +339,8 @@
 
         const d = 3.8 * zs;
         const diamond = document.createElementNS(NS, 'polygon');
+        diamond.setAttribute('class', 'map-celestial-hit map-home-hit');
+        diamond.setAttribute('pointer-events', 'auto');
         diamond.setAttribute('points', `${hx.toFixed(1)},${(hy - d).toFixed(1)} ${(hx + d).toFixed(1)},${hy.toFixed(1)} ${hx.toFixed(1)},${(hy + d).toFixed(1)} ${(hx - d).toFixed(1)},${hy.toFixed(1)}`);
         diamond.setAttribute('fill', '#34d399');
         diamond.setAttribute('stroke', '#090b10');
@@ -607,7 +609,17 @@
     return `✈️ ${esc(originName)} ↔ ${esc(destName)} · <strong>~${esc(flight)}</strong><span class="tt-sub">${miFmt} mi (${kmFmt} km) great-circle</span>`;
   }
 
-  const api = { W, H, ensureGeometry, buildGrid, buildTzBands, render, renderFlightArc, renderAnalemma, syncReticleScale, serializeSvg, exportSvg, exportPng, animateViewBox, cancelViewBoxAnim, setRegion, formatCityTooltip, formatSunTooltip, formatMoonTooltip, formatProbeTooltip, formatRouteTooltip };
+  function formatHomeTooltip({ homeLoc, date, core }) {
+    if (!homeLoc || !Number.isFinite(homeLoc.lat) || !Number.isFinite(homeLoc.lon)) return '';
+    const esc = core?.escapeHtml || ((s) => String(s ?? ''));
+    const info = core?.inspectEarthPoint ? core.inspectEarthPoint(homeLoc.lat, homeLoc.lon, date || new Date()) : null;
+    const evtPart = info?.nextSolarEvent ? ` · ${esc(info.nextSolarEvent)}` : '';
+    const altPart = info ? `Sun ${info.altDeg >= 0 ? '+' : ''}${info.altDeg.toFixed(0)}°` : '';
+    const dayPart = info?.dayLengthStr ? ` · Day ${esc(info.dayLengthStr)}` : '';
+    return `🏠 Home · <strong>${esc(homeLoc.name || 'Local')}</strong><span class="tt-sub">${altPart}${evtPart}${dayPart} · Click to focus</span>`;
+  }
+
+  const api = { W, H, ensureGeometry, buildGrid, buildTzBands, render, renderFlightArc, renderAnalemma, syncReticleScale, serializeSvg, exportSvg, exportPng, animateViewBox, cancelViewBoxAnim, setRegion, formatCityTooltip, formatSunTooltip, formatMoonTooltip, formatProbeTooltip, formatRouteTooltip, formatHomeTooltip };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {

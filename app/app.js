@@ -3605,6 +3605,28 @@
       showToast(`Centered on Sub-Lunar Moon (${Math.abs(moon.lat).toFixed(1)}°${moon.lat >= 0 ? 'N' : 'S'}, ${Math.abs(moon.lon).toFixed(1)}°${moon.lon >= 0 ? 'E' : 'W'})`);
     };
 
+    const focusHomeOnMap = () => {
+      const hl = state.weatherLocation;
+      if (!hl || !Number.isFinite(hl.lat) || !Number.isFinite(hl.lon) || !Core.focusCityViewBox) return;
+      els.mapRegionBtns?.forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
+      glideToViewBox(Core.focusCityViewBox(hl.lat, hl.lon, 240));
+      showToast(`Centered on Home (${hl.name || 'Local'})`);
+    };
+
+    els.mapHomeMarker?.addEventListener('pointermove', (e) => {
+      if (!e.target.closest('.map-home-hit')) return;
+      const tip = WorldMap?.formatHomeTooltip?.({ homeLoc: state.weatherLocation, date: getWorldMapDate(), core: Core });
+      if (tip) positionMapTooltip(e.clientX, e.clientY, tip);
+    });
+    els.mapHomeMarker?.addEventListener('pointerleave', () => {
+      els.worldMapTooltip?.classList.add('hidden');
+    });
+    els.mapHomeMarker?.addEventListener('click', (e) => {
+      if (!e.target.closest('.map-home-hit')) return;
+      e.stopPropagation();
+      focusHomeOnMap();
+    });
+
     els.mapSunCore?.addEventListener('click', (e) => {
       e.stopPropagation();
       focusSubsolarOnMap();
@@ -3810,6 +3832,10 @@
         e.preventDefault();
         e.stopPropagation();
         jumpToHomeGoldenHour();
+      } else if (e.key === 'h' || e.key === 'H') {
+        e.preventDefault();
+        e.stopPropagation();
+        focusHomeOnMap();
       } else if (e.key === ' ') {
         e.preventDefault();
         e.stopPropagation();
@@ -4120,6 +4146,7 @@
         { title: 'Fit Active Cities on World Map', sub: 'Glide camera to frame all currently filtered/pinned cities', cat: 'World', kbd: 'F', run: () => { applyMode('world'); fitActiveCitiesOnMap(); } },
         { title: 'Focus Subsolar Sun Zenith', sub: 'Glide World Map camera directly to True Solar Noon overhead', cat: 'World', run: () => { applyMode('world'); focusSubsolarOnMap(); } },
         { title: 'Focus Sub-Lunar Moon Zenith', sub: 'Glide World Map camera directly to the Moon overhead point', cat: 'World', run: () => { applyMode('world'); focusSublunarOnMap(); } },
+        { title: 'Focus Home Location on World Map', sub: 'Glide World Map camera directly to your emerald Home Beacon', cat: 'World', kbd: 'H', run: () => { applyMode('world'); focusHomeOnMap(); } },
         { title: 'Jump World Map to Home Golden Hour', sub: 'Glide Time Scrubber to your local sunset Golden Hour', cat: 'World', run: () => { applyMode('world'); jumpToHomeGoldenHour(); } },
         { title: 'Reset World Map View & Overlays', sub: 'Return zoom, season, scrubber, route & probe to live Global defaults', cat: 'World', run: () => { applyMode('world'); resetWorldMapAll(); } },
         { title: 'Sort World Cities West → East', sub: 'Order pinned city cards geographically matching the World Map', cat: 'World', run: () => { applyMode('world'); sortWorldCitiesGeo(); } },

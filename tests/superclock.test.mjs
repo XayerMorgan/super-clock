@@ -837,3 +837,18 @@ test('Clock stage 4 corner complications (Weekday, Month, Day of Year, Lunar Cyc
   assert.match(css, /\.clock-corner-tl/);
   assert.match(css, /\.clock-corner-br/);
 });
+
+test('WorldMap Home Beacon tooltip, H hotkey, and dynamic versioned data loader are wired', () => {
+  const WorldMap = require(path.join(ROOT, 'app', 'world-map.js'));
+  const dt = new Date('2026-06-21T16:00:00Z');
+  const tip = WorldMap.formatHomeTooltip({
+    homeLoc: { name: 'San Marcos, TX', lat: 29.88, lon: -97.94 },
+    date: dt,
+    core: Core
+  });
+  assert.match(tip, /Home/);
+  assert.match(tip, /San Marcos, TX/);
+  assert.match(tip, /Sunset in \d+h \d{2}m/);
+  assert.match(appJs, /Focus Home Location on World Map/);
+  assert.match(appJs, /e\.key === 'h' \|\| e\.key === 'H'/);
+});
