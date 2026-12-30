@@ -555,6 +555,50 @@
     return [Number(nx.toFixed(2)), Number(ny.toFixed(2)), vw, vh];
   }
 
+  function computeEquationOfTimeMin(doy) {
+    const B = (2 * Math.PI / 365) * (doy - 81);
+    return 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+  }
+
+  /**
+   * Samples the annual figure-8 Solar Analemma at the given date's UTC time of day,
+   * returning antimeridian-safe SVG path segments plus min/max latitude bounds.
+   */
+  function sampleSolarAnalemma(date = new Date(), steps = 73, W = 720, H = 360) {
+    const utcHours = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
+    const segments = [];
+    let current = [];
+    let prevX = null;
+    let minLat = 90;
+    let maxLat = -90;
+
+    for (let i = 0; i <= steps; i++) {
+      const doy = 1 + (i / steps) * 365;
+      const declDeg = -23.44 * Math.cos((2 * Math.PI / 365) * (doy + 10));
+      const eotHours = computeEquationOfTimeMin(doy) / 60;
+      let lon = (12 - (utcHours + eotHours)) * 15;
+      while (lon > 180) lon -= 360;
+      while (lon < -180) lon += 360;
+
+      if (declDeg < minLat) minLat = declDeg;
+      if (declDeg > maxLat) maxLat = declDeg;
+
+      const { x, y } = lonLatToXY(lon, declDeg, W, H);
+      if (prevX !== null && Math.abs(x - prevX) > W * 0.45) {
+        if (current.length > 1) segments.push(current);
+        current = [];
+      }
+      current.push([x, y]);
+      prevX = x;
+    }
+    if (current.length > 1) segments.push(current);
+
+    const paths = segments.map((seg) =>
+      seg.map(([x, y], idx) => `${idx === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ')
+    );
+    return { paths, minLat, maxLat };
+  }
+
   function computeSublunar(date = new Date()) {
     const { ra, dec } = approxMoonRaDec(date);
     const gmst = computeLSTHours(date, 0);
@@ -607,6 +651,8 @@
     lonLatToXY,
     xyToLonLat,
     computeSubsolar,
+    computeEquationOfTimeMin,
+    sampleSolarAnalemma,
     computeSublunar,
     getSeasonPreviewDate,
     inspectEarthPoint,

@@ -245,7 +245,9 @@
     mapRegionBtns: document.querySelectorAll('#mapRegionBar .map-region-btn[data-map-region]'),
     mapSeasonBtns: document.querySelectorAll('#mapSeasonBar .map-region-btn[data-map-season]'),
     btnMapZones: $('btnMapZones'),
+    btnMapAnalemma: $('btnMapAnalemma'),
     mapTzBands: $('mapTzBands'),
+    mapAnalemma: $('mapAnalemma'),
     mapProbeGroup: $('mapProbeGroup'),
     mapProbeRing: $('mapProbeRing'),
     mapProbeDot: $('mapProbeDot'),
@@ -1534,6 +1536,16 @@
     return show;
   }
 
+  function toggleMapAnalemma(forceState) {
+    if (!els.mapAnalemma) return false;
+    const show = typeof forceState === 'boolean' ? forceState : els.mapAnalemma.classList.contains('hidden');
+    els.mapAnalemma.classList.toggle('hidden', !show);
+    els.btnMapAnalemma?.classList.toggle('active', show);
+    els.btnMapAnalemma?.setAttribute('aria-pressed', String(show));
+    if (show) WorldMap?.renderAnalemma?.(els.mapAnalemma, getWorldMapDate(), Core);
+    return show;
+  }
+
   function renderWorldMap(now) {
     if (els.worldOverlapPill && Core.countBusinessHoursCities) {
       const { open, total } = Core.countBusinessHoursCities(state.worldCities, now);
@@ -1550,6 +1562,9 @@
       highlightCity: highlightedMapCity,
       zoomScale: currentMapViewBox[2] / 720
     });
+    if (els.mapAnalemma && !els.mapAnalemma.classList.contains('hidden')) {
+      WorldMap?.renderAnalemma?.(els.mapAnalemma, now, Core);
+    }
   }
 
   // ==================== NIGHT SKY PLANISPHERE ENGINE (Location-Based Astronomy) ====================
@@ -3632,6 +3647,11 @@
       showToast(shown ? 'UTC timezone bands shown (15° meridian strips)' : 'UTC timezone bands hidden');
     });
 
+    els.btnMapAnalemma?.addEventListener('click', () => {
+      const shown = toggleMapAnalemma();
+      showToast(shown ? 'Annual Solar Analemma shown for current UTC time' : 'Solar Analemma hidden');
+    });
+
     els.mapSeasonBtns?.forEach((btn) => {
       btn.addEventListener('click', () => {
         currentMapSeason = btn.dataset.mapSeason || 'now';
@@ -3821,6 +3841,7 @@
         { title: 'Find Best Meeting Window', sub: 'Glide World Map scrubber to peak Business Hours overlap', cat: 'World', run: () => { applyMode('world'); jumpToBestMeetingOverlap(); } },
         { title: 'Play / Pause 24h Solar Animation', sub: 'Animate solar terminator & Moon sweep across 24 hours', cat: 'World', run: () => { applyMode('world'); const p = toggleWorldScrubberPlay(); showToast(p ? 'Animating 24h solar rotation' : 'Paused solar animation'); } },
         { title: 'Toggle UTC Timezone Bands', sub: 'Show or hide 24-hour 15° meridian strips on World Map', cat: 'World', run: () => { applyMode('world'); const shown = toggleMapTzBands(); showToast(shown ? 'UTC timezone bands shown' : 'UTC timezone bands hidden'); } },
+        { title: 'Toggle Annual Solar Analemma', sub: 'Show or hide figure-8 annual Sun path on World Map', cat: 'World', run: () => { applyMode('world'); const shown = toggleMapAnalemma(); showToast(shown ? 'Solar Analemma shown' : 'Solar Analemma hidden'); } },
         { title: 'Copy All World / Meeting Times', sub: 'Copy all pinned cities at current scrubber offset', cat: 'World', run: () => copyAllWorldTimes() }
       ];
       return cmds;

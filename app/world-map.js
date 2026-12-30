@@ -321,6 +321,23 @@
     return { km, mi, flight, segments: paths.length };
   }
 
+  function renderAnalemma(container, now, core) {
+    if (!container || !core?.sampleSolarAnalemma) return null;
+    container.innerHTML = '';
+    const res = core.sampleSolarAnalemma(now, 73, W, H);
+    res.paths.forEach((d) => {
+      const glow = document.createElementNS(NS, 'path');
+      glow.setAttribute('d', d);
+      glow.setAttribute('class', 'map-analemma-glow');
+      const line = document.createElementNS(NS, 'path');
+      line.setAttribute('d', d);
+      line.setAttribute('class', 'map-analemma-line');
+      container.appendChild(glow);
+      container.appendChild(line);
+    });
+    return res;
+  }
+
   function setRegion(svgEl, regionKey, core) {
     const regions = core?.MAP_REGIONS || { global: { vb: [0, 0, 720, 360] } };
     const reg = regions[regionKey] || regions.global;
@@ -328,7 +345,7 @@
     return reg.vb;
   }
 
-  const api = { W, H, ensureGeometry, buildGrid, buildTzBands, render, renderFlightArc, setRegion };
+  const api = { W, H, ensureGeometry, buildGrid, buildTzBands, render, renderFlightArc, renderAnalemma, setRegion };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {

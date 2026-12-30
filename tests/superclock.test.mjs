@@ -436,3 +436,21 @@ test('Core.findNearestCity resolves closest catalog city and returns null in rem
   const remoteOcean = Core.findNearestCity(-55, -120, sample, 2500);
   assert.equal(remoteOcean, null);
 });
+
+test('Core.computeEquationOfTimeMin and Core.sampleSolarAnalemma produce valid figure-8 solar curve', () => {
+  const febEot = Core.computeEquationOfTimeMin(42); // mid-Feb (~ -14 min)
+  const novEot = Core.computeEquationOfTimeMin(307); // early Nov (~ +16 min)
+  assert.ok(febEot < -10 && febEot > -17, `Expected mid-Feb EoT ~-14m, got ${febEot}`);
+  assert.ok(novEot > 12 && novEot < 18, `Expected early-Nov EoT ~+16m, got ${novEot}`);
+
+  const analemma = Core.sampleSolarAnalemma(new Date(Date.UTC(2026, 5, 21, 12, 0, 0)), 73, 720, 360);
+  assert.ok(analemma.paths.length >= 1 && /^M \d/.test(analemma.paths[0]));
+  assert.ok(analemma.minLat < -23.0 && analemma.maxLat > 23.0);
+});
+
+test('World Map Solar Analemma overlay and toggle controls are wired with pointer-events none', () => {
+  assert.match(html, /id="mapAnalemma"[^>]*pointer-events="none"/);
+  assert.match(html, /id="btnMapAnalemma"/);
+  assert.match(appJs, /function toggleMapAnalemma\(/);
+  assert.match(appJs, /Toggle Annual Solar Analemma/);
+});

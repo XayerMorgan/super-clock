@@ -1963,6 +1963,23 @@ input:focus, select:focus {
   stroke-linecap: round;
 }
 
+.map-analemma-glow {
+  fill: none;
+  stroke: #fde047;
+  stroke-width: 4.5;
+  opacity: 0.16;
+  stroke-linecap: round;
+}
+
+.map-analemma-line {
+  fill: none;
+  stroke: #fde047;
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3;
+  opacity: 0.82;
+  stroke-linecap: round;
+}
+
 .text-btn.active {
   color: var(--accent-2);
   text-decoration: underline;

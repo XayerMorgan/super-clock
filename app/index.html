@@ -667,6 +667,7 @@
               <button type="button" class="map-region-btn" data-map-region="asia">Asia-Pacific</button>
               <span class="map-region-sep" aria-hidden="true"></span>
               <button type="button" class="map-region-btn map-toggle-btn" id="btnMapZones" aria-pressed="false" title="Toggle 24-hour UTC meridian timezone bands">UTC Bands</button>
+              <button type="button" class="map-region-btn map-toggle-btn" id="btnMapAnalemma" aria-pressed="false" title="Toggle annual figure-8 Solar Analemma for current UTC time">Analemma</button>
             </div>
             <svg class="world-map-svg" id="worldMapSvg" viewBox="0 0 720 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World Map with Live Solar Terminator">
               <defs>
@@ -712,6 +713,9 @@
                 <!-- Golden-Hour Twilight Band + Crisp Horizon Line -->
                 <path id="terminatorGlow" fill="none" stroke="var(--accent)" stroke-width="7" opacity="0.16" stroke-linecap="round" />
                 <path id="terminatorLine" fill="none" stroke="var(--accent)" stroke-width="1.25" opacity="0.62" />
+
+                <!-- Annual Figure-8 Solar Analemma (toggled by user) -->
+                <g id="mapAnalemma" class="hidden" pointer-events="none"></g>
 
                 <!-- Subsolar Point (Live Sun) -->
                 <g id="mapSunGroup">
