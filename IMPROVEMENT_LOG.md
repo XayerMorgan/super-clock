@@ -934,3 +934,24 @@
 
 ### Playbook Upgrade (Pass 60 Meta-Recursion)
 - **Rule 18 — Auto-Hiding Chrome Clearance in Fullscreen/Zen Modes:** Whenever a fullscreen/Zen mode positions a topbar `position: absolute; opacity: 0` over the viewport, non-hero workspace views (`World`, `Sky`, `Alarms`, `Timers`, `Stopwatch`) MUST reserve matching `padding-top` so invisible header geometry never intercepts pointer clicks.
+
+---
+
+## Run 22 (Passes 61–63 — World Map Simplification & Enhancement: Searchable City Quick-Add & Live Filter Pills): v2.2.0 (2026-12-30)
+
+- **Anchor `BASELINE_SHA`:** `59e28b8`
+- **Verify Command:** `npm test` (66 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=2.2.0`)
+
+### Changes Shipped
+1. **Pass 61 (`152c493`) — Visible `v2.2.0` QC Badge & Searchable City Quick-Add Combobox (`65/65`):**
+   - Bumped `package.json`, `Core.APP_VERSION`, `?v=2.2.0` cache-busters, and `#appVersionBadge` to **`v2.2.0`**.
+   - Added pure `Core.searchCityCatalog()` and replaced the native OS `<select id="worldCitySelect">` with an Obsidian/Amber type-to-search combobox (`#worldCitySearch` + `#worldCityDropdown`, `ArrowUp`/`ArrowDown`/`Enter`/`Escape` keyboard nav).
+2. **Pass 62 (`c663ca7`) — Live-Counted Day / Night / Work 9–5 Filter Pills (`66/66`):**
+   - Added pure `Core.countWorldCityStates()` and `Core.filterWorldCities()`, preserving original `state.worldCities` indices so filtered Fly-to-City and Remove actions always target the exact city.
+   - Added `#worldFilterBar` (`All`, `☀️ Day`, `🌙 Night`, `💼 Work 9–5`) with live counts, wired `#worldOverlapPill` to click-toggle `Work 9–5`, and added a 1-click `Show All Cities` empty-filter recovery button.
+3. **Pass 63 — Headless Verification, Docs Sync & `v2.2.0` Installer Build:**
+   - Verified in headless Chromium (`1280×800`, `final_step_279.png`): `v2.2.0` badge, `0` console errors, `0` failed local requests (`10/10` HTTP `200`), typing `"Denver"` + `Enter` added Denver (`10 → 11` cards) and plotted it on the map, `☀️ Day` filtered cleanly to `7/7` Day cards, and `"Sin"` displayed `Singapore · Asia` in the custom dropdown.
+   - Synced `CHANGELOG.md`, `IMPROVEMENT_LOG.md`, and rebuilt **`v2.2.0`** `SuperClock-Windows-Setup.exe`.
+
+### Playbook Upgrade (Pass 63 Meta-Recursion)
+- **Rule 19 — Preserve Original Array Indices When Filtering Interactive Lists:** Any filter helper (`Core.filterWorldCities`) feeding interactive cards with index-based actions (`data-fly-city`, `data-remove-city`) MUST return `{ item, index }` preserving the source array index so mutating or focusing a filtered item never targets the wrong record.

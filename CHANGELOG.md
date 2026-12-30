@@ -2,6 +2,15 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v2.2.0] — Searchable World City Quick-Add Combobox & Live Day/Night/Work Filter Pills
+
+### Added & Improved
+- **Searchable City Quick-Add Combobox (`Core.searchCityCatalog` + `#worldCitySearch` / `#worldCityDropdown`):** Replaced the unstyled native OS `<select>` dropdown in World Clock with an Obsidian/Amber type-to-search combobox supporting instant substring matching by city name or IANA timezone, unpinned prefix ranking, keyboard `ArrowUp`/`ArrowDown`/`Enter`/`Escape` navigation, and 1-click `+ Add City`.
+- **Live-Counted World Grid Filter Bar (`Core.countWorldCityStates` + `Core.filterWorldCities` + `#worldFilterBar`):** Added 1-click `All`, `☀️ Day`, `🌙 Night`, and `💼 Work 9–5` filter pills with live counts that update dynamically as you scrub time, plus clickable `Business Hrs` pill toggling and a 1-click `Show All Cities` empty-filter recovery state.
+- **Visible `v2.2.0` QC Badge & 66-Test Suite:** Bumped `package.json`, `app/core.js`, and `#appVersionBadge` to `v2.2.0` with **66/66** passing tests.
+
+---
+
 ## [v2.1.0] — Retina 2160×1080 PNG Map Export, West→East Geographic City Sort & Zen-Mode Topbar Fix
 
 ### Added & Fixed
