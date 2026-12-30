@@ -4,7 +4,7 @@
 ((root) => {
   'use strict';
 
-  const APP_VERSION = '2.1.0';
+  const APP_VERSION = '2.2.0';
   const VALID_THEMES = new Set(['obsidian', 'braun', 'cyber', 'solaris', 'arctic']);
   const VALID_FACES = new Set(['chrono', 'flip', 'orbital', 'editorial', 'word', 'grandfather', 'sundial']);
   const VALID_MODES = new Set(['clock', 'alarms', 'timers', 'stopwatch', 'world', 'sky']);
@@ -807,6 +807,33 @@
     return baseDate;
   }
 
+  function searchCityCatalog(query, catalog = [], existingCities = [], limit = 8) {
+    if (!Array.isArray(catalog) || !catalog.length) return [];
+    const q = String(query || '').trim().toLowerCase();
+    const pinnedSet = new Set(
+      (Array.isArray(existingCities) ? existingCities : []).map((c) => `${String(c?.name || '').toLowerCase()}|${String(c?.tz || '').toLowerCase()}`)
+    );
+    const scored = [];
+    for (const c of catalog) {
+      if (!c || !c.name || !c.tz) continue;
+      const nameL = c.name.toLowerCase();
+      const tzL = c.tz.toLowerCase().replace(/_/g, ' ');
+      if (q && !nameL.includes(q) && !tzL.includes(q)) continue;
+      const pinned = pinnedSet.has(`${nameL}|${c.tz.toLowerCase()}`);
+      let score = 0;
+      if (q) {
+        if (nameL === q) score += 100;
+        else if (nameL.startsWith(q)) score += 60;
+        else if (nameL.includes(q)) score += 30;
+        else score += 15;
+      }
+      if (!pinned) score += 10;
+      scored.push({ name: c.name, tz: c.tz, lat: c.lat, lon: c.lon, pinned, score });
+    }
+    scored.sort((a, b) => (b.score - a.score) || a.name.localeCompare(b.name));
+    return scored.slice(0, Math.max(1, limit)).map(({ score, ...rest }) => rest);
+  }
+
   const api = {
     APP_VERSION,
     VALID_THEMES,
@@ -832,6 +859,7 @@
     approxVisiblePlanets,
     findCityInCatalog,
     sortCitiesWestToEast,
+    searchCityCatalog,
     formatMeetingTimesSummary,
     lonLatToXY,
     xyToLonLat,

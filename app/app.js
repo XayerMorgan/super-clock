@@ -369,7 +369,9 @@
     scrubberLabel: $('scrubberLabel'),
     btnScrubberPlay: $('btnScrubberPlay'),
     btnScrubberReset: $('btnScrubberReset'),
-    worldCitySelect: $('worldCitySelect'),
+    worldCitySearchWrap: $('worldCitySearchWrap'),
+    worldCitySearch: $('worldCitySearch'),
+    worldCityDropdown: $('worldCityDropdown'),
     btnAddCity: $('btnAddCity'),
     btnCopyWorldTimes: $('btnCopyWorldTimes'),
     worldGrid: $('worldGrid'),
@@ -1456,11 +1458,47 @@
 
   // ==================== WORLD CLOCK + TIME SCRUBBER ====================
   let worldOffsetMin = 0;
+  let citySearchMatches = [];
+  let citySearchActiveIdx = 0;
 
-  function populateWorldCitySelect() {
-    els.worldCitySelect.innerHTML = CITY_CATALOG.map((c) =>
-      `<option value="${c.tz}|${c.name}">${c.name} (${c.tz.split('/')[0]})</option>`
-    ).join('');
+  function closeWorldCityDropdown() {
+    els.worldCityDropdown?.classList.add('hidden');
+    els.worldCitySearch?.setAttribute('aria-expanded', 'false');
+  }
+
+  function renderWorldCityDropdown(query = '') {
+    if (!els.worldCityDropdown) return;
+    citySearchMatches = Core.searchCityCatalog
+      ? Core.searchCityCatalog(query, CITY_CATALOG, state.worldCities, 10)
+      : CITY_CATALOG.slice(0, 10).map((c) => ({ ...c, pinned: false }));
+    citySearchActiveIdx = 0;
+    if (!citySearchMatches.length) {
+      els.worldCityDropdown.innerHTML = '<div class="world-city-option pinned">No matching city found</div>';
+    } else {
+      els.worldCityDropdown.innerHTML = citySearchMatches.map((c, idx) => `
+        <button type="button" class="world-city-option${idx === 0 ? ' active' : ''}${c.pinned ? ' pinned' : ''}" role="option" data-city-pick="${idx}" aria-selected="${idx === 0}">
+          <span>${esc(c.name)}${c.pinned ? ' ✓' : ''}</span>
+          <span class="world-city-option-tz">${esc(c.tz.split('/')[0])}</span>
+        </button>
+      `).join('');
+    }
+    els.worldCityDropdown.classList.remove('hidden');
+    els.worldCitySearch?.setAttribute('aria-expanded', 'true');
+  }
+
+  function addWorldCityByRecord(rec) {
+    if (!rec || !rec.name || !rec.tz) return false;
+    if (state.worldCities.some((c) => c.name === rec.name && c.tz === rec.tz)) {
+      showToast(`${rec.name} is already pinned`);
+      return false;
+    }
+    state.worldCities.push({ name: rec.name, tz: rec.tz });
+    saveState();
+    if (els.worldCitySearch) els.worldCitySearch.value = '';
+    closeWorldCityDropdown();
+    renderWorldClock();
+    showToast(`Added ${rec.name}`);
+    return true;
   }
 
   // ==================== WORLD MAP & FOLLOW-THE-SUN TERMINATOR ====================
@@ -3245,16 +3283,60 @@
       syncScrubberUi();
       renderWorldClock();
     });
+    els.worldCitySearch?.addEventListener('focus', () => {
+      renderWorldCityDropdown(els.worldCitySearch.value);
+    });
+    els.worldCitySearch?.addEventListener('input', (e) => {
+      renderWorldCityDropdown(e.target.value);
+    });
+    els.worldCitySearch?.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (els.worldCityDropdown?.classList.contains('hidden')) renderWorldCityDropdown(els.worldCitySearch.value);
+        if (citySearchMatches.length) {
+          citySearchActiveIdx = (citySearchActiveIdx + 1) % citySearchMatches.length;
+          els.worldCityDropdown.querySelectorAll('[data-city-pick]').forEach((b, i) => {
+            b.classList.toggle('active', i === citySearchActiveIdx);
+            b.setAttribute('aria-selected', String(i === citySearchActiveIdx));
+          });
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (citySearchMatches.length) {
+          citySearchActiveIdx = (citySearchActiveIdx - 1 + citySearchMatches.length) % citySearchMatches.length;
+          els.worldCityDropdown.querySelectorAll('[data-city-pick]').forEach((b, i) => {
+            b.classList.toggle('active', i === citySearchActiveIdx);
+            b.setAttribute('aria-selected', String(i === citySearchActiveIdx));
+          });
+        }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const pick = citySearchMatches[citySearchActiveIdx] || (Core.searchCityCatalog ? Core.searchCityCatalog(els.worldCitySearch.value, CITY_CATALOG, state.worldCities, 1)[0] : null);
+        if (pick) addWorldCityByRecord(pick);
+      } else if (e.key === 'Escape') {
+        closeWorldCityDropdown();
+        els.worldCitySearch.blur();
+      }
+    });
+    els.worldCityDropdown?.addEventListener('mousedown', (e) => {
+      const btn = e.target.closest('[data-city-pick]');
+      if (!btn) return;
+      e.preventDefault();
+      const rec = citySearchMatches[Number(btn.dataset.cityPick)];
+      if (rec) addWorldCityByRecord(rec);
+    });
+    document.addEventListener('click', (e) => {
+      if (!els.worldCitySearchWrap?.contains(e.target)) closeWorldCityDropdown();
+    });
     els.btnAddCity.addEventListener('click', () => {
-      const [tz, name] = els.worldCitySelect.value.split('|');
-      if (state.worldCities.some((c) => c.name === name && c.tz === tz)) {
-        showToast(`${name} is already added`);
+      const q = els.worldCitySearch?.value?.trim() || '';
+      const matches = Core.searchCityCatalog ? Core.searchCityCatalog(q, CITY_CATALOG, state.worldCities, 8) : [];
+      const pick = citySearchMatches[citySearchActiveIdx] || matches.find((m) => !m.pinned) || matches[0];
+      if (!pick) {
+        showToast('No matching city found');
         return;
       }
-      state.worldCities.push({ name, tz });
-      saveState();
-      renderWorldClock();
-      showToast(`Added ${name}`);
+      addWorldCityByRecord(pick);
     });
     els.worldGrid.addEventListener('pointerover', (e) => {
       const card = e.target.closest('[data-copy-city]');
@@ -4256,7 +4338,6 @@
       els.btnMapHome.classList.toggle('active', showHome);
       els.btnMapHome.setAttribute('aria-pressed', String(showHome));
     }
-    populateWorldCitySelect();
     populateSoundSelects();
     renderTimerList();
     updateHeroTimer();

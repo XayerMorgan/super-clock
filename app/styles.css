@@ -1729,7 +1729,83 @@ input:focus, select:focus {
 
 .world-add-box {
   display: flex;
+  align-items: center;
   gap: 8px;
+}
+
+.world-city-search-wrap {
+  position: relative;
+  min-width: 220px;
+}
+
+.world-city-search {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 13px;
+  outline: none;
+  transition: border-color var(--transition-fast);
+}
+
+.world-city-search:focus {
+  border-color: var(--accent);
+}
+
+.world-city-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.world-city-dropdown.hidden {
+  display: none;
+}
+
+.world-city-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.world-city-option:hover,
+.world-city-option.active {
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.world-city-option.pinned {
+  opacity: 0.6;
+}
+
+.world-city-option-tz {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
 }
 
 .world-map-card {

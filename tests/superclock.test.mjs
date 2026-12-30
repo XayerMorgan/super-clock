@@ -674,3 +674,21 @@ test('World Map 2160x1080 PNG exporter, West->East sort & Zen topbar clearance a
   assert.match(html, /id="btnSortWorldCities"/);
   assert.match(css, /html\[data-size="zen"\] #view-world/);
 });
+
+test('Core.searchCityCatalog filters by name/timezone and ranks unpinned prefix matches first', () => {
+  const catalog = [
+    { name: 'Tokyo', tz: 'Asia/Tokyo', lat: 35.68, lon: 139.65 },
+    { name: 'Toronto', tz: 'America/Toronto', lat: 43.65, lon: -79.38 },
+    { name: 'Austin, TX', tz: 'America/Chicago', lat: 30.27, lon: -97.74 }
+  ];
+  const res = Core.searchCityCatalog('to', catalog, [{ name: 'Tokyo', tz: 'Asia/Tokyo' }]);
+  assert.equal(res.length, 2);
+  assert.equal(res[0].name, 'Toronto');
+  assert.equal(res[0].pinned, false);
+  assert.equal(res[1].name, 'Tokyo');
+  assert.equal(res[1].pinned, true);
+  assert.equal(Core.searchCityCatalog('chicago', catalog, [])[0].name, 'Austin, TX');
+  assert.deepEqual(Core.searchCityCatalog('atlantis', catalog, []), []);
+  assert.match(html, /id="worldCitySearch"/);
+  assert.match(html, /id="worldCityDropdown"/);
+});
