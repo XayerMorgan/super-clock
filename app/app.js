@@ -230,6 +230,14 @@
     btnChangeCity: $('btnChangeCity'),
     dockDate: $('dockDate'),
     dockYearInfo: $('dockYearInfo'),
+    cornerWeekday: $('cornerWeekday'),
+    cornerMonth: $('cornerMonth'),
+    cornerMonthYear: $('cornerMonthYear'),
+    cornerDayOfYear: $('cornerDayOfYear'),
+    cornerYearTotal: $('cornerYearTotal'),
+    cornerMoonSvg: $('cornerMoonSvg'),
+    cornerMoonName: $('cornerMoonName'),
+    cornerMoonPct: $('cornerMoonPct'),
     dockSolar: $('dockSolar'),
     dockSolarSub: $('dockSolarSub'),
     moonSvg: $('moonSvg'),
@@ -1166,10 +1174,14 @@
       litPath = `<path d="M ${cx} ${cy - r} A ${r} ${r} 0 0 ${sweepOuter} ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${sweepInner} ${cx} ${cy - r} Z" fill="var(--lume)" />`;
     }
 
-    els.moonSvg.innerHTML = `
+    const moonMarkup = `
       <circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--dial-edge)" stroke="var(--dial-ring)" stroke-width="1.2" />
       ${litPath}
     `;
+    els.moonSvg.innerHTML = moonMarkup;
+    if (els.cornerMoonSvg) els.cornerMoonSvg.innerHTML = moonMarkup;
+    if (els.cornerMoonName) els.cornerMoonName.textContent = name;
+    if (els.cornerMoonPct) els.cornerMoonPct.textContent = `${illum}% LIT`;
   }
 
   // ==================== SEASONS ENGINE (Hemisphere-Aware) ====================
@@ -2439,8 +2451,15 @@
       els.edFullDate.textContent = `${monthLong} ${now.getDate()}, ${now.getFullYear()}`;
       els.edWeekNum.textContent = `WEEK ${week}`;
       els.orbitalDate.textContent = `${shortDay.toUpperCase()} · ${monthShort.toUpperCase()} ${now.getDate()}`;
+      const yearNum = now.getFullYear();
+      const daysInYear = ((yearNum % 4 === 0 && yearNum % 100 !== 0) || yearNum % 400 === 0) ? 366 : 365;
       els.dockDate.textContent = `${shortDay}, ${monthShort} ${now.getDate()}`;
       els.dockYearInfo.textContent = `Day ${doy} · Week ${week}`;
+      if (els.cornerWeekday) els.cornerWeekday.textContent = shortDay.toUpperCase();
+      if (els.cornerMonth) els.cornerMonth.textContent = monthShort.toUpperCase();
+      if (els.cornerMonthYear) els.cornerMonthYear.textContent = String(yearNum);
+      if (els.cornerDayOfYear) els.cornerDayOfYear.textContent = `#${doy}`;
+      if (els.cornerYearTotal) els.cornerYearTotal.textContent = `of ${daysInYear}`;
 
       updateWordMatrix(now);
       renderLunarCycle(now);

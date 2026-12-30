@@ -827,3 +827,13 @@ test('World Map Sun/Moon zenith focus commands and Help Center v2.6 guide are wi
   assert.match(html, /Searchable City Quick-Add/);
   assert.match(html, /PNG \(2160×1080\)/);
 });
+
+test('Clock stage 4 corner complications (Weekday, Month, Day of Year, Lunar Cycle) are wired', () => {
+  assert.match(html, /id="cornerWeekday"/);
+  assert.match(html, /id="cornerMonth"/);
+  assert.match(html, /id="cornerDayOfYear"/);
+  assert.match(html, /id="cornerMoonSvg"/);
+  assert.match(html, /id="cornerMoonName"/);
+  assert.match(css, /\.clock-corner-tl/);
+  assert.match(css, /\.clock-corner-br/);
+});

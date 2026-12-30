@@ -2,6 +2,18 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v2.6.1] — 4 Corner Horological Complications Around Clock Face
+
+### Added
+- **4 Corner Horological Complications (`#clockStage`):** Added live, non-intrusive (`pointer-events: none`) corner readouts framing the clock face in Compact, Standard, and Zen modes:
+  - **Top-Left:** Day of the week (`MON`–`SUN`)
+  - **Top-Right:** Month & year (`JAN`–`DEC`, `2026`)
+  - **Bottom-Left:** Day # of the year (`#364 of 365`, leap-year aware)
+  - **Bottom-Right:** Live geometric SVG Lunar Cycle phase disc, `% LIT`, and phase name (`Last Quarter`, etc.)
+- **Visible `v2.6.1` QC Badge & 75-Test Suite:** Bumped `package.json`, `app/core.js`, and `#appVersionBadge` to `v2.6.1` with **75/75** passing tests.
+
+---
+
 ## [v2.6.0] — Modular Probe/Route Tooltip Engine, Click-to-Focus Sun/Moon Zenith & Synced Help Center
 
 ### Refactored & Added
