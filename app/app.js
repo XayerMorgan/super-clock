@@ -55,7 +55,10 @@
       { name: 'Tokyo', tz: 'Asia/Tokyo' },
       { name: 'Sydney', tz: 'Australia/Sydney' }
     ],
-    austinSeeded: true
+    austinSeeded: true,
+    mapTzBands: false,
+    mapAnalemma: false,
+    mapShowHome: true
   };
 
   const Core = window.SuperClockCore || {};
@@ -245,6 +248,7 @@
     mapRegionBtns: document.querySelectorAll('#mapRegionBar .map-region-btn[data-map-region]'),
     mapSeasonBtns: document.querySelectorAll('#mapSeasonBar .map-region-btn[data-map-season]'),
     btnMapLayers: $('btnMapLayers'),
+    btnMapZoomReset: $('btnMapZoomReset'),
     mapLayersMenu: $('mapLayersMenu'),
     mapLayersDot: $('mapLayersDot'),
     btnExportMapSvg: $('btnExportMapSvg'),
@@ -1572,23 +1576,31 @@
     els.btnMapLayers.setAttribute('aria-expanded', String(open));
   }
 
-  function toggleMapTzBands(forceState) {
+  function toggleMapTzBands(forceState, persist = true) {
     if (!els.mapTzBands) return false;
     const show = typeof forceState === 'boolean' ? forceState : els.mapTzBands.classList.contains('hidden');
     els.mapTzBands.classList.toggle('hidden', !show);
     els.btnMapZones?.classList.toggle('active', show);
     els.btnMapZones?.setAttribute('aria-pressed', String(show));
+    if (persist) {
+      state.mapTzBands = show;
+      saveState();
+    }
     syncMapLayersIndicator();
     return show;
   }
 
-  function toggleMapAnalemma(forceState) {
+  function toggleMapAnalemma(forceState, persist = true) {
     if (!els.mapAnalemma) return false;
     const show = typeof forceState === 'boolean' ? forceState : els.mapAnalemma.classList.contains('hidden');
     els.mapAnalemma.classList.toggle('hidden', !show);
     els.btnMapAnalemma?.classList.toggle('active', show);
     els.btnMapAnalemma?.setAttribute('aria-pressed', String(show));
     if (show) WorldMap?.renderAnalemma?.(els.mapAnalemma, getWorldMapDate(), Core);
+    if (persist) {
+      state.mapAnalemma = show;
+      saveState();
+    }
     syncMapLayersIndicator();
     return show;
   }
@@ -3601,12 +3613,23 @@
       els.worldMapTooltip?.classList.add('hidden');
     });
 
+    const syncMapZoomPill = (vb) => {
+      if (!els.btnMapZoomReset) return;
+      const isZoomed = vb && vb[2] < 719;
+      els.btnMapZoomReset.classList.toggle('hidden', !isZoomed);
+      if (isZoomed) {
+        const z = (720 / vb[2]).toFixed(1);
+        els.btnMapZoomReset.textContent = `${z}× ↺`;
+      }
+    };
+
     const setCustomViewBox = (vb) => {
       const prevW = currentMapViewBox[2];
       currentMapViewBox = vb;
       els.worldMapSvg?.setAttribute('viewBox', vb.join(' '));
       const isZoomed = vb[2] < 719;
       els.worldMapSvg?.classList.toggle('zoomed', isZoomed);
+      syncMapZoomPill(vb);
       if (!isZoomed) {
         currentMapRegion = 'global';
         els.mapRegionBtns?.forEach((b) => {
@@ -3624,6 +3647,7 @@
       currentMapRegion = (Core.MAP_REGIONS && Core.MAP_REGIONS[regionKey]) ? regionKey : 'global';
       currentMapViewBox = WorldMap?.setRegion(els.worldMapSvg, currentMapRegion, Core) || [0, 0, 720, 360];
       els.worldMapSvg?.classList.toggle('zoomed', currentMapViewBox[2] < 719);
+      syncMapZoomPill(currentMapViewBox);
       els.mapRegionBtns?.forEach((b) => {
         const isAct = b.dataset.mapRegion === currentMapRegion;
         b.classList.toggle('active', isAct);
@@ -3631,6 +3655,12 @@
       });
       renderWorldMap(getWorldMapDate());
     };
+
+    els.btnMapZoomReset?.addEventListener('click', () => {
+      applyMapRegion('global');
+      els.worldMapTooltip?.classList.add('hidden');
+      showToast('Map reset to Global view');
+    });
 
     // Smooth wheel zoom (centered on pointer) + drag-to-pan + double-click reset
     let mapPanning = false;
@@ -4119,6 +4149,10 @@
           if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
           return;
         }
+        if (els.mapLayersMenu && !els.mapLayersMenu.classList.contains('hidden')) {
+          setMapLayersOpen(false);
+          return;
+        }
         if (state.mode === 'world' && (routeMeasureActive || routeDestCity || (els.mapProbeGroup && !els.mapProbeGroup.classList.contains('hidden')))) {
           clearMapRoute();
           els.mapProbeGroup?.classList.add('hidden');
@@ -4205,6 +4239,8 @@
     buildChronoDial();
     buildWordMatrix();
     buildWorldMapGrid();
+    if (state.mapTzBands) toggleMapTzBands(true, false);
+    if (state.mapAnalemma) toggleMapAnalemma(true, false);
     populateWorldCitySelect();
     populateSoundSelects();
     renderTimerList();

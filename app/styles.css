@@ -1763,6 +1763,15 @@ input:focus, select:focus {
   top: 16px;
   left: 18px;
   z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.map-zoom-pill {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  border-color: rgba(245, 158, 11, 0.45);
 }
 
 .map-layers-trigger {

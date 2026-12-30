@@ -4,7 +4,7 @@
 ((root) => {
   'use strict';
 
-  const APP_VERSION = '1.11.0';
+  const APP_VERSION = '1.12.0';
   const VALID_THEMES = new Set(['obsidian', 'braun', 'cyber', 'solaris', 'arctic']);
   const VALID_FACES = new Set(['chrono', 'flip', 'orbital', 'editorial', 'word', 'grandfather', 'sundial']);
   const VALID_MODES = new Set(['clock', 'alarms', 'timers', 'stopwatch', 'world', 'sky']);
@@ -40,6 +40,9 @@
     merged.chimeVolume = Number.isFinite(vol) ? Math.min(100, Math.max(10, vol)) : 80;
 
     merged.muted = Boolean(merged.muted);
+    merged.mapTzBands = Boolean(merged.mapTzBands);
+    merged.mapAnalemma = Boolean(merged.mapAnalemma);
+    merged.mapShowHome = merged.mapShowHome !== false;
 
     const dim = Number(merged.bgDim);
     merged.bgDim = Number.isFinite(dim) ? Math.min(85, Math.max(0, dim)) : 45;
