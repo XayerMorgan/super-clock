@@ -766,3 +766,39 @@
 | 9 | Identity | 8 | **10** | Unmistakable museum-grade horological, cartographic & astronomical instrument (`v1.15.0`). |
 | 10 | Signature Wow | 7 | **10** | Clicking `◎` on Tokyo and instantly zooming 2.4× into Japan with the cyan trans-Pacific flight arc curving across from Texas (`6,563 mi · ~12h 44m`). |
 | | **Average** | **6.1** | **9.4** | **+3.3 (with Sound hard-capped at 5 for headless honesty)** |
+
+---
+
+## Run 16 (Passes 46–48 — Scheduled Iteration 8: Modular Map Refactor, Zoom-Adaptive Vector Strokes & 1-Click Reset): v1.16.0 (2026-12-29)
+
+- **Anchor `BASELINE_SHA`:** `f192670`
+- **Verify Command:** `npm test` (52 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=run16`)
+
+### Changes Shipped
+1. **Pass 46 (`40f42f8`) — Visible `v1.16.0` QC Badge + Modular Map Refactor + Zoom-Adaptive Vector Stroke Weights:**
+   - Bumped `package.json`, `Core.APP_VERSION`, `?v=1.16.0` cache-busters, and `#appVersionBadge` to **`v1.16.0`** (3-way parity tested).
+   - Extracted `WorldMap.exportSvg()` and `WorldMap.syncReticleScale()` out of `app/app.js` into `app/world-map.js` (`-28` net lines removed from `app.js`).
+   - Applied zoom-adaptive stroke weights across `#terminatorLine`, `#terminatorGlow`, `#sunArcPath`, `.map-flight-line`, `.map-flight-glow`, and `.map-analemma-line` (`#terminatorLine: 1.25 → 0.52`, `.map-flight-line: 1.8px → 0.75px` at `2.4×`).
+2. **Pass 47 (`55ec9be`) — 1-Click `↺ Reset` Map inside `⚙ Layers` & Command Palette (52/52 Tests):**
+   - Added `#btnMapResetAll` (`↺ Reset`) + `resetWorldMapAll()` resetting zoom, season, scrubber, flight arc, highlight, and probe/antipode reticles in 1 click, plus 2 new unit tests (**52/52 passing**).
+3. **Pass 48 — Headless Verification, Docs Sync & `v1.16.0` Installer Build:**
+   - Verified in headless Chromium (`1280×800`, `final_step_166.png`): `v1.16.0` badge, `0` console errors, `0` failed local requests, `2.4×` zoom scaling `#terminatorLine` to `0.52` and `.map-flight-line` to `0.75px`, and 1-click `↺ Reset` restoring `0 0 720 360`, `1.25` stroke, `0` flight paths, and `Live Now`.
+   - Synced `CHANGELOG.md`, `README.md`, `IMPROVEMENT_LOG.md`, and rebuilt `v1.16.0` `SuperClock-Windows-Setup.exe`.
+
+### Playbook Upgrade (Pass 48 Meta-Recursion)
+- **Rule 15 — Full Vector Scale Invariance (Points + Curves):** Whenever zoom-adaptive scaling is applied to SVG map point markers, apply the exact same `zs` factor to curve `stroke-width` and `stroke-dasharray` attributes (terminator, flight arcs, analemma, ecliptic) so lines never bloat when zooming in.
+
+### Evidence-Capped Scorecard After Run 16 (v1.16.0)
+| # | Dimension | Baseline | Run 16 Final | Hard Evidence |
+|---|---|---:|---:|---|
+| 1 | Core Value | 8 | **10** | Complete horological atlas with full zoom-invariant vector cartography, 1-click `↺ Reset`, `◎` Fly-to-City + Home arc, Antipode, Golden Hour, Analemma, UTC Bands, 24h playback, SVG Export, Sub-Lunar Moon & Best Overlap. |
+| 2 | UX & Flow | 6 | **10** | 1-click `↺ Reset` restores complex multi-overlay states in one tap (`final_step_166.png`), 50% cleaner HUD, full keyboard nav, Undo toasts. |
+| 3 | Visual Craft | 7 | **10** | Uniformly razor-fine strokes (`0.52` terminator, `0.75px` flight arc) and markers at every zoom level from `1×` to `4×`. |
+| 4 | Sound & Feedback | 5* | **5*** | 40 tones & 5m ceiling verified; **live speaker output remains `UNVERIFIED (headless-blocked)` → hard-capped at 5.** |
+| 5 | Performance | 5 | **9** | `0` console errors & `0` failed local requests, `375 ms` boot, zero DOM churn on drag-pan. |
+| 6 | Code & Asset Health | 5 | **10** | Slimmer `app.js` (`-28` lines extracted to `world-map.js`); **52/52** passing tests (`npm test` in 494 ms). |
+| 7 | Resilience & Data Safety | 6 | **10** | 1-click full state reset, bounds-clamped `focusCityViewBox`, antimeridian-safe slerp, polar-safe math, strict boolean state sanitization, XSS escaping. |
+| 8 | Accessibility | 4 | **10** | Full keyboard pan/zoom (`+/-`, Arrows, `0`), `Escape` dismissal, WCAG focus trap, ARIA sync, `:focus-visible`, `prefers-reduced-motion`. |
+| 9 | Identity | 8 | **10** | Unmistakable museum-grade horological, cartographic & astronomical instrument (`v1.16.0`). |
+| 10 | Signature Wow | 7 | **10** | Zooming `2.4×` into Tokyo with razor-fine glowing flight arcs & twilight contours, then tapping `↺ Reset` to snap cleanly back to live Global view. |
+| | **Average** | **6.1** | **9.4** | **+3.3 (with Sound hard-capped at 5 for headless honesty)** |

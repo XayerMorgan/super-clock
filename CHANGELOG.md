@@ -2,6 +2,16 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v1.16.0] — Modular World Map Cleanup, Zoom-Adaptive Vector Strokes & 1-Click Reset Map
+
+### Added & Refactored
+- **Modular SVG Encapsulation (`app/world-map.js`):** Extracted `WorldMap.exportSvg()` and `WorldMap.syncReticleScale()` out of `app/app.js` (`-28` net lines removed from `app.js`), consolidating all SVG vector manipulation inside `app/world-map.js`.
+- **Zoom-Adaptive Vector Stroke Weights:** Terminator horizon, glow, ecliptic arc, great-circle flight arcs, and Solar Analemma strokes now scale inversely with `viewBox` zoom (`#terminatorLine: 1.25 → 0.52`, `.map-flight-line: 1.8px → 0.75px` at `2.4×`), keeping zoomed cartography razor-fine.
+- **1-Click `↺ Reset` Map:** Added `#btnMapResetAll` inside the `⚙ Layers` footer (and Command Palette `Reset World Map View & Overlays`) to return zoom (`Global`), season (`Now`), scrubber (`Live Now`), flight arc, and probe/antipode reticles to pristine defaults in 1 click.
+- **Visible `v1.16.0` QC Badge & 52-Test Suite:** Bumped `package.json`, `app/core.js`, and `#appVersionBadge` to `v1.16.0` with **52/52** passing tests.
+
+---
+
 ## [v1.15.0] — 1-Click Fly-to-City + Home Flight Arc & Zoom-Adaptive Reticles (50-Test Milestone)
 
 ### Added
