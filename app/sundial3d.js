@@ -593,7 +593,7 @@
       ctx.fillText(this.currentCity, cx, cy + 205);
       ctx.font = '600 22px "JetBrains Mono", monospace';
       ctx.fillStyle = isLunar ? 'rgba(182,210,255,0.82)' : 'rgba(74,51,20,0.78)';
-      ctx.fillText(this.currentCoord, cx, cy + 238);
+      ctx.fillText(`${this.currentCoord} · GNOMON ${Math.abs(latDeg).toFixed(1)}°`, cx, cy + 238);
       ctx.font = 'italic 20px Georgia, serif';
       ctx.fillText(isLunar ? 'NOCTURNAL LUNAR DIAL' : 'SOLIS UMBRAM SEQUOR', cx, cy + 272);
       ctx.restore();

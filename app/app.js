@@ -331,6 +331,7 @@
     sdMoonStat: $('sdMoonStat'),
     sdEot: $('sdEot'),
     sdModeBtns: document.querySelectorAll('#sdModeSwitcher .gf-dial-btn'),
+    sdSeasonBtns: document.querySelectorAll('#sdSeasonBar .gf-dial-btn'),
     btnSdOrbit: $('btnSdOrbit'),
     btnSdLocation: $('btnSdLocation'),
     btnSdPlay: $('btnSdPlay'),
@@ -2330,9 +2331,12 @@
     return { illumPct, phaseName, age };
   }
 
+  let sdSeason = 'now';
+
   function updateSundial(baseNow = new Date()) {
     if (!els.faceSundial) return;
-    const now = sdOffsetMin ? new Date(baseNow.getTime() + sdOffsetMin * 60000) : baseNow;
+    const shifted = sdOffsetMin ? new Date(baseNow.getTime() + sdOffsetMin * 60000) : baseNow;
+    const now = Core.getSeasonPreviewDate ? Core.getSeasonPreviewDate(shifted, sdSeason) : shifted;
     const loc = getSundialLocation();
     const lst = computeLSTHours(now, loc.lon);
 
@@ -3031,6 +3035,16 @@
     }));
 
     // Sundial & Lunar Moondial Controls
+    els.sdSeasonBtns?.forEach((b) => b.addEventListener('click', () => {
+      sdSeason = b.dataset.sdSeason || 'now';
+      els.sdSeasonBtns.forEach((x) => {
+        const isAct = x === b;
+        x.classList.toggle('active', isAct);
+        x.setAttribute('aria-pressed', String(isAct));
+      });
+      updateSundial(new Date());
+    }));
+
     els.sdModeBtns?.forEach((b) => b.addEventListener('click', () => {
       stopSdPlay();
       const nextView = b.dataset.sdView || 'auto';

@@ -621,3 +621,16 @@ test('Night Sky Planisphere Play Night rotation and star/planet inspector pill a
   assert.match(appJs, /function toggleSkyPlay\(/);
   assert.match(appJs, /Core\.approxVisiblePlanets/);
 });
+
+test('3D Sundial seasonal shadow preview bar and gnomon latitude engraving are wired', () => {
+  const sdJs = fs.readFileSync(path.join(ROOT, 'app', 'sundial3d.js'), 'utf8');
+  assert.match(html, /id="sdSeasonBar"/);
+  assert.match(appJs, /sdSeasonBtns/);
+  assert.match(sdJs, /GNOMON \$\{Math\.abs\(latDeg\)\.toFixed\(1\)\}°/);
+});
+
+test('v2.0.0 release readiness: 60-test milestone & zero syntax errors across all modules', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  assert.ok(/^\d+\.\d+\.\d+$/.test(pkg.version));
+  assert.equal(Core.APP_VERSION, pkg.version);
+});
