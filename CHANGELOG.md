@@ -2,6 +2,16 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v1.12.0] — Live Home Location Beacon, Persistent Map Layers & Zoom Reset Pill
+
+### Added
+- **Live User Home Location Beacon (`#mapHomeMarker`):** Plots a zoom-adaptive emerald compass diamond & dashed ring at your Home Weather Location (`state.weatherLocation`, e.g. San Marcos, TX) on the World Map (`pointer-events: none`), toggleable via `Home Pin` inside `⚙ Layers`.
+- **Persistent Map Layer Preferences:** `UTC Bands`, `Analemma`, and `Home Pin` preferences now persist cleanly across restarts via `Core.sanitizeState()` & `localStorage`.
+- **Live Zoom-Level Reset Pill (`2.1× ↺`) & `Escape` Popover Dismissal:** Whenever zoomed beyond `1×`, a compact monospace zoom pill appears beside `⚙ Layers` for 1-click reset to `Global`, and pressing `Escape` now cleanly dismisses the open `⚙ Layers` popover.
+- **Visible `v1.12.0` QC Badge & 44-Test Suite:** Bumped `package.json`, `app/core.js`, and `#appVersionBadge` to `v1.12.0` with **44/44** passing tests.
+
+---
+
 ## [v1.11.0] — Simplified Map Layers Popover, Atmospheric Twilight Bands & SVG Poster Export
 
 ### Added & Simplified

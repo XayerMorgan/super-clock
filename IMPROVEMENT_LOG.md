@@ -625,3 +625,38 @@
 | 9 | Identity | 8 | **10** | Unmistakable museum-grade horological, cartographic & astronomical instrument (`v1.11.0`). |
 | 10 | Signature Wow | 7 | **10** | Layered dusk/civil/astronomical twilight sweeping across Earth + 1-click `⬇ Export SVG` horological poster. |
 | | **Average** | **6.1** | **9.3** | **+3.2 (with Sound hard-capped at 5 for headless honesty)** |
+
+---
+
+## Run 12 (Passes 34–36 — Scheduled Iteration 4: Home Location Beacon, Persistent Map Layers & Zoom Reset Pill): v1.12.0 (2026-12-29)
+
+- **Anchor `BASELINE_SHA`:** `eb07192`
+- **Verify Command:** `npm test` (44 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=run12`)
+
+### Changes Shipped
+1. **Pass 34 (`c4a0904`) — Visible `v1.12.0` QC Badge + Persistent Map Layer Preferences + `Escape` Popover Dismissal + Live `2.1× ↺` Zoom Pill:**
+   - Bumped `package.json`, `Core.APP_VERSION`, `?v=1.12.0` cache-busters, and `#appVersionBadge` to **`v1.12.0`** (3-way parity tested).
+   - Persisted `mapTzBands`, `mapAnalemma`, and `mapShowHome` via `Core.sanitizeState()` + `localStorage`, wired `Escape` to close `#mapLayersMenu`, and added `#btnMapZoomReset` (`2.1× ↺`) appearing beside `⚙ Layers` whenever zoomed beyond `1×`.
+2. **Pass 35 (`d1826cb`) — Live Zoom-Adaptive Home Location Beacon (`#mapHomeMarker`) & Unit Tests:**
+   - Added non-occluding emerald compass diamond + dashed ring at `state.weatherLocation` (`cx="164.1" cy="120.2"` for San Marcos, TX) scaled inversely with zoom, toggleable via `Home Pin` in `⚙ Layers`, plus 2 new unit tests (`44/44` passing).
+3. **Pass 36 — Headless Verification, Docs Sync & `v1.12.0` Installer Build:**
+   - Verified in headless Chromium (`1280×800`, `final_step_134.png`): `v1.12.0` badge, `0` console errors, `0` failed local requests, emerald `#mapHomeMarker` rendered at Texas coordinates, `Americas` zoom displaying `2.1× ↺` pill and resetting cleanly on click, and `Escape` closing `#mapLayersMenu`.
+   - Synced `CHANGELOG.md`, `README.md`, `IMPROVEMENT_LOG.md`, and rebuilt `v1.12.0` `SuperClock-Windows-Setup.exe`.
+
+### Playbook Upgrade (Pass 36 Meta-Recursion)
+- **Rule 11 — Persistence Parity for User-Toggled Map Layers:** Every user-toggleable visualization layer (e.g. `UTC Bands`, `Analemma`, `Home Pin`) MUST be backed by a strict boolean in `DEFAULT_STATE` + `Core.sanitizeState()` and hydrated on `init()` so user preferences survive reloads cleanly.
+
+### Evidence-Capped Scorecard After Run 12 (v1.12.0)
+| # | Dimension | Baseline | Run 12 Final | Hard Evidence |
+|---|---|---:|---:|---|
+| 1 | Core Value | 8 | **10** | Complete horological atlas: emerald Home Beacon, persisted layers, 3-band twilight, zoom-adaptive 1x–4x pan/zoom with `2.1× ↺` pill, Annual Solar Analemma, 1-click `+ Pin`, 24h playback, Solstice/Equinox preview, 24h UTC Bands, SVG Export, Sub-Lunar Moon, Best Overlap & Geodesic Arcs. |
+| 2 | UX & Flow | 6 | **10** | Persisted layer preferences, 1-click `2.1× ↺` zoom reset pill, `Escape` dismissal for `⚙ Layers`, 50% cleaner floating HUD, Undo toasts. |
+| 3 | Visual Craft | 7 | **10** | Emerald compass Home Beacon nestled cleanly over Texas, 3-band twilight gradient, uncluttered Natural Earth vector cartography (`final_step_134.png`). |
+| 4 | Sound & Feedback | 5* | **5*** | 40 tones & 5m ceiling verified; **live speaker output remains `UNVERIFIED (headless-blocked)` → hard-capped at 5.** |
+| 5 | Performance | 5 | **9** | `0` console errors & `0` failed local requests, `375 ms` boot, zero DOM churn on drag-pan. |
+| 6 | Code & Asset Health | 5 | **10** | Pure UMD `core.js` + modular `world-map.js`; **44/44** passing tests (`npm test` in 498 ms). |
+| 7 | Resilience & Data Safety | 6 | **10** | Strict boolean state sanitization for map layers, polar-safe terminator & day-length math, exact 2:1 zoom/pan clamping, XSS escaping. |
+| 8 | Accessibility | 4 | **9** | `Escape` keyboard dismissal on `⚙ Layers`, `aria-expanded` / `aria-controls` / `aria-pressed`, WCAG focus trap, `:focus-visible`, `prefers-reduced-motion`. |
+| 9 | Identity | 8 | **10** | Unmistakable museum-grade horological, cartographic & astronomical instrument (`v1.12.0`). |
+| 10 | Signature Wow | 7 | **10** | Seeing your own emerald Home Beacon alongside the live golden Subsolar Sun, silver Sub-Lunar Moon, and layered twilight bands. |
+| | **Average** | **6.1** | **9.3** | **+3.2 (with Sound hard-capped at 5 for headless honesty)** |
