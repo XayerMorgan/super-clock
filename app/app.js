@@ -218,6 +218,7 @@
     mapSeasonBtns: document.querySelectorAll('#mapSeasonBar .map-region-btn[data-map-season]'),
     btnMapLayers: $('btnMapLayers'),
     btnMapZoomReset: $('btnMapZoomReset'),
+    mapRouteBadge: $('mapRouteBadge'),
     mapLayersMenu: $('mapLayersMenu'),
     mapLayersDot: $('mapLayersDot'),
     btnMapGoldenHour: $('btnMapGoldenHour'),
@@ -1581,6 +1582,13 @@
     showToast('Sorted World Clock cities West → East');
   }
 
+  function showMapRouteBadge(originName, destName, res) {
+    if (!els.mapRouteBadge || !res) return;
+    const miFmt = Math.round(res.mi).toLocaleString();
+    els.mapRouteBadge.textContent = `✈️ ${originName} ↔ ${destName} · ${miFmt} mi (~${res.flight}) ✕`;
+    els.mapRouteBadge.classList.remove('hidden');
+  }
+
   function clearMapRoute() {
     routeMeasureActive = false;
     routeOriginCity = null;
@@ -1588,6 +1596,7 @@
     els.btnMapRoute?.classList.remove('active');
     if (els.btnMapRoute) els.btnMapRoute.textContent = 'Measure Route';
     if (els.mapFlightArc) els.mapFlightArc.innerHTML = '';
+    els.mapRouteBadge?.classList.add('hidden');
   }
 
   function buildWorldMapGrid() {
@@ -3413,6 +3422,7 @@
           if (res) {
             routeDestCity = { name: city.name, lat: cat.lat, lon: cat.lon };
             if (els.btnMapRoute) els.btnMapRoute.textContent = 'Clear Route';
+            showMapRouteBadge(hl.name, city.name, res);
             msg = `Located ${city.name} · ${Math.round(res.mi).toLocaleString()} mi (~${res.flight}) from Home`;
           }
         }
@@ -3699,6 +3709,12 @@
       showToast('Map reset to Global view');
     });
 
+    els.mapRouteBadge?.addEventListener('click', () => {
+      clearMapRoute();
+      els.worldMapTooltip?.classList.add('hidden');
+      showToast('Route cleared');
+    });
+
     // Smooth wheel zoom (centered on pointer) + drag-to-pan + double-click reset
     let mapPanning = false;
     let mapDidDrag = false;
@@ -3978,6 +3994,7 @@
         const res = WorldMap?.renderFlightArc(els.mapFlightArc, routeOriginCity, routeDestCity, Core);
         if (res) {
           const miFmt = Math.round(res.mi).toLocaleString();
+          showMapRouteBadge(routeOriginCity.name, routeDestCity.name, res);
           const routeHtml = WorldMap?.formatRouteTooltip
             ? WorldMap.formatRouteTooltip({ originName: routeOriginCity.name, destName: routeDestCity.name, mi: res.mi, km: res.km, flight: res.flight, core: Core })
             : `✈️ ${esc(routeOriginCity.name)} ↔ ${esc(routeDestCity.name)}`;

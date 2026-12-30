@@ -866,3 +866,9 @@ test('WorldMap.CITY_CATALOG provides 60 unique global cities with valid IANA tim
     assert.doesNotThrow(() => new Intl.DateTimeFormat('en-US', { timeZone: c.tz }).format(ref), `invalid IANA tz ${c.tz}`);
   }
 });
+
+test('World Map persistent click-to-clear Route Distance Pill (#mapRouteBadge) is wired', () => {
+  assert.match(html, /id="mapRouteBadge"/);
+  assert.match(appJs, /function showMapRouteBadge\(/);
+  assert.match(appJs, /els\.mapRouteBadge\?\.classList\.add\('hidden'\)/);
+});
