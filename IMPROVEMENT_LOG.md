@@ -1036,3 +1036,23 @@
 
 ### Playbook Upgrade (Pass 75 Meta-Recursion)
 - **Rule 23 — Keep In-App Help Center Synced Every Major Feature Cluster:** After shipping a cluster of UI/hotkey upgrades (such as `v2.1–v2.6` World Map enhancements), explicitly audit and update `#helpModal` so first-time users discover every shortcut and capability without leaving the app.
+
+---
+
+## Run 27 (Passes 76–78 — Interactive Home Beacon Focus, Compact World Map Polish & README Sync): v2.7.0 (2026-12-30)
+
+- **Anchor `BASELINE_SHA`:** `0111d12` (includes user-requested `v2.6.1` 4 Corner Horological Complications)
+- **Verify Command:** `npm test` (76 zero-dependency Node tests) + headless Chromium verification (`http://localhost:8765/?v=2.7.0`)
+
+### Changes Shipped
+1. **Pass 76 (`0a77df6`) — Visible `v2.7.0` QC Badge, Interactive Home Beacon Tooltip/Focus (`H`) & Dynamic Data Versioning (`76/76`):**
+   - Bumped `package.json`, `Core.APP_VERSION`, `?v=2.7.0` cache-busters, and `#appVersionBadge` to **`v2.7.0`**.
+   - Added `WorldMap.formatHomeTooltip`, enabled `pointer-events="auto"` on `.map-home-hit` while preserving `pointer-events="none"` on `#mapHomeMarker` halo, wired `H` hotkey + `Focus Home Location on World Map` in `Ctrl+K`, and switched `world-map-data.js` to load with `?v=${core.APP_VERSION}`.
+2. **Pass 77 (`57b26c2`) — Compact-Mode World Map Layout & `README.md` Gallery Sync:**
+   - Added `html[data-size="compact"]` rules for `.world-toolbar`, `.world-city-search-wrap`, `.world-map-legend`, and `.world-grid`, and synced `README.md` gallery captions with `v2.7.0`.
+3. **Pass 78 — Headless Verification, Docs Sync & `v2.7.0` Installer Build:**
+   - Verified in headless Chromium (`1280×800`, `final_step_346.png`): `v2.7.0` badge, `0` console errors, `0` failed local requests (`8/8` HTTP `200`, including `/world-map-data.js?v=2.7.0`), pressing `h` glided to `Centered on Home (San Marcos, Texas)` (`4.0× ↺`), and hovering `.map-home-hit` displayed `🏠 Home · San Marcos, Texas — Sun +25° · Sunset in 2h 30m · Day 10h 06m · Click to focus`.
+   - Synced `CHANGELOG.md`, `IMPROVEMENT_LOG.md`, and rebuilt **`v2.7.0`** `SuperClock-Windows-Setup.exe`.
+
+### Playbook Upgrade (Pass 78 Meta-Recursion)
+- **Rule 24 — Zero Hardcoded Legacy Query Versions:** Pass `core.APP_VERSION` into all lazy-loaded data scripts (`world-map-data.js?v=...`) so every asset stays synchronized with the 3-way QC version bump automatically.

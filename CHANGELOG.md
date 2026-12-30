@@ -2,6 +2,15 @@
 
 All notable changes to **SUPER CLOCK** are documented in this file.
 
+## [v2.7.0] — Interactive Home Beacon Focus (`H`), Compact World Map Polish & Dynamic Data Versioning
+
+### Added & Improved
+- **Interactive Emerald Home Beacon (`WorldMap.formatHomeTooltip` + `H` Hotkey):** Hovering the emerald Home diamond (`.map-home-hit`, with non-occluding outer halo) displays live Home solar altitude, Sunrise/Sunset countdown (`Sunset in 2h 30m`), and day length; clicking it or pressing `H` when focused on the map (or `Focus Home Location on World Map` in `Ctrl+K`) smoothly glides directly to Home.
+- **Dynamic Versioned Natural Earth Data Loader:** Replaced the hardcoded `world-map-data.js?v=1.4.0` string in `app/world-map.js` with `core.APP_VERSION` (`world-map-data.js?v=2.7.0`).
+- **Compact-Mode World Map Ergonomics & `README.md` Sync:** Refined `html[data-size="compact"]` World Map toolbar, search combobox, legend wrap, and single-column city grid for narrow square windows, updated `README.md` gallery captions, and expanded `npm test` to **76/76** passing tests.
+
+---
+
 ## [v2.6.1] — 4 Corner Horological Complications Around Clock Face
 
 ### Added
