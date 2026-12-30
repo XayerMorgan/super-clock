@@ -403,6 +403,32 @@
     return { open, total: cities.length };
   }
 
+  /**
+   * Finds the scrubber offset (-720..+720 min) for the nearest Sunset Golden Hour
+   * (descending solar altitude ~+3 deg) at (lat, lon), preferring upcoming >= 0 offsets.
+   */
+  function findNextGoldenHourOffsetMin(lat, lon, baseDate = new Date()) {
+    let best = null;
+    let bestScore = Infinity;
+    for (let offsetMin = -720; offsetMin <= 720; offsetMin += 15) {
+      const t0 = new Date(baseDate.getTime() + offsetMin * 60000);
+      const t1 = new Date(baseDate.getTime() + (offsetMin + 15) * 60000);
+      const a0 = inspectEarthPoint(lat, lon, t0).altDeg;
+      const a1 = inspectEarthPoint(lat, lon, t1).altDeg;
+      // Prefer descending (sunset) near +3 deg solar altitude
+      if (a1 >= a0) continue;
+      const distFrom3 = Math.abs(a0 - 3);
+      if (distFrom3 > 12) continue;
+      // Slightly prefer upcoming offsets >= 0
+      const score = distFrom3 + (offsetMin < 0 ? 4 : 0);
+      if (score < bestScore) {
+        bestScore = score;
+        best = { offsetMin, altDeg: Number(a0.toFixed(1)) };
+      }
+    }
+    return best;
+  }
+
   function findBestMeetingOffset(cities, baseDate = new Date()) {
     if (!Array.isArray(cities) || !cities.length) return { offsetMin: 0, open: 0, total: 0 };
     let best = { offsetMin: 0, open: -1, total: cities.length };
@@ -711,6 +737,7 @@
     getSeasonPreviewDate,
     inspectEarthPoint,
     countBusinessHoursCities,
+    findNextGoldenHourOffsetMin,
     findBestMeetingOffset,
     haversineKm,
     estimateFlightTime,

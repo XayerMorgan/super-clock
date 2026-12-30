@@ -1855,7 +1855,8 @@ input:focus, select:focus {
   border-top: 1px solid var(--border-subtle);
   padding-top: 7px;
   flex-direction: row;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 6px;
 }
 
 .map-region-btn {

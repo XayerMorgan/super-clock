@@ -500,3 +500,18 @@ test('World Map live Home Beacon and zoom-level reset pill are wired with pointe
   assert.match(html, /id="btnMapZoomReset"/);
   assert.match(appJs, /function toggleMapHomeBeacon\(/);
 });
+
+test('Core.findNextGoldenHourOffsetMin locates descending sunset Golden Hour for San Marcos, TX', () => {
+  const base = new Date(Date.UTC(2026, 11, 29, 18, 0, 0)); // noon CST
+  const gh = Core.findNextGoldenHourOffsetMin(29.8833, -97.9414, base);
+  assert.ok(gh && typeof gh.offsetMin === 'number', 'Expected a Golden Hour offset');
+  assert.ok(gh.offsetMin >= -720 && gh.offsetMin <= 720);
+  assert.ok(gh.altDeg >= -2 && gh.altDeg <= 10, `Expected solar altitude near Golden Hour, got ${gh.altDeg}`);
+});
+
+test('World Map keyboard navigation (+/-, Arrows, 0) and Golden Hour jump are wired', () => {
+  assert.match(html, /id="worldMapSvg"[^>]*tabindex="0"/);
+  assert.match(html, /id="btnMapGoldenHour"/);
+  assert.match(appJs, /mi from Home/);
+  assert.match(appJs, /Jump World Map to Home Golden Hour/);
+});

@@ -251,6 +251,7 @@
     btnMapZoomReset: $('btnMapZoomReset'),
     mapLayersMenu: $('mapLayersMenu'),
     mapLayersDot: $('mapLayersDot'),
+    btnMapGoldenHour: $('btnMapGoldenHour'),
     btnExportMapSvg: $('btnExportMapSvg'),
     btnMapZones: $('btnMapZones'),
     btnMapAnalemma: $('btnMapAnalemma'),
@@ -3607,6 +3608,8 @@
       if (!pin) return;
       const name = pin.getAttribute('data-map-city');
       const tz = pin.getAttribute('data-map-tz') || 'UTC';
+      const lat = Number(pin.getAttribute('data-map-lat'));
+      const lon = Number(pin.getAttribute('data-map-lon'));
       const alt = Number(pin.getAttribute('data-map-alt') || 0);
       const isDay = pin.getAttribute('data-map-day') === '1';
       const now = new Date(Date.now() + worldOffsetMin * 60000);
@@ -3616,10 +3619,16 @@
         minute: '2-digit',
         hour12: !state.is24h
       }).format(now);
+      let distPart = '';
+      const hl = state.weatherLocation;
+      if (hl && Number.isFinite(hl.lat) && Number.isFinite(hl.lon) && Number.isFinite(lat) && Number.isFinite(lon) && Core.haversineKm) {
+        const mi = Math.round(Core.haversineKm(hl.lat, hl.lon, lat, lon) * 0.621371);
+        if (mi > 35) distPart = ` · ${mi.toLocaleString()} mi from Home`;
+      }
       positionMapTooltip(
         e.clientX,
         e.clientY,
-        `${isDay ? '☀️' : '🌙'} ${esc(name)} · <strong>${esc(timeStr)}</strong><span class="tt-sub">Sun ${alt >= 0 ? '+' : ''}${alt.toFixed(0)}° · Click to copy</span>`
+        `${isDay ? '☀️' : '🌙'} ${esc(name)} · <strong>${esc(timeStr)}</strong><span class="tt-sub">Sun ${alt >= 0 ? '+' : ''}${alt.toFixed(0)}°${distPart} · Click to copy</span>`
       );
     });
 
@@ -3783,6 +3792,24 @@
         setMapLayersOpen(false);
       }
     });
+
+    const jumpToHomeGoldenHour = () => {
+      const hl = state.weatherLocation;
+      if (!hl || !Core.findNextGoldenHourOffsetMin) return;
+      stopWorldScrubberPlay();
+      const res = Core.findNextGoldenHourOffsetMin(hl.lat, hl.lon, new Date());
+      if (!res) {
+        showToast('No Golden Hour sunset within ±12h (polar extreme)');
+        return;
+      }
+      worldOffsetMin = res.offsetMin;
+      syncScrubberUi();
+      renderWorldClock();
+      setMapLayersOpen(false);
+      showToast(`Jumped to ${hl.name} Golden Hour (Sun +${res.altDeg.toFixed(1)}°)`);
+    };
+
+    els.btnMapGoldenHour?.addEventListener('click', jumpToHomeGoldenHour);
 
     els.btnExportMapSvg?.addEventListener('click', () => {
       exportWorldMapSvg();
@@ -3994,6 +4021,7 @@
         { title: 'Play / Pause 24h Solar Animation', sub: 'Animate solar terminator & Moon sweep across 24 hours', cat: 'World', run: () => { applyMode('world'); const p = toggleWorldScrubberPlay(); showToast(p ? 'Animating 24h solar rotation' : 'Paused solar animation'); } },
         { title: 'Toggle UTC Timezone Bands', sub: 'Show or hide 24-hour 15° meridian strips on World Map', cat: 'World', run: () => { applyMode('world'); const shown = toggleMapTzBands(); showToast(shown ? 'UTC timezone bands shown' : 'UTC timezone bands hidden'); } },
         { title: 'Toggle Annual Solar Analemma', sub: 'Show or hide figure-8 annual Sun path on World Map', cat: 'World', run: () => { applyMode('world'); const shown = toggleMapAnalemma(); showToast(shown ? 'Solar Analemma shown' : 'Solar Analemma hidden'); } },
+        { title: 'Jump World Map to Home Golden Hour', sub: 'Glide Time Scrubber to your local sunset Golden Hour', cat: 'World', run: () => { applyMode('world'); jumpToHomeGoldenHour(); } },
         { title: 'Export World Map SVG Poster', sub: 'Download current World Map view as standalone vector SVG', cat: 'World', run: () => { applyMode('world'); exportWorldMapSvg(); } },
         { title: 'Copy All World / Meeting Times', sub: 'Copy all pinned cities at current scrubber offset', cat: 'World', run: () => copyAllWorldTimes() }
       ];
