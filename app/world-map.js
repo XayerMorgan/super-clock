@@ -133,23 +133,29 @@
     const lonToX = (lon) => ((lon + 180) / 360) * W;
     const latToY = (lat) => ((90 - lat) / 180) * H;
 
-    // Subsolar Sun marker
+    // Subsolar Sun marker (zoom-adaptive)
     const sunX = lonToX(subLon);
     const sunY = latToY(declDeg);
     els.mapSunGlow.setAttribute('cx', sunX.toFixed(1));
     els.mapSunGlow.setAttribute('cy', sunY.toFixed(1));
+    els.mapSunGlow.setAttribute('r', (34 * zs).toFixed(2));
     els.mapSunCore.setAttribute('cx', sunX.toFixed(1));
     els.mapSunCore.setAttribute('cy', sunY.toFixed(1));
+    els.mapSunCore.setAttribute('r', (6 * zs).toFixed(2));
+    els.mapSunCore.setAttribute('stroke-width', (2 * zs).toFixed(2));
 
-    // Sub-Lunar Moon marker
+    // Sub-Lunar Moon marker (zoom-adaptive)
     if (els.mapMoonGlow && els.mapMoonCore && core.computeSublunar) {
       const moon = core.computeSublunar(now);
       const mx = lonToX(moon.lon);
       const my = latToY(moon.lat);
       els.mapMoonGlow.setAttribute('cx', mx.toFixed(1));
       els.mapMoonGlow.setAttribute('cy', my.toFixed(1));
+      els.mapMoonGlow.setAttribute('r', (20 * zs).toFixed(2));
       els.mapMoonCore.setAttribute('cx', mx.toFixed(1));
       els.mapMoonCore.setAttribute('cy', my.toFixed(1));
+      els.mapMoonCore.setAttribute('r', (4.2 * zs).toFixed(2));
+      els.mapMoonCore.setAttribute('stroke-width', (1.4 * zs).toFixed(2));
     }
 
     const latStr = `${Math.abs(declDeg).toFixed(1)}°${declDeg >= 0 ? 'N' : 'S'}`;
@@ -338,7 +344,15 @@
       }
     }
 
-    // Zoom-adaptive vector stroke weights for coastlines, terminator, ecliptic arc & flight arcs
+    // Zoom-adaptive vector stroke weights for graticule, coastlines, terminator, ecliptic & flight arcs
+    if (els.mapGrid) {
+      els.mapGrid.querySelectorAll('line').forEach((ln) => {
+        ln.setAttribute('stroke-width', (0.6 * zs).toFixed(2));
+      });
+      els.mapGrid.querySelectorAll('.map-graticule-lbl').forEach((t) => {
+        t.style.fontSize = `${(7 * zs).toFixed(2)}px`;
+      });
+    }
     if (els.mapContinents) els.mapContinents.setAttribute('stroke-width', (0.55 * zs).toFixed(2));
     if (els.mapLakes) els.mapLakes.setAttribute('stroke-width', (0.4 * zs).toFixed(2));
     els.terminatorLine.setAttribute('stroke-width', (1.25 * zs).toFixed(2));

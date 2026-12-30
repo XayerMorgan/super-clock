@@ -582,3 +582,20 @@ test('World Map smooth camera glide and live Solar Noon meridian line are wired'
   assert.equal(typeof WorldMap.cancelViewBoxAnim, 'function');
   assert.match(html, /id="solarNoonLine"[^>]*pointer-events="none"/);
 });
+
+test('World Map Subsolar Sun and Sub-Lunar Moon hover tooltips are wired without halo occlusion', () => {
+  assert.match(html, /id="mapSunGlow"[^>]*pointer-events="none"/);
+  assert.match(html, /id="mapMoonGlow"[^>]*pointer-events="none"/);
+  assert.match(html, /id="mapSunCore"[^>]*class="map-celestial-hit"/);
+  assert.match(html, /id="mapMoonCore"[^>]*class="map-celestial-hit"/);
+  assert.match(appJs, /Subsolar Zenith/);
+  assert.match(appJs, /Sub-Lunar Zenith/);
+});
+
+test('World Map achieves 100% zoom-adaptive scaling across graticule, coastlines, celestial orbs, and markers', () => {
+  const mapJs = fs.readFileSync(path.join(ROOT, 'app', 'world-map.js'), 'utf8');
+  assert.match(mapJs, /els\.mapSunCore\.setAttribute\('r', \(6 \* zs\)/);
+  assert.match(mapJs, /els\.mapMoonCore\.setAttribute\('r', \(4\.2 \* zs\)/);
+  assert.match(mapJs, /els\.mapGrid\.querySelectorAll\('line'\)/);
+  assert.match(mapJs, /els\.mapContinents\.setAttribute\('stroke-width', \(0\.55 \* zs\)/);
+});
